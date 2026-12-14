@@ -4105,22 +4105,44 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    const k=800/p.width,x=a.x*k,y=a.y*k+3;
    return '<image data-harbor-layer283="'+name+'" x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+(a.w*k).toFixed(2)+'" height="'+(a.h*k).toFixed(2)+'" href="'+a.src+'" preserveAspectRatio="none" pointer-events="none"/>';
  }
+
+ // V2.85 — physically separate emissive lighting and reusable fixtures.
+ function harborLighting285(){
+   // Coordinates are registered to the existing quay, village and lighthouse artwork (800 unit canvas).
+   const lamps=[{x:173,y:218,base:273},{x:344,y:196,base:267},{x:462,y:150,base:null},{x:673,y:150,base:null},{x:778,y:218,base:273}];
+   const defs='<radialGradient id="harborHalo285"><stop stop-color="#fff5c8" stop-opacity=".85"/><stop offset=".25" stop-color="#ffd17c" stop-opacity=".42"/><stop offset="1" stop-color="#ffbc62" stop-opacity="0"/></radialGradient><radialGradient id="harborPool285"><stop stop-color="#ffdfa1" stop-opacity=".48"/><stop offset=".58" stop-color="#eeb36a" stop-opacity=".18"/><stop offset="1" stop-color="#ffc579" stop-opacity="0"/></radialGradient><linearGradient id="harborBeam285"><stop stop-color="#fff3bc" stop-opacity=".32"/><stop offset="1" stop-color="#fff0b2" stop-opacity="0"/></linearGradient>';
+   const fixtures=lamps.map(({x,y,base})=>'<g transform="translate('+x+' '+y+')">'+(base===null?'<path d="M-1 -8h-12v5" fill="none" stroke="#67472c" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M0 8V'+(base-y)+'" stroke="#6b4a31" stroke-width="3.3"/><ellipse cy="'+(base-y)+'" rx="6" ry="2.3" fill="#604934"/>')+'<path d="M-7 -5L0 -10 7 -5Z" fill="#64432b" stroke="#3b3028" stroke-width=".8"/><rect x="-5.5" y="-4.5" width="11" height="13" rx="1.1" fill="#bdad88" stroke="#574435" stroke-width="1.3"/><path d="M0 -4V8M-5 2H5" stroke="#735239" stroke-width="1.1"/><path d="M-6 8H6L4 10H-4Z" fill="#66452e"/></g>').join('');
+   const lights=lamps.map(({x,y,base})=>'<g><ellipse cx="'+x+'" cy="'+(base||270)+'" rx="'+(base===null?63:36)+'" ry="'+(base===null?18:12)+'" fill="url(#harborPool285)"/><circle cx="'+x+'" cy="'+(y+2)+'" r="'+(base===null?39:28)+'" fill="url(#harborHalo285)"/><rect x="'+(x-4.3)+'" y="'+(y-3.5)+'" width="8.6" height="10.5" rx=".7" fill="#ffdd91"/><path d="M'+x+' '+(y-3)+'v9" stroke="#af7940" stroke-width=".8"/></g>').join('');
+   // Window locations in the original village crop; selectively light homes, not whole facades.
+   const windows=[[22,108],[47,110],[61,91],[80,91],[61,115],[80,116],[102,103],[118,108],[137,107],[153,110],[170,110],[184,110],[202,111],[218,112],[263,100],[282,101],[260,121],[282,122],[303,132],[328,135],[342,136]];
+   const town=windows.map(([px,py],i)=>{const x=px*.662,y=57.63+py*.662;return '<g opacity="'+(.74+(i%4)*.08).toFixed(2)+'"><ellipse cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" rx="5.6" ry="6.4" fill="url(#harborHalo285)" opacity=".68"/><rect x="'+(x-1.6).toFixed(2)+'" y="'+(y-2.5).toFixed(2)+'" width="3.2" height="5" rx=".4" fill="'+(i%3===0?'#ffe5aa':'#ffc678')+'"/></g>'}).join('');
+   const lighthouse='<g><circle cx="744" cy="96" r="20" fill="url(#harborHalo285)"/><rect x="739.5" y="92.5" width="9" height="7" rx="1" fill="#ffe5a7"/><path d="M744 93v6" stroke="#a56f3c" stroke-width=".8"/><ellipse cx="744" cy="125" rx="13" ry="21" fill="url(#harborPool285)" opacity=".43"/></g>';
+   return {defs,fixtures,lights,town,lighthouse};
+ }
+ function contestLightJump285(){
+   if(!contest277||!fishSolar209)return;
+   const now=new Date(),{rise,set}=parisSolar(now),b=coastSchedule53(rise,set);
+   const toDay=root.dataset.phase==='night'||root.dataset.phase==='sunset',i=toDay?1:5,m=lerp25(b[i],b[i+1],.35);
+   fishSolar209.elapsed=m<b[4]?150*(m-b[0])/(b[4]-b[0]):150+150*(m-b[4])/(b[8]-b[4]);
+   fishSolar209.last=performance.now();fishSolar209.paint=-1;updateCoast();paintCycle209();contestRender277(true);
+ }
+
  function contestHarbor277(){
    // Refer to the live coastal scene, not a second copy of the sun, weather or sea.
    // Source elements stay in their original SVG, so updateCoast keeps driving them.
-   const direct=(selector)=>Array.from(svg.children).find(e=>e.matches(selector)),use=(selector,key)=>harborUse283(direct(selector),key);
+   const direct=(selector)=>Array.from(svg.children).find(e=>e.matches(selector)),use=(selector,key)=>harborUse283(direct(selector),key),light=harborLighting285();
    const sky=use('.horizonAtmos38','horizon')+use('rect.earlyLight28[y="-40"]','early-sky')+use('.stars20','stars')+use('#auroraSource206','aurora')+use('g[clip-path="url(#solarHorizon79)"]','sun')+use('#moon25','moon')+use('.postcardClouds54','postcard-clouds')+use('.clouds20','clouds')+use('#sunsetWisps78','sunset-clouds')+use('#wxSky88','weather-sky')+use('#wxMoon206','weather-moon');
    const sea=use('rect.earlyLight28[y="83"]','early-sea')+harborUse283(svg.querySelector('#lightReflection24')?.parentElement,'sun-moon-reflection')+use('.wxFogSea93','fog-sea')+use('.wxSeaAtmos92','sea-atmosphere')+use('.wxColdSea95','cold-sea')+use('#wxWaves95','weather-waves');
    // Same original gradient coordinates: the horizon is y=83 in Life Quest.
    // A deeper vertical mapping provides the foreground water below the stone quay.
-   return '<defs><clipPath id="harborSkyClip283"><rect x="0" y="-200" width="800" height="379"/></clipPath><clipPath id="harborSeaClip283"><rect x="0" y="178" width="800" height="522"/></clipPath><radialGradient id="harborLamp283"><stop stop-color="#fff5c3" stop-opacity=".85"/><stop offset="1" stop-color="#ffdc83" stop-opacity="0"/></radialGradient></defs>'+
+   return '<defs><clipPath id="harborSkyClip283"><rect x="0" y="-200" width="800" height="379"/></clipPath><clipPath id="harborSeaClip283"><rect x="0" y="178" width="800" height="522"/></clipPath><radialGradient id="harborLamp283"><stop stop-color="#fff5c3" stop-opacity=".85"/><stop offset="1" stop-color="#ffdc83" stop-opacity="0"/></radialGradient>'+light.defs+'</defs>'+
     '<g data-shared-sky283 clip-path="url(#harborSkyClip283)"><g transform="translate(0 28.6) scale(1.6666667 1.8)"><rect x="0" y="-160" width="480" height="350" fill="url(#sky20)"/>'+sky+'</g></g>'+
     '<g data-shared-sea283 clip-path="url(#harborSeaClip283)"><g transform="translate(0 -87.6) scale(1.6666667 3.2)"><rect x="0" y="83" width="480" height="170" fill="url(#sea20)"/>'+sea+'</g></g>'+
-    '<g data-harbor-islands283>'+harborImage283('village')+harborImage283('island')+harborImage283('lighthouse')+'</g>'+
+    '<g data-harbor-islands283>'+harborImage283('village')+harborImage283('island')+harborImage283('lighthouse')+'</g><g data-town-lights285 opacity="0" pointer-events="none">'+light.town+light.lighthouse+'</g>'+
     '<g data-traffic277></g><g data-harbor-moored283>'+svgBoat251(0,116,194,163)+'</g>'+
-    '<g data-harbor-quay283>'+harborImage283('quay')+'</g>'+
+    '<g data-harbor-quay283>'+harborImage283('quay')+light.fixtures+'</g>'+
     '<g data-night277 opacity="0" pointer-events="none"></g>'+
-    '<g data-lights277 opacity="0" pointer-events="none"><circle cx="744" cy="104" r="13" fill="url(#harborLamp283)"/><circle cx="744" cy="104" r="2" fill="#fff5c2"/></g>';
+    '<g data-lights277 opacity="0" pointer-events="none">'+light.lights+'</g>';
  }
  // V2.79 — exact sprites extracted from the three supplied character sheets.
  const contestSpriteKeys279=['theo','gerard','marcel'];
@@ -4185,9 +4207,9 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    const foreground=contestSvg277('g',{'pointer-events':'none','data-foreground280':'true'});
    for(const a of people){const layer=contestSvg277('g',{transform:a.g.getAttribute('transform')});layer.append(a.ripple,a.line,a.float,a.caught);foreground.append(layer)}
    portVector251.append(foreground);
-   const qte=contestSvg277('g',{'pointer-events':'none',opacity:0});qte.innerHTML='<circle cx="244" cy="225" r="22" fill="#102c47" fill-opacity=".72" stroke="#f1f8fb" stroke-width="2.5"/><circle data-ring cx="244" cy="225" r="62" fill="none" stroke="#fff1ba" stroke-width="3"/><text data-step x="244" y="229" text-anchor="middle" fill="#fff" font-size="11" font-weight="800"></text>';portVector251.append(qte);
-   const count=contestSvg277('g',{'pointer-events':'none',opacity:0});count.innerHTML='<rect x="325" y="143" width="150" height="74" rx="17" fill="#122d46" opacity=".85"/><text data-count x="400" y="188" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="36" fill="#fff3c9"></text><text x="400" y="205" text-anchor="middle" font-size="11" fill="#fff">PRÊTS À PÊCHER ?</text>';portVector251.append(count);
-   contestScene277={people,qte,ring:qte.querySelector('[data-ring]'),step:qte.querySelector('[data-step]'),count,countText:count.querySelector('[data-count]'),night:portVector251.querySelector('[data-night277]'),lights:portVector251.querySelector('[data-lights277]'),traffic:portVector251.querySelector('[data-traffic277]'),shipType:-1,ship:null};contestFrame280();
+   const qte=contestSvg277('g',{'pointer-events':'none',opacity:0});qte.innerHTML='<circle cx="244" cy="65" r="22" fill="#102c47" fill-opacity=".72" stroke="#f1f8fb" stroke-width="2.5"/><circle data-ring cx="244" cy="65" r="62" fill="none" stroke="#fff1ba" stroke-width="3"/><text data-step x="244" y="69" text-anchor="middle" fill="#fff" font-size="11" font-weight="800"></text>';portVector251.append(qte);
+   const count=contestSvg277('g',{'pointer-events':'none',opacity:0});count.innerHTML='<rect x="325" y="22" width="150" height="74" rx="17" fill="#122d46" opacity=".85"/><text data-count x="400" y="67" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="36" fill="#fff3c9"></text><text x="400" y="84" text-anchor="middle" font-size="11" fill="#fff">PRÊTS À PÊCHER ?</text>';portVector251.append(count);
+   contestScene277={people,qte,ring:qte.querySelector('[data-ring]'),step:qte.querySelector('[data-step]'),count,countText:count.querySelector('[data-count]'),night:portVector251.querySelector('[data-night277]'),lights:portVector251.querySelector('[data-lights277]'),townLights:portVector251.querySelector('[data-town-lights285]'),traffic:portVector251.querySelector('[data-traffic277]'),shipType:-1,ship:null};contestFrame280();
  }
 
  function contestShip277(type){
@@ -4214,14 +4236,14 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  }
  function contestFrame280(){
    if(!contestScene277)return;const rect=portVisual251.getBoundingClientRect();if(!rect.width||!rect.height)return;
-   const ratio=rect.width/rect.height,wid=800,hei=Math.max(440,Math.min(650,wid/ratio)),x=0,y=(400-hei)*.40;
+   const ratio=rect.width/rect.height,wid=800,hei=Math.max(480,Math.min(680,wid/ratio)),x=0,y=(400-hei)*.40-30;
    const view=[x,y,wid,hei].map(v=>v.toFixed(1)).join(' ');
    if(portVector251.getAttribute('viewBox')===view)return;portVector251.setAttribute('viewBox',view);
    // Shared sky and sea already extend beyond the widest contest view.
  }
  function contestRender277(force=false){
    const m=contest277;if(!m||portScene251!=='contest')return;const pack=contestSprites279();if(!pack){if(!contestSpriteError279)contestLoad279();contestHud277();return}contestMount277();const s=contestScene277;if(!s)return;
-   const night=Math.max(0,Math.min(1,Number(root.style.getPropertyValue('--cycleNight53'))||0));s.lights.setAttribute('opacity',night.toFixed(2));
+   const night=Math.max(0,Math.min(1,Number(root.style.getPropertyValue('--cycleNight53'))||0)),lamps=Math.max(0,Math.min(1,(night-.12)/.65));s.lights.setAttribute('opacity',lamps.toFixed(3));s.townLights.setAttribute('opacity',lamps.toFixed(3));
    const travel=m.elapsed,cycle=Math.floor(travel/22),shipT=travel%22,kind=m.trafficOrder[cycle%m.trafficOrder.length];
    if(s.shipType!==kind){s.shipType=kind;s.ship=contestShip277(kind);s.traffic.replaceChildren();if(s.ship)s.traffic.append(s.ship.group)}
    if(s.ship){const boat=s.ship,margin=boat.half,progress=Math.min(1,shipT/18),dir=m.trafficDir[cycle%m.trafficDir.length]?-1:1,shipX=-margin+(800+2*margin)*(dir<0?1-progress:progress);
@@ -4231,7 +4253,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
      const a=s.people[p.id],f=p.phase,age=p.age,effort=f==='qte'||f==='windup'||f==='aiFight',fishing=['cast','wait','bite','windup','qte','aiFight'].includes(f),success=f==='success',lose=f==='fail'||f==='disappointed',joy=f==='celebrate'||success;
      const key=contestPose279(p),set=pack[contestSpriteKeys279[p.id]],sprite=set[key]||set.wait,scale=contestSpriteScale282[p.id][key]||contestSpriteScale282[p.id].wait,angle=f==='cast'?-3*(1-Math.min(1,age/.55)):effort?1.6*Math.sin(age*12):0;
      if(a.pose!==key){a.sprite.setAttribute('href',sprite.src);a.sprite.setAttribute('x',(-sprite.foot[0]*scale).toFixed(2));a.sprite.setAttribute('y',(-sprite.foot[1]*scale).toFixed(2));a.sprite.setAttribute('width',(sprite.w*scale).toFixed(2));a.sprite.setAttribute('height',(sprite.h*scale).toFixed(2));a.pose=key}
-     a.sprite.setAttribute('transform','rotate('+angle.toFixed(2)+')');const tone='brightness(var(--catchBright209,1)) saturate(var(--catchSat209,1)) sepia(var(--catchWarm209,0)) hue-rotate(var(--catchHue209,0deg))';if(a.sprite.style.filter!==tone)a.sprite.style.filter=tone;
+     a.sprite.setAttribute('transform','rotate('+angle.toFixed(2)+')');const tone='brightness(calc(var(--catchBright209,1) + .10 * var(--cycleNight53,0))) saturate(var(--catchSat209,1)) sepia(var(--catchWarm209,0)) hue-rotate(var(--catchHue209,0deg))';if(a.sprite.style.filter!==tone)a.sprite.style.filter=tone;
      const [gx,gy]=contestSpriteAnchor279(sprite,sprite.grip,scale,angle,[15,-70]);
      const [tipX,tipY]=contestSpriteAnchor279(sprite,sprite.tip,scale,angle,[gx+45,gy-65]);
      const [catchX,catchY]=contestSpriteAnchor279(sprite,sprite.catch,scale,angle,[gx+18,gy-15]);
@@ -4248,16 +4270,16 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
      a.flash.textContent=p.flashAge>0?p.flash:'';const tag=(p.id===0?'TOI':p.name.toUpperCase())+' · '+p.score;if(a.scoretag.textContent!==tag)a.scoretag.textContent=tag;
    }
    const player=m.people[0],showRing=m.state==='running'&&player.phase==='qte';s.qte.setAttribute('opacity',showRing?'1':'0');if(showRing){s.qte.setAttribute('transform','translate('+player.ringX.toFixed(1)+' '+player.ringY.toFixed(1)+')');const radius=contest277Config.qteTarget+40*(1-player.age/player.ideal);s.ring.setAttribute('r',Math.max(8,radius).toFixed(2));s.ring.setAttribute('stroke',Math.abs(player.age-player.ideal)<=player.tolerance?'#88f2b1':'#fff1ba');s.step.textContent=(player.qte+1)+'/'+player.need}
-   s.count.setAttribute('opacity',m.state==='countdown'?'1':'0');if(m.state==='countdown')s.countText.textContent=String(Math.max(1,Math.ceil(m.countdown)));
+   const go=m.state==='running'&&m.elapsed<.65;s.count.setAttribute('opacity',m.state==='countdown'||go?'1':'0');if(m.state==='countdown')s.countText.textContent=String(Math.max(1,Math.ceil(m.countdown)));else if(go)s.countText.textContent='GO !';
    if(force||m.elapsed-contestPaint277>=.16||m.state!=='running'){contestPaint277=m.elapsed;contestHud277();contestUpdateUI277()}
  }
 
  const contestHUD280=document.createElement('div');contestHUD280.className='contestHUD280';contestHUD280.hidden=true;
- contestHUD280.innerHTML='<div class="contestTimeHead280"><b data-remaining280>1:30</b><span>Concours du port</span></div><div class="contestTimeBar280" role="progressbar" aria-label="Temps restant" aria-valuemin="0"><i></i></div>';
- hud92.prepend(contestHUD280);const contestTime280=contestHUD280.querySelector('[data-remaining280]'),contestBar280=contestHUD280.querySelector('.contestTimeBar280'),contestFill280=contestBar280.firstElementChild;
+ contestHUD280.innerHTML='<div class="contestTimeHead280"><b data-remaining280>1:30</b><span>Concours du port</span><button type="button" class="contestLightJump285" aria-label="Changer le moment de la journée">Voir de jour</button></div><div class="contestTimeBar280" role="progressbar" aria-label="Temps restant" aria-valuemin="0"><i></i></div>';
+ hud92.prepend(contestHUD280);const contestTime280=contestHUD280.querySelector('[data-remaining280]'),contestBar280=contestHUD280.querySelector('.contestTimeBar280'),contestFill280=contestBar280.firstElementChild;const contestLightButton285=contestHUD280.querySelector('.contestLightJump285');contestLightButton285.onclick=e=>{e.stopPropagation();contestLightJump285()};
  function contestHud277(){
    const m=contest277,live=!!m&&m.state!=='finished';root.dataset.contestActive256=String(live);root.dataset.contestSession280=String(!!m);portTitle251.textContent='CONCOURS DU PORT';portCast251.hidden=true;portBack251.hidden=false;portBack251.textContent=live?'Quitter':'Retour en mer';portPlay251.hidden=!!m&&!!contestSprites279();portOverlay251.dataset.gameplay280=String(portPlay251.hidden);
-   contestHUD280.hidden=!m;
+   contestHUD280.hidden=!m;contestLightButton285.textContent=root.dataset.phase==='night'||root.dataset.phase==='sunset'?'Voir de jour':'Voir de nuit';contestLightButton285.disabled=!fishSolar209||!contestSprites279();
    if(!m){portStatus251.textContent='3 pêcheurs · 90 s · poissons conservés';portPlay251.textContent='Participer';portPlay251.disabled=sceneBusy251;return}
    const p=m.people[0],remaining=Math.max(0,contest277Config.duration-m.elapsed),left=Math.ceil(remaining),time=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
    if(contestTime280.textContent!==time)contestTime280.textContent=time;contestFill280.style.width=(100*remaining/contest277Config.duration).toFixed(2)+'%';contestBar280.setAttribute('aria-valuemax',contest277Config.duration);contestBar280.setAttribute('aria-valuenow',left);contestBar280.setAttribute('aria-valuetext',left+' secondes restantes');
@@ -4323,9 +4345,11 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  const harborStyle283=document.createElement('style');harborStyle283.textContent=`
 #coastWidget[data-contest-session280="true"] .portScene251[data-mode="contest"] .portVisual251{background:var(--skyTop,#247aa9)}
 #coastWidget .portScene251 [data-harbor-islands283]{filter:brightness(var(--seaObjectBright209,1)) saturate(var(--seaObjectSat209,1)) hue-rotate(var(--seaObjectHue209,0deg))}
-#coastWidget .portScene251 [data-harbor-quay283],#coastWidget .portScene251 [data-harbor-moored283]{filter:brightness(var(--seaObjectBright209,1)) saturate(var(--catchSat209,1)) sepia(var(--catchWarm209,0)) hue-rotate(var(--catchHue209,0deg))}
+#coastWidget .portScene251 [data-harbor-quay283]{filter:brightness(calc(var(--seaObjectBright209,1) + .17 * var(--cycleNight53,0))) saturate(var(--catchSat209,1)) sepia(var(--catchWarm209,0)) hue-rotate(var(--catchHue209,0deg))}
+#coastWidget .portScene251 [data-harbor-moored283]{filter:brightness(var(--seaObjectBright209,1)) saturate(var(--catchSat209,1)) sepia(var(--catchWarm209,0)) hue-rotate(var(--catchHue209,0deg))}
 #coastWidget .portScene251 [data-shared-sky283] *,#coastWidget .portScene251 [data-shared-sea283] *{animation-play-state:paused!important;transition:none!important}
 `;document.head.append(harborStyle283);
+ const lightStyle285=document.createElement('style');lightStyle285.textContent='#coastWidget .contestTimeHead280 .contestLightJump285{font-size:10px;padding:4px 8px;min-height:30px;border-radius:8px;background:#1a3043;color:#f1d295;border:1px solid #536477}';document.head.append(lightStyle285);
 
  return {draw,weights,hold:()=>focused90||fish.press||fish.finish>0,holdScene91:id=>id==='angler'&&(focused90||fish.press||fish.finish>0),forceFish:result=>{if(!marineTestMode70||fishingDirect207)return;if(focused90)focusClock90=biteAt90;game92.phase='bite';finish92(typeof result==='number'?{index:result,kg:object94(result)?null:species[result][2]}:result)}}
 }
