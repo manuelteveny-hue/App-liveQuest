@@ -467,6 +467,17 @@ body{background:#060B15}main{padding-top:calc(12px + env(safe-area-inset-top))}m
 #journal81 .journalHeader81 button{padding:8px 15px}
 #journal81 #journalAudio81{accent-color:#8EC6DD}
 #journal81 .fishStats83{color:#B5D1E1;font-size:12px;line-height:1.6;margin:10px 0}
+/* V1.83 — stronger unlocked / locked collection contrast */
+#journal81 .journalRow81:not(.locked83){border:1px solid #9EDBEDA6;background:linear-gradient(115deg,#81BCD22B,#8FC7DF0D);box-shadow:inset 0 0 0 1px #A6DBEA12,0 0 8px #8DCDEB0D}
+#journal81 .journalRow81:not(.locked83) .journalThumb83{border:1px solid #B6E5F4A8;background:radial-gradient(ellipse at 50% 45%,#8DBED638,#82B2CB0B);box-shadow:0 0 9px #8AD6F02B,inset 0 0 7px #9BDCF01A}
+#journal81 .journalRow81:not(.locked83) b{color:#EFF9FE}
+#journal81 .journalRow81:not(.locked83) .journalThumb83 img,#journal81 .journalRow81:not(.locked83) .journalThumb83 svg{opacity:1;filter:drop-shadow(0 1px 3px #10213977) drop-shadow(0 0 2px #C0EAF333)}
+#journal81 .journalRow81.locked83{border-color:#9EADBE17;background:#14253A24;box-shadow:none}
+#journal81 .journalRow81.locked83 .journalThumb83{background:#8091A10D;border:1px solid #9EADBE16;box-shadow:none}
+#journal81 .journalRow81.locked83 .journalThumb83 img,#journal81 .journalRow81.locked83 .journalThumb83 svg{filter:grayscale(1) brightness(.78) contrast(.8);opacity:.28}
+#journal81 .journalRow81.locked83 b{color:#8999AD}#journal81 .journalRow81.locked83 small{color:#8293A8}
+#journal81 .journalDiscovery83{display:inline-flex;align-items:center;gap:4px;margin-top:3px;color:#B4E2F0;font-size:10px;font-weight:600;letter-spacing:.25px}
+#journal81 .journalDiscovery83::before{content:"";width:5px;height:5px;border-radius:50%;background:#A5E1F1;box-shadow:0 0 5px #93DDF188}
 </style><main><div class="coastWidget" id="coastWidget" data-phase="day"><button type="button" class="landscape" id="landscapeToggle" aria-label="Changer l'heure du paysage"><svg viewBox="0 -40 480 196" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paysage méditerranéen animé"><defs>
 <linearGradient id="sky20" gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2="83"><stop class="skyTop"/><stop offset=".38" class="skyMid38"/><stop offset=".73" class="skyLower38"/><stop offset="1" class="skyBottom"/></linearGradient>
 <linearGradient id="sea20" gradientUnits="userSpaceOnUse" x1="0" y1="83" x2="0" y2="190"><stop class="seaTop"/><stop offset=".26" class="seaMid38"/><stop offset="1" class="seaBottom"/></linearGradient>
@@ -1176,7 +1187,7 @@ function setupWorld81(root,shipMap,units,scenes){
  for(const category of groups){const list=all.filter(s=>categories[s[0]]===category),h=document.createElement('h3');h.textContent=category+' · '+list.filter(s=>data.entries[s[0]]).length+'/'+list.length;entries.append(h);
  for(const [id,,name] of list){const d=data.entries[id],row=document.createElement('div');row.className='journalRow81'+(d?'':' locked83');const frame=document.createElement('div');frame.className='journalThumb83';const image=thumbnail83(id,d);
  if(image){const pic=document.createElement('img');pic.src=image;pic.alt='';pic.decoding='async';frame.append(pic)}else{const pic=document.createElement('span');pic.textContent='—';frame.append(pic)}
- const body=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('small');title.textContent=d||category!=='Créatures mystérieuses'?name:'Créature inconnue';meta.textContent=d?[rare[id]||'Commun',new Date(d.first).toLocaleDateString('fr-FR'),d.count+' observation(s)',d.variants.join(' / '),d.interactions.join(' / ')].filter(Boolean).join(' · '):'Non découvert · À observer';body.append(title,meta);row.append(frame,body);entries.append(row)}}
+ const body=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('small');title.textContent=d||category!=='Créatures mystérieuses'?name:'Créature inconnue';meta.textContent=d?[rare[id]||'Commun',new Date(d.first).toLocaleDateString('fr-FR'),d.count+' observation(s)',d.variants.join(' / '),d.interactions.join(' / ')].filter(Boolean).join(' · '):'Non découvert · À observer';body.append(title);if(d){const status=document.createElement('span');status.className='journalDiscovery83';status.textContent='Découvert';body.append(status)}body.append(meta);row.append(frame,body);entries.append(row)}}
  w.renderFish?.(entries);$('journalAudio81').checked=data.audio}
  function close(){$('journal81').hidden=true;$('journalOpen81').setAttribute('aria-expanded','false');$('journalOpen81').focus()}
  $('journalOpen81').onclick=()=>{render();$('journal81').hidden=false;$('journalOpen81').setAttribute('aria-expanded','true');$('journalClose81').focus()};$('journalClose81').onclick=close;$('journalAudio81').onchange=e=>{data.audio=e.target.checked;save()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('journal81').hidden)close()});return w
