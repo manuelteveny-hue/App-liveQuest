@@ -975,6 +975,12 @@ body{background:#060B15}main{padding-top:calc(12px + env(safe-area-inset-top))}m
 #journal81 .journalProgress83 i{background:#6099EE!important}
 #journal81 .journalRow81 .journalThumb83 :is(img,svg){filter:none!important}
 #journal81 .journalRow81.locked83 .journalThumb83 :is(img,svg){opacity:.25!important}
+#journal81 .journalRow81.journalReplayable224{grid-template-columns:88px minmax(0,1fr) 36px;gap:10px}
+#journal81 .journalReplay224{width:36px;height:36px;padding:0;display:grid;place-items:center;border:1px solid #304A75;background:#0C172B!important;color:#91B7FF;font-size:15px;line-height:1;border-radius:10px;justify-self:end}
+#journal81 .journalRow81.journalSelected224{border-color:#5387FF!important;background:#1B3155!important}
+#journal81 .journalReplay224[aria-pressed="true"]{background:#0055FF!important;color:#fff;border-color:#5387FF}
+#journal81 .journalReplay224:disabled{opacity:.55;cursor:default}
+#journal81 .journalReplayHint224{font-size:12px;line-height:1.45;color:#A9C6F8;margin:12px 0;padding:10px 12px;border:1px solid #304A75;border-radius:10px;background:#0C172B}
 #coastWidget #wxForeground88 .wxSnow93{filter:none!important}
 #coastWidget .wxSnow93 .wxSnowFall93{opacity:.94;fill:#f4f9ff}
 #coastWidget .wxSnow93 circle{stroke:#dbe9f5;stroke-width:.13}
@@ -2297,9 +2303,24 @@ function startMarineEvents62(){
      if(e.resources.includes('birds')&&!busy91().includes('birds')){visibility91(birdLayer,false);for(const b of birdUnits)b.el.style.display='none'}
      for(const u of units){if((e.resources.includes('whale')&&u.id.startsWith('whale'))||(e.resources.includes('dolphin')&&u.id.startsWith('dolphin'))||(e.id==='sub'&&u.id==='sub'))u.el.style.display='none'}
      if(!active91.some(a=>['whale','duo','dolphins','sub'].includes(a.id)||a.dolphins))group.style.display='none';refresh91()}
-   function reset91(){for(const e of [...active91])stop91(e);pending91=null;world.concurrent91=false;root.dataset.activeScenes91='';clearScene76()}
-   function liveTick91(dt){normalTime+=dt;wxSplash95(root,'',0,0,0);root._wxBatch91=true;
-     for(const e of [...active91]){if(world.fishFocused?.()&&e.id!=='angler')continue;if(!extras.holdScene91(e.id))e.t+=dt;if(e.t>=e.duration){stop91(e);continue}drawOne91(e.id,e.t,e.duration,e);world.observe(e.id,e.t,e.duration,e)}root._wxBatch91=false;
+   function reset91(){for(const e of [...active91])stop91(e);world.replayPlaying=false;world.replayId=null;world.syncReplay?.();pending91=null;world.concurrent91=false;root.dataset.activeScenes91='';clearScene76()}
+   // Journal replay: one exclusive encounter, without altering the weighted natural schedule.
+   function liveTick91(dt){
+     if(world.replayId && !world.replayPlaying && !world.fishFocused?.()){
+       const sc=scenes.find(s=>s[0]===world.replayId);
+       if(sc && world.data.entries[sc[0]]){
+         for(const e of [...active91])stop91(e);
+         wxSplash95(root,'',0,0,0);
+         world.replayPlaying=true;
+         const e=start91([sc[0],duration90(sc[0],sc[1]),sc[2]]);
+         e.journalReplay=true;
+         world.syncReplay?.();
+       }else{world.replayId=null;world.syncReplay?.()}
+     }
+     if(!world.replayPlaying)normalTime+=dt;
+     wxSplash95(root,'',0,0,0);root._wxBatch91=true;
+     for(const e of [...active91]){if(world.fishFocused?.()&&e.id!=='angler')continue;if(!extras.holdScene91(e.id))e.t+=dt;if(e.t>=e.duration){stop91(e);if(e.journalReplay){world.replayPlaying=false;world.replayId=null;world.syncReplay?.();normalNext=Math.max(normalNext,normalTime+3)}continue}drawOne91(e.id,e.t,e.duration,e);if(!e.journalReplay)world.observe(e.id,e.t,e.duration,e)}root._wxBatch91=false;
+     if(world.replayPlaying)return;
      if(world.fishFocused?.())return;
      if(normalTime<normalNext)return;
      if(!pending91)pending91=pickNormal76();
@@ -2391,12 +2412,22 @@ function setupWorld81(root,shipMap,units,scenes){
  w.reset=id=>{w.kind=id;w.seen=false;w.gullAge=w.loopAge=w.dive=null;w.whalePuff=null;w.extraReset?.(id)};
  w.tick=dt=>{if(w.fishFocused?.()){w.extraTick?.(dt);return}for(const k of ['gullAge','loopAge','dive'])if(w[k]!==null)w[k]+=dt;if(w.gullAge>5)w.gullAge=null;if(w.loopAge>5)w.loopAge=null;if(w.whalePuff){w.whalePuff.age+=dt;if(w.whalePuff.age>2.6)w.whalePuff=null}
  for(let i=w.fx.length-1;i>=0;i--){const a=w.fx[i];a.age+=dt;[...a.g.children].forEach((el,j)=>{const u=clamp25((a.age-j*.16)/1.5);el.setAttribute('rx',String(1+u*24));el.setAttribute('ry',String(.25+u*4.8));el.setAttribute('opacity',String(u===0?0:.55*Math.sin(Math.PI*u)))});if(a.age>1.85){a.g.remove();w.fx.splice(i,1)}}drawRewards(dt);w.extraTick?.(dt)};
+ w.replayId=null;w.replayPlaying=false;
+ function syncReplay(){const entries=$('journalEntries81'),hint=entries.querySelector('.journalReplayHint224');if(!hint)return;
+   const chosen=scenes.find(s=>s[0]===w.replayId);
+   hint.textContent=w.replayPlaying&&chosen?'En cours : '+chosen[2]+' · retour automatique au cycle normal.':chosen?'À rejouer : '+chosen[2]+' · ferme le carnet pour lancer la scène.':'Choisis une découverte pour la revoir dans le paysage.';
+   for(const button of entries.querySelectorAll('[data-journal-replay224]')){const on=button.dataset.journalReplay224===w.replayId;button.setAttribute('aria-pressed',String(on));button.disabled=w.replayPlaying;button.textContent=on?(w.replayPlaying?'Ⅱ':'✓'):'▶';button.closest('.journalRow81').classList.toggle('journalSelected224',on);button.setAttribute('aria-label',(on?'Désélectionner ':'Rejouer ')+button.dataset.replayName)}
+ }
+ w.syncReplay=syncReplay;
  function render(){const entries=$('journalEntries81');entries.replaceChildren();const groups=['Navires','Embarcations','Aéronefs','Animaux marins','Oiseaux','Créatures mystérieuses','Phénomènes naturels','Événements légendaires','Poissons pêchés'],all=scenes.filter(s=>categories[s[0]]);$('journalStats81').textContent=(test?'MODE TEST · Collection temporaire · ':'')+all.filter(s=>data.entries[s[0]]).length+' / '+all.length+' découvertes';const progress=document.createElement('div');progress.className='journalProgress83';const fill=document.createElement('i');fill.style.width=(100*all.filter(s=>data.entries[s[0]]).length/Math.max(1,all.length))+'%';progress.append(fill);$('journalStats81').append(progress);
+ if(!test){const hint=document.createElement('p');hint.className='journalReplayHint224';hint.setAttribute('aria-live','polite');entries.append(hint)}
  for(const category of groups){const list=all.filter(s=>categories[s[0]]===category),h=document.createElement('h3');h.textContent=category+' · '+list.filter(s=>data.entries[s[0]]).length+'/'+list.length;entries.append(h);
  for(const [id,,name] of list){const d=data.entries[id],row=document.createElement('div');row.className='journalRow81'+(d?'':' locked83');const frame=document.createElement('div');frame.className='journalThumb83';const image=thumbnail83(id,d);
  if(image){const pic=document.createElement('img');pic.src=image;pic.alt='';pic.decoding='async';frame.append(pic)}else{const pic=document.createElement('span');pic.textContent='—';frame.append(pic)}
- const body=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('small');title.textContent=d||category!=='Créatures mystérieuses'?name:'Créature inconnue';meta.textContent=d?[rare[id]||'Commun',new Date(d.first).toLocaleDateString('fr-FR'),d.count+' observation(s)',d.variants.join(' / '),d.interactions.join(' / ')].filter(Boolean).join(' · '):'Non découvert · À observer';body.append(title);if(d){const status=document.createElement('span');status.className='journalDiscovery83';status.textContent='Découvert';body.append(status)}body.append(meta);row.append(frame,body);entries.append(row)}}
- w.renderFish?.(entries);$('journalAudio81').checked=data.audio}
+ const body=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('small');title.textContent=d||category!=='Créatures mystérieuses'?name:'Créature inconnue';meta.textContent=d?[rare[id]||'Commun',new Date(d.first).toLocaleDateString('fr-FR'),d.count+' observation(s)',d.variants.join(' / '),d.interactions.join(' / ')].filter(Boolean).join(' · '):'Non découvert · À observer';body.append(title);if(d){const status=document.createElement('span');status.className='journalDiscovery83';status.textContent='Découvert';body.append(status)}body.append(meta);row.append(frame,body);
+ if(d&&!test){const play=document.createElement('button');play.type='button';play.className='journalReplay224';play.dataset.journalReplay224=id;play.dataset.replayName=name;play.onclick=()=>{if(w.replayPlaying)return;w.replayId=w.replayId===id?null:id;syncReplay()};row.classList.add('journalReplayable224');row.append(play)}
+ entries.append(row)}}
+ syncReplay();w.renderFish?.(entries);$('journalAudio81').checked=data.audio}
  function close(){root.dataset.journalOpen206='false';$('journal81').hidden=true;$('journalOpen81').setAttribute('aria-expanded','false');$('journalOpen81').focus()}
  $('journalOpen81').onclick=()=>{render();root.dataset.journalOpen206='true';$('journal81').hidden=false;$('journalOpen81').setAttribute('aria-expanded','true');$('journalClose81').focus()};$('journalClose81').onclick=close;$('journalAudio81').onchange=e=>{data.audio=e.target.checked;save()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('journal81').hidden)close()});return w
 }
