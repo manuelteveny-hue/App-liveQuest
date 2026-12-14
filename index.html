@@ -3949,7 +3949,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  function contestRank277(m){return [...m.people].sort((a,b)=>b.score-a.score||b.weight-a.weight||a.lastAt-b.lastAt||a.id-b.id)}
  function contestPhase277(p,phase,span=0){p.phase=phase;p.age=0;p.span=span}
  function contestCast277(p){p.fish=null;p.qte=0;p.need=0;p.flash='';contestPhase277(p,'cast',.55)}
- function contestWait277(p){p.rest279=Math.random()<.17;const ranges=p.id===1?[2.9,5.9]:p.id===2?[1.6,5.7]:[2.2,5.2];contestPhase277(p,'wait',contestRand277(...ranges)*(p.id===0?1-gearBonus92('lure'):1))}
+ function contestWait277(p){const ranges=p.id===1?[2.9,5.9]:p.id===2?[1.6,5.7]:[2.2,5.2];contestPhase277(p,'wait',contestRand277(...ranges)*(p.id===0?1-gearBonus92('lure'):1))}
  function contestQte277(p){const rank=rank94(p.fish.index);p.need=rank>=3?(Math.random()<.55?4:3):(Math.random()<.44?2:3);p.qte=0;contestPhase277(p,'windup',contestRand277(.18,.48))}
  function contestRing277(p){contestPhase277(p,'qte',contestRand277(.68,1.05));p.ideal=p.span*.79;p.tolerance=Math.min(.23,.135*(1+gearBonus92('hook')+gearBonus92('rod')*.25));p.radius=62;p.ringX=contestRand277(-32,32);p.ringY=contestRand277(-28,24)}
  function contestResult277(p,ok){
@@ -4024,31 +4024,27 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  }
 
  // V2.79 — exact sprites extracted from the three supplied character sheets.
- const contestSpriteKeys279=['theo','gerard','marcel'],contestSpriteScale279=[.72,.65,.68];
+ const contestSpriteKeys279=['theo','gerard','marcel'];
+ const contestSpriteScale282=[{idle:.424,wait:.4374,observe:.4159,cast:.5264,bite:.4266,hook:.4312,fight:.4266,success:.4358,fail:.4143,celebrate:.4573},{idle:.492,wait:.4859,bite:.4724,hook:.4769,fight:.4965,success:.4904,fail:.4995},{idle:.46,wait:.46,bite:.4534,hook:.4616,fight:.4731,success:.4453,fail:.442}];
  let contestSpriteLoading279=null,contestSpriteError279=false,contestCleaned280=false;
- function contestRaw279(){const a=window.LIVEQUEST_CONTEST_SPRITES_279;return a?.version===1&&contestSpriteKeys279.every(k=>a.characters?.[k]?.idle?.src)?a.characters:null}
+ function contestRaw279(){const a=window.LIVEQUEST_CONTEST_SPRITES_282;return a?.version===1&&contestSpriteKeys279.every(k=>a.characters?.[k]?.idle?.src)?a.characters:null}
  function contestSprites279(){return contestCleaned280?contestRaw279():null}
- async function contestCleanSprite280(sprite){
-   const im=new Image();im.src=sprite.src;await new Promise((ok,no)=>{if(im.complete&&im.naturalWidth)ok();else{im.onload=ok;im.onerror=no}});
-   const cv=document.createElement('canvas'),W=sprite.w,H=sprite.h;cv.width=W;cv.height=H;
-   try{const ctx=cv.getContext('2d',{willReadFrequently:true});if(!ctx)return;ctx.drawImage(im,0,0,W,H);const data=ctx.getImageData(0,0,W,H),d=data.data,n=W*H,seen=new Uint8Array(n),q=new Int32Array(n);let head=0,tail=0,changed=false;
-     const neutral=(i)=>{const j=i*4,r=d[j],g=d[j+1],b=d[j+2],a=d[j+3],lo=Math.min(r,g,b),hi=Math.max(r,g,b);return a<26||(lo>145&&hi-lo<8)||(a<165&&lo>155&&hi-lo<22)};
-     const add=i=>{if(i<0||i>=n||seen[i]||!neutral(i))return;seen[i]=1;q[tail++]=i};
-     for(let x=0;x<W;x++){add(x);add((H-1)*W+x)}for(let y=0;y<H;y++){add(y*W);add(y*W+W-1)}
-     // Seed transparent holes, including the space between rod and head, without touching opaque white clothing.
-     for(let i=0;i<n;i++)if(d[i*4+3]<8)add(i);
-     while(head<tail){const i=q[head++],x=i%W,y=(i-x)/W;if(d[i*4+3]){d[i*4+3]=0;changed=true}if(x)add(i-1);if(x<W-1)add(i+1);if(y)add(i-W);if(y<H-1)add(i+W)}
-     for(let y=Math.max(0,Math.floor(sprite.foot[1]-13));y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*4,r=d[j],g=d[j+1],b=d[j+2],lo=Math.min(r,g,b),hi=Math.max(r,g,b);if(d[j+3]&&lo>125&&hi-lo<14){d[j+3]=0;changed=true}}
-     if(changed){ctx.putImageData(data,0,0);sprite.src=cv.toDataURL('image/png')}
-   }finally{cv.width=0;cv.height=0}
+ // The new artwork has a pre-cleaned alpha channel. Do not remove whites at runtime:
+ // the white beard, knit cap, sailor stripes and reflective trouser bands are intentional.
+ async function contestCleanPack280(){
+   const pack=contestRaw279();if(!pack)return false;
+   for(const set of Object.values(pack))for(const sprite of Object.values(set)){
+      const im=new Image();im.src=sprite.src;
+      try{if(im.decode)await im.decode();else if(!im.complete)await new Promise((ok,no)=>{im.onload=ok;im.onerror=no})}catch{return false}
+   }
+   contestCleaned280=true;return true;
  }
- async function contestCleanPack280(){const pack=contestRaw279();if(!pack)return false;for(const set of Object.values(pack))for(const sprite of Object.values(set)){try{await contestCleanSprite280(sprite)}catch{}}contestCleaned280=true;return true}
  function contestLoad279(){
    if(contestSprites279())return Promise.resolve(true);
    if(contestSpriteLoading279)return contestSpriteLoading279;
    contestSpriteError279=false;
    contestSpriteLoading279=new Promise(resolve=>{
-     const tag=document.createElement('script');tag.src='./fishing-contest-sprites-279.js?v=279';tag.async=true;
+     const tag=document.createElement('script');tag.src='./fishing-contest-sprites-282.js?v=282';tag.async=true;
      tag.onload=async()=>{const ok=await contestCleanPack280();contestSpriteError279=!ok;contestSpriteLoading279=null;tag.remove();resolve(ok);if(portScene251==='contest'){if(ok&&contest277)contestRender277(true);else contestHud277()}};
      tag.onerror=()=>{contestSpriteLoading279=null;contestSpriteError279=true;tag.remove();resolve(false);if(portScene251==='contest')contestHud277()};
      document.head.append(tag);
@@ -4060,8 +4056,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    if(f==='idle')return 'idle';
    if(f==='cast')return player?'cast':'hook';
    if(f==='wait'){
-     if(p.rest279&&t>3.7)return 'sleep';
-     if(player)return t>2.65?(p.rest279?'patient':'observe'):'wait';
+     if(player)return t>2.65?'observe':'wait';
      return t>1.8?'wait':'idle';
    }
    if(f==='bite')return 'bite';
@@ -4085,15 +4080,15 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    portVector251.prepend(extSky,extSea);
    const people=contest277.people.map((p,i)=>{
      const x=[244,393,543][i],g=contestSvg277('g',{transform:'translate('+x+' 286)'});
-     g.innerHTML='<ellipse data-ripple cx="3" cy="68" rx="23" ry="5" fill="none" stroke="#bce5ef" stroke-width="2" opacity=".65"/><path data-line d="" stroke="#f4f2dc" stroke-width="1.5" fill="none"/><g data-float><path d="M0 -10v5" stroke="#e85139" stroke-width="3" stroke-linecap="round"/><ellipse cy="0" rx="7" ry="8" fill="#e84f3b"/><path d="M-7 0Q0 4 7 0V-1Q0-8-7-1Z" fill="#fff4e0"/></g><g data-body></g><path data-rod stroke="#483022" stroke-width="4" fill="none" stroke-linecap="round"/><path data-rodlight stroke="#bb8a55" stroke-width="1.4" fill="none" stroke-linecap="round"/><g data-catch opacity="0"></g><g data-emotion font-family="sans-serif" font-size="23" font-weight="800" fill="#ffe068" text-anchor="middle"><text data-mark x="26" y="-171"></text></g><g data-tag><rect x="-36" y="-195" width="82" height="19" rx="9" transform="translate(-5 0)" fill="#19334f" opacity=".87"/><text data-scoretag x="0" y="-181" fill="'+contestColors277[i]+'" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700">'+(i===0?'TOI':p.name.toUpperCase())+'</text></g><text data-flash x="0" y="30" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="800" fill="#fff5db" stroke="#163650" stroke-width="3" paint-order="stroke"></text>';
-     const body=g.querySelector('[data-body]');body.innerHTML='<ellipse cy="2" rx="34" ry="6" fill="#30251d" opacity=".24"/><image data-sprite279 preserveAspectRatio="xMidYMid meet"/>';
+     g.innerHTML='<ellipse data-ripple cx="3" cy="68" rx="23" ry="5" fill="none" stroke="#bce5ef" stroke-width="2" opacity=".65"/><path data-line d="" stroke="#f4f2dc" stroke-width="1.15" fill="none"/><g data-float><path d="M0 -10v5" stroke="#e85139" stroke-width="3" stroke-linecap="round"/><ellipse cy="0" rx="7" ry="8" fill="#e84f3b"/><path d="M-7 0Q0 4 7 0V-1Q0-8-7-1Z" fill="#fff4e0"/></g><g data-body></g><path data-rod stroke="#483022" stroke-width="4" fill="none" stroke-linecap="round"/><path data-rodlight stroke="#bb8a55" stroke-width="1.4" fill="none" stroke-linecap="round"/><g data-catch opacity="0"></g><g data-emotion font-family="sans-serif" font-size="23" font-weight="800" fill="#ffe068" text-anchor="middle"><text data-mark x="26" y="-171"></text></g><g data-tag transform="translate(0 42)"><rect x="-36" y="-195" width="82" height="19" rx="9" transform="translate(-5 0)" fill="#19334f" opacity=".87"/><text data-scoretag x="0" y="-181" fill="'+contestColors277[i]+'" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700">'+(i===0?'TOI':p.name.toUpperCase())+'</text></g><text data-flash x="0" y="30" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="800" fill="#fff5db" stroke="#163650" stroke-width="3" paint-order="stroke"></text>';
+     const body=g.querySelector('[data-body]');body.innerHTML='<ellipse cy="2" rx="26" ry="4" fill="#30251d" opacity=".22"/><image data-sprite279 preserveAspectRatio="xMidYMid meet"/>';
      portVector251.append(g);return {g,body,sprite:g.querySelector('[data-sprite279]'),rod:g.querySelector('[data-rod]'),rodlight:g.querySelector('[data-rodlight]'),line:g.querySelector('[data-line]'),float:g.querySelector('[data-float]'),ripple:g.querySelector('[data-ripple]'),caught:g.querySelector('[data-catch]'),mark:g.querySelector('[data-mark]'),flash:g.querySelector('[data-flash]'),scoretag:g.querySelector('[data-scoretag]'),pose:'',fishIndex:-1};
    });
    // All three lines, floats and landed fish share a foreground layer ABOVE every character.
    const foreground=contestSvg277('g',{'pointer-events':'none','data-foreground280':'true'});
    for(const a of people){const layer=contestSvg277('g',{transform:a.g.getAttribute('transform')});layer.append(a.ripple,a.line,a.float,a.caught);foreground.append(layer)}
    portVector251.append(foreground);
-   const qte=contestSvg277('g',{'pointer-events':'none',opacity:0});qte.innerHTML='<circle cx="244" cy="204" r="22" fill="#102c47" fill-opacity=".72" stroke="#f1f8fb" stroke-width="2.5"/><circle data-ring cx="244" cy="204" r="62" fill="none" stroke="#fff1ba" stroke-width="3"/><text data-step x="244" y="208" text-anchor="middle" fill="#fff" font-size="11" font-weight="800"></text>';portVector251.append(qte);
+   const qte=contestSvg277('g',{'pointer-events':'none',opacity:0});qte.innerHTML='<circle cx="244" cy="225" r="22" fill="#102c47" fill-opacity=".72" stroke="#f1f8fb" stroke-width="2.5"/><circle data-ring cx="244" cy="225" r="62" fill="none" stroke="#fff1ba" stroke-width="3"/><text data-step x="244" y="229" text-anchor="middle" fill="#fff" font-size="11" font-weight="800"></text>';portVector251.append(qte);
    const count=contestSvg277('g',{'pointer-events':'none',opacity:0});count.innerHTML='<rect x="325" y="143" width="150" height="74" rx="17" fill="#122d46" opacity=".85"/><text data-count x="400" y="188" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="36" fill="#fff3c9"></text><text x="400" y="205" text-anchor="middle" font-size="11" fill="#fff">PRÊTS À PÊCHER ?</text>';portVector251.append(count);
    contestScene277={people,qte,ring:qte.querySelector('[data-ring]'),step:qte.querySelector('[data-step]'),count,countText:count.querySelector('[data-count]'),night:portVector251.querySelector('[data-night277]'),lights:portVector251.querySelector('[data-lights277]'),traffic:portVector251.querySelector('[data-traffic277]'),shipType:-1,ship:null,ext:{sky:extSky,water:extSea,night:portVector251.querySelector('[data-night277]')}};contestFrame280();
  }
@@ -4122,8 +4117,8 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  }
  function contestFrame280(){
    if(!contestScene277)return;const rect=portVisual251.getBoundingClientRect();if(!rect.width||!rect.height)return;
-   const ratio=rect.width/rect.height,wid=Math.min(800,Math.max(535,400*ratio)),hei=Math.max(400,wid/ratio),x=(800-wid)/2-12,y=(400-hei)*.47;
-   const view=[Math.max(0,x),y,wid,hei].map(v=>v.toFixed(1)).join(' ');
+   const ratio=rect.width/rect.height,wid=800,hei=Math.max(440,Math.min(650,wid/ratio)),x=0,y=(400-hei)*.40;
+   const view=[x,y,wid,hei].map(v=>v.toFixed(1)).join(' ');
    if(portVector251.getAttribute('viewBox')===view)return;portVector251.setAttribute('viewBox',view);
    const ext=contestScene277.ext;if(ext){ext.sky.setAttribute('y',Math.min(-1,y));ext.sky.setAttribute('height',Math.max(1,-y+2));ext.water.setAttribute('height',Math.max(1,y+hei-398));ext.night.setAttribute('y',Math.min(0,y));ext.night.setAttribute('height',Math.max(400,hei+4))}
  }
@@ -4137,7 +4132,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    if(force||m.elapsed-contestPaint277>=.16)contestFrame280();
    for(const p of m.people){
      const a=s.people[p.id],f=p.phase,age=p.age,effort=f==='qte'||f==='windup'||f==='aiFight',fishing=['cast','wait','bite','windup','qte','aiFight'].includes(f),success=f==='success',lose=f==='fail'||f==='disappointed',joy=f==='celebrate'||success;
-     const key=contestPose279(p),set=pack[contestSpriteKeys279[p.id]],sprite=set[key]||set.wait,scale=contestSpriteScale279[p.id],angle=f==='cast'?-3*(1-Math.min(1,age/.55)):effort?1.6*Math.sin(age*12):0;
+     const key=contestPose279(p),set=pack[contestSpriteKeys279[p.id]],sprite=set[key]||set.wait,scale=contestSpriteScale282[p.id][key]||contestSpriteScale282[p.id].wait,angle=f==='cast'?-3*(1-Math.min(1,age/.55)):effort?1.6*Math.sin(age*12):0;
      if(a.pose!==key){a.sprite.setAttribute('href',sprite.src);a.sprite.setAttribute('x',(-sprite.foot[0]*scale).toFixed(2));a.sprite.setAttribute('y',(-sprite.foot[1]*scale).toFixed(2));a.sprite.setAttribute('width',(sprite.w*scale).toFixed(2));a.sprite.setAttribute('height',(sprite.h*scale).toFixed(2));a.pose=key}
      a.sprite.setAttribute('transform','rotate('+angle.toFixed(2)+')');const tone='brightness('+(1-night*.51).toFixed(2)+') saturate('+(1-night*.18).toFixed(2)+')';if(a.sprite.style.filter!==tone)a.sprite.style.filter=tone;
      const [gx,gy]=contestSpriteAnchor279(sprite,sprite.grip,scale,angle,[15,-70]);
@@ -4150,9 +4145,9 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
      const landed=success&&p.fish,q=landed?Math.min(1,age/.45):0,fishX=landed?bobX+(catchX+7-bobX)*q:fx,fishY=landed?bobY+(catchY+19-bobY)*q-Math.sin(q*Math.PI)*18:fy;
      a.line.setAttribute('d','M'+tipX.toFixed(2)+' '+tipY.toFixed(2)+' Q'+(tipX+8).toFixed(2)+' '+((tipY+fishY)/2).toFixed(2)+' '+fishX.toFixed(2)+' '+fishY.toFixed(2));a.line.setAttribute('opacity',(fishing&&sprite.tip)||(landed&&q<.95)?'1':'0');
      a.float.setAttribute('transform','translate('+fx.toFixed(2)+' '+fy.toFixed(2)+')');a.float.setAttribute('opacity',fishing&&f!=='bite'?'1':f==='bite'?'.4':'0');a.ripple.setAttribute('cx',bobX);a.ripple.setAttribute('cy',bobY+3);a.ripple.setAttribute('rx',18+Math.sin(age*5)*3);a.ripple.setAttribute('opacity',fishing&&f!=='cast'?'.65':'0');
-     if(landed){if(a.fishIndex!==p.fish.index){a.caught.innerHTML=fishArt93(p.fish.index);a.fishIndex=p.fish.index}const size=.86+Math.min(.54,rank94(p.fish.index)*.09);a.caught.setAttribute('transform','translate('+fishX.toFixed(2)+' '+fishY.toFixed(2)+') rotate('+(90+Math.sin(age*12)*9).toFixed(2)+') scale('+size.toFixed(2)+')');a.caught.setAttribute('opacity','1')}else a.caught.setAttribute('opacity','0');
-     const mark=f==='bite'?'!':joy?'✦':key==='sleep'?'z Z':key==='idle'&&p.id!==0?'♪':lose?'…':'';
-     a.mark.textContent=mark;a.mark.setAttribute('fill',key==='sleep'||mark==='♪'?'#fff':f==='bite'||joy?'#ffe068':'#f9eee2');a.mark.setAttribute('y',key==='sleep'?'-132':'-160');a.mark.setAttribute('x',key==='sleep'?'20':'27');
+     if(landed){if(a.fishIndex!==p.fish.index){a.caught.innerHTML=fishArt93(p.fish.index);a.fishIndex=p.fish.index}const size=.68+Math.min(.48,rank94(p.fish.index)*.075);a.caught.setAttribute('transform','translate('+fishX.toFixed(2)+' '+fishY.toFixed(2)+') rotate('+(90+Math.sin(age*12)*9).toFixed(2)+') scale('+size.toFixed(2)+')');a.caught.setAttribute('opacity','1')}else a.caught.setAttribute('opacity','0');
+     const mark=f==='bite'?'!':joy?'✦':key==='idle'&&p.id!==0?'♪':lose?'…':'';
+     a.mark.textContent=mark;a.mark.setAttribute('fill',mark==='♪'?'#fff':f==='bite'||joy?'#ffe068':'#f9eee2');a.mark.setAttribute('y','-119');a.mark.setAttribute('x','30');
      a.flash.textContent=p.flashAge>0?p.flash:'';const tag=(p.id===0?'TOI':p.name.toUpperCase())+' · '+p.score;if(a.scoretag.textContent!==tag)a.scoretag.textContent=tag;
    }
    const player=m.people[0],showRing=m.state==='running'&&player.phase==='qte';s.qte.setAttribute('opacity',showRing?'1':'0');if(showRing){s.qte.setAttribute('transform','translate('+player.ringX.toFixed(1)+' '+player.ringY.toFixed(1)+')');const radius=contest277Config.qteTarget+40*(1-player.age/player.ideal);s.ring.setAttribute('r',Math.max(8,radius).toFixed(2));s.ring.setAttribute('stroke',Math.abs(player.age-player.ideal)<=player.tolerance?'#88f2b1':'#fff1ba');s.step.textContent=(player.qte+1)+'/'+player.need}
@@ -4226,6 +4221,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
 #coastWidget .contestHUD280{margin:8px 0 13px}#coastWidget .contestTimeHead280{display:flex;justify-content:space-between;align-items:baseline;color:var(--lq-muted,#b9d1e2);font-size:11px;margin-bottom:6px}#coastWidget .contestTimeHead280 b{font-size:16px;font-variant-numeric:tabular-nums;color:#f1d295}#coastWidget .contestTimeBar280{height:7px;overflow:hidden;border-radius:10px;background:var(--lq-divider,#293d51)}#coastWidget .contestTimeBar280 i{display:block;height:100%;width:100%;border-radius:10px;background:#d9b66f;transition:width .12s linear}
 #coastWidget .portScene251[data-mode="contest"] [data-traffic277] *{animation-play-state:paused!important}
 `;document.head.append(contestLayout280);
+ const contestStyle282=document.createElement('style');contestStyle282.textContent='#coastWidget[data-contest-session280="true"] .portScene251[data-mode="contest"] .portVisual251{background:linear-gradient(#3299e3 0%,#3299e3 34%,#075582 78%,#075582 100%)}';document.head.append(contestStyle282);
 
  return {draw,weights,hold:()=>focused90||fish.press||fish.finish>0,holdScene91:id=>id==='angler'&&(focused90||fish.press||fish.finish>0),forceFish:result=>{if(!marineTestMode70||fishingDirect207)return;if(focused90)focusClock90=biteAt90;game92.phase='bite';finish92(typeof result==='number'?{index:result,kg:object94(result)?null:species[result][2]}:result)}}
 }
