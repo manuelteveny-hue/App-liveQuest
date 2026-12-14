@@ -3831,8 +3831,91 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  }
  function adventureTick250(dt){const o=ad250.order;if(o&&tab92==='adventure'){const m=Math.max(0,Math.ceil((o.until-Date.now())/60000));if(m!==orderMinute250){orderMinute250=m;renderGear92()}}if(gull250){gull250.age+=dt;if(gull250.age>2.6)gull250=null}if(secret250){secret250.age+=dt;if(secret250.age>6)secret250=null}if(secretWait250>0){secretWait250=Math.max(.001,secretWait250-dt);if(secretWait250<=.001&&root.dataset.phase==='night'){if(w.requestFishingMystery280?.(Math.random()<.65?'ghost':'ufo')){secretWait250=0;ad250.secretWait=0;inc250('secrets');w.saveFish();say90('Une présence étrange se dessine au loin…')}else secretWait250=1}}else if(root.dataset.phase==='night'&&Math.random()<dt*.0005&&w.requestFishingMystery280?.(Math.random()<.65?'ghost':'ufo')){inc250('secrets');w.saveFish()} }
  let boatArt250=null;
- function drawAdventure250(p,tm,catchX,catchY,night,q){if(!boatArt250){const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'g');g.setAttribute('pointer-events','none');g.innerHTML='<g data-a="paint"><path d="M-65 -7L28 -7 25 -2 -57 -2Z" fill="currentColor" opacity=".8"/></g><g data-a="lantern" transform="translate(-13 -25)"><path d="M-2 0v-5h4v5z" fill="#68472d"/><rect x="-1.5" y="-4" width="3" height="3" fill="#ffd47a"/><path d="M-2.5 -5h5l-1-2h-3z" fill="#885f39"/><circle data-a="glow" cx="0" cy="-2" r="5" fill="#ffd47a" opacity=".18"/></g><g data-a="flag" transform="translate(-37 -45)"><path d="M0 15V-6" stroke="#604939" stroke-width="1"/><path d="M0 -6L11 -5 9 -1 0 0Z" fill="#b85a4e"/><path d="M0 -4L10 -3 9 -2 0 -2Z" fill="#f1dfba"/></g><g data-a="engine" transform="translate(-59 -10)"><rect x="-3" y="-2" width="7" height="4" rx="1" fill="#5c7481"/><path d="M-2 -1h5M-2 0h5" stroke="#b9c6c6" stroke-width=".5"/></g><g data-a="cat"><path d="M-4 0Q-7 -1 -6 -4" fill="none" stroke="#be7b43" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="-1" cy="-1.5" rx="3.1" ry="2.1" fill="#c88c4d"/><path d="M1 -3L1 -6 3 -4.7 5 -6 5 -3Q5 0 2 0Z" fill="#e1a45f"/><path d="M2 -2.6h.6m1.3 0h.6" stroke="#473a31" stroke-width=".6"/><path d="M-3 -2h1m-1 1h1" stroke="#a7683d" stroke-width=".7"/><g data-a="catZ"><path d="M5 -8h3l-3 3h3m1-8h3l-3 3h3" stroke="#e8e1cd" stroke-width=".65" fill="none"/></g><circle data-a="catBall" cx="7" cy="-.5" r="1.2" fill="#b7584a"/></g><g data-a="gull"><path d="M-7 0Q-1 -5 0 -1Q3 -6 8 -2L3 1 0 2 -4 1Z" fill="#e9e9df" stroke="#7d8b91" stroke-width=".5"/><path d="M4 -1l3 1-3 1" fill="#dca24a"/><circle cx="3" cy="-.6" r=".45" fill="#29343c"/><g data-a="cargo"></g></g><g data-a="secret" opacity="0"></g>';p.vessel.append(g);boatArt250={g};for(const e of g.querySelectorAll('[data-a]'))boatArt250[e.dataset.a]=e;}
- const a=boatArt250,shown=focused90;op(a.g,shown?1:0);if(!shown)return;const b=ad250.boat;op(a.paint,0);op(a.lantern,b.lantern?1:0);op(a.glow,b.lantern&&night?.32:0);op(a.flag,b.flag?1:0);op(a.engine,b.engine?1:0);op(a.cat,b.cat?1:0);if(b.cat){const state=Math.floor(tm/10)%3,walk=state===1?Math.sin(tm*.7)*8:0;tr(a.cat,-8+walk,-18+(state===0?1:state===1?-.7*Math.abs(Math.sin(tm*3)):0),1,state===0?-8:state===2?3:0);op(a.catZ,state===0?.85:0);op(a.catBall,state===1?1:0);a.cat.setAttribute('opacity',night?'.82':'1');}
+ function deckCat287(a,tm,night,enabled){
+  const visible=enabled&&focused90&&portScene251==='sea'&&!sceneBusy251&&!document.hidden;
+  op(a.cat,visible?(night?.86:1):0);
+  if(!visible){a.catLife287=null;return;}
+  const phase=game92.phase;
+  const rand=(lo,hi)=>lo+Math.random()*(hi-lo);
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  let c=a.catLife287;
+  if(!c||tm<c.last){
+    c=a.catLife287={last:tm,age:0,duration:rand(3,6),mode:'idle',x:-8,from:-8,to:-8,dir:1,phase:phase,frame:-1};
+  }
+  const dt=clamp(tm-c.last,0,.12);c.last=tm;c.age+=dt;
+  const begin=(mode,duration,target=c.x)=>{
+    c.mode=mode;c.age=0;c.duration=duration;c.from=c.x;c.to=target;
+    if(Math.abs(target-c.x)>.1)c.dir=target>c.x?1:-1;
+  };
+  const walk=(fast=false)=>{
+    const target=c.x<-10?rand(-5,-1):c.x>-6?rand(-17,-12):Math.random()<.5?rand(-17,-12):rand(-5,-1);
+    begin(fast?'run':'walk',Math.abs(target-c.x)/(fast?7:3.1)+.3,target);
+  };
+  const reaction=phase!==c.phase;
+  if(reaction&&phase==='bite'){
+    if(c.mode==='sleep')begin('yawn',.85);
+    else {c.dir=1;begin('surprised',.65);}
+  }else if(reaction&&phase==='result'&&fish.result&&typeof fish.result==='object'&&Number.isInteger(fish.result.index)&&!object94(fish.result.index)){
+    c.dir=1;begin('happy',1.25);
+  }else if(reaction&&phase==='fight'&&!['sleep','yawn','stretch','surprised'].includes(c.mode)){
+    c.dir=1;begin('curious',rand(1.7,2.7));
+  }
+  c.phase=phase;
+  if(c.age>=c.duration){
+    c.x=c.to;
+    switch(c.mode){
+      case 'sleep':begin('yawn',1.2);break;
+      case 'yawn':begin('stretch',1.35);break;
+      case 'stretch':walk();break;
+      case 'walk':begin(Math.random()<.48?'sniff':'watch',rand(1.5,3.8));break;
+      case 'run':begin('play',rand(1.6,2.4));break;
+      case 'jump':begin('idle',rand(2,4));break;
+      case 'surprised':begin('watch',rand(2,4));break;
+      case 'happy':begin('fish',1.65);break;
+      case 'fish':begin('groom',rand(2,4));break;
+      case 'sniff':begin('curious',rand(1.2,2.2));break;
+      case 'watch':begin('idle',rand(2,5));break;
+      case 'play':begin('jump',.65,clamp(c.x+c.dir*3,-17,-1));break;
+      case 'groom':begin('idle',rand(2,5));break;
+      default:{
+        const n=Math.random();
+        if(phase==='bite'||phase==='fight'){c.dir=1;begin('watch',rand(2,4));}
+        else if(n<.37)walk();
+        else if(n<.49)begin('groom',rand(2.5,4.5));
+        else if(n<.64)begin('curious',rand(1.7,3.2));
+        else if(n<.76)begin('yawn',1.1);
+        else if(n<.90)begin('sleep',rand(8,15));
+        else walk(true);
+      }
+    }
+  }
+  const u=clamp(c.age/Math.max(.01,c.duration),0,1);
+  const move=['walk','run','jump'].includes(c.mode),pace=c.mode==='run'?11:6;
+  if(move)c.x=c.from+(c.to-c.from)*(u*u*(3-2*u));
+  const frameByMode={idle:0,happy:1,curious:2,sniff:3,stretch:4,yawn:5,groom:6,sleep:7,walk:8,run:9,jump:10,play:11,fish:12,watch:14,surprised:15};
+  let frame=frameByMode[c.mode]??0;
+  if(c.mode==='run'&&Math.floor(c.age*7)%2===1)frame=8;
+  if(c.mode==='groom'&&Math.floor(c.age*2.6)%4===3)frame=0;
+  if(c.mode==='watch')c.dir=1;
+  if(frame!==c.frame){
+    a.catViewport.setAttribute('viewBox',`${(frame%8)*40} ${Math.floor(frame/8)*40} 40 40`);
+    c.frame=frame;
+  }
+  const step=Math.sin(c.age*pace*Math.PI);
+  const jump=c.mode==='jump'?Math.sin(Math.PI*u)*3.1:0;
+  const bob=c.mode==='jump'?jump:move?Math.abs(step)*.52:0;
+  const breath=move?0:Math.sin(c.age*2.25)*.017;
+  const tilt=move&&c.mode!=='jump'?step*2.1:0;
+  const stretchX=c.mode==='surprised'?1+.025*Math.sin(Math.PI*u):1;
+  tr(a.cat,c.x,-17.5-bob,1,0);
+  a.catFacing.setAttribute('transform',`scale(${c.dir*stretchX} ${1+breath}) rotate(${tilt.toFixed(2)})`);
+  const z=c.mode==='sleep'?.72+.22*Math.sin(c.age*2):0;
+  op(a.catZ,z);
+  if(c.mode==='sleep')a.catZ.setAttribute('transform',`translate(0 ${(-.6*Math.sin(c.age*2)).toFixed(2)})`);
+}
+
+ function drawAdventure250(p,tm,catchX,catchY,night,q){if(!boatArt250){const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'g');g.setAttribute('pointer-events','none');g.innerHTML='<g data-a="paint"><path d="M-65 -7L28 -7 25 -2 -57 -2Z" fill="currentColor" opacity=".8"/></g><g data-a="lantern" transform="translate(-13 -25)"><path d="M-2 0v-5h4v5z" fill="#68472d"/><rect x="-1.5" y="-4" width="3" height="3" fill="#ffd47a"/><path d="M-2.5 -5h5l-1-2h-3z" fill="#885f39"/><circle data-a="glow" cx="0" cy="-2" r="5" fill="#ffd47a" opacity=".18"/></g><g data-a="flag" transform="translate(-37 -45)"><path d="M0 15V-6" stroke="#604939" stroke-width="1"/><path d="M0 -6L11 -5 9 -1 0 0Z" fill="#b85a4e"/><path d="M0 -4L10 -3 9 -2 0 -2Z" fill="#f1dfba"/></g><g data-a="engine" transform="translate(-59 -10)"><rect x="-3" y="-2" width="7" height="4" rx="1" fill="#5c7481"/><path d="M-2 -1h5M-2 0h5" stroke="#b9c6c6" stroke-width=".5"/></g><g data-a="cat"><g data-a="catFacing"><svg data-a="catViewport" x="-10" y="-19.3" width="20" height="20" viewBox="0 0 40 40" overflow="hidden" preserveAspectRatio="xMidYMid meet"><image href="./lifequest-cat-atlas.webp?v=287" x="0" y="0" width="320" height="80" preserveAspectRatio="none"/></svg></g><g data-a="catZ" opacity="0" fill="#fffdf5" font-family="system-ui,sans-serif" font-weight="800"><text x="4" y="-10" font-size="3.1">z</text><text x="6.8" y="-13" font-size="3.8">Z</text><text x="10" y="-17" font-size="4.3">Z</text></g></g><g data-a="gull"><path d="M-7 0Q-1 -5 0 -1Q3 -6 8 -2L3 1 0 2 -4 1Z" fill="#e9e9df" stroke="#7d8b91" stroke-width=".5"/><path d="M4 -1l3 1-3 1" fill="#dca24a"/><circle cx="3" cy="-.6" r=".45" fill="#29343c"/><g data-a="cargo"></g></g><g data-a="secret" opacity="0"></g>';p.vessel.append(g);boatArt250={g};for(const e of g.querySelectorAll('[data-a]'))boatArt250[e.dataset.a]=e;}
+ const a=boatArt250,shown=focused90;op(a.g,shown?1:0);if(!shown)return;const b=ad250.boat;op(a.paint,0);op(a.lantern,b.lantern?1:0);op(a.glow,b.lantern&&night?.32:0);op(a.flag,b.flag?1:0);op(a.engine,b.engine?1:0);deckCat287(a,tm,night,!!b.cat);
  op(a.gull,gull250?1:0);if(gull250){const u=C(gull250.age/2.6),mid=E(u/.45),out=E((u-.45)/.55),cx=gull250.kind==='steal'?catchX:8,cy=gull250.kind==='steal'?catchY:-24;tr(a.gull,L(L(cx+65,cx,mid),cx-70,out),L(L(cy-45,cy-3,mid),cy-48,out),1,0);if(gull250.kind==='steal'&&u>.45){if(a.cargo.dataset.kind!=='fish'){a.cargo.innerHTML='<path d="M-2 3Q1 1 4 3L6 1V5L4 3Q1 6 -2 3Z" fill="#9eb9bc"/>';a.cargo.dataset.kind='fish'}}else if(gull250.kind==='gift'&&u<.45){if(a.cargo.dataset.kind!=='map'){a.cargo.innerHTML='<rect x="0" y="2" width="4" height="3" fill="#e2c58a"/>';a.cargo.dataset.kind='map'}}else if(a.cargo.dataset.kind!=='none'){a.cargo.replaceChildren();a.cargo.dataset.kind='none'}}
  op(a.secret,0);
  }
