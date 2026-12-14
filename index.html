@@ -3622,6 +3622,9 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  const tavernPath287='./taverne-anse-blanche.webp';
  let tavernArt287='',tavernAssetState287='checking',tavernSelected287=-1,tavernClue287=false;
  try{const saved=localStorage.getItem(tavernAssetKey287);if(saved&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(saved)){tavernArt287=saved;tavernAssetState287='ready'}}catch{}
+ // One-tap artwork package: the image travels only in the URL fragment (not to the server).
+ try{const packed=location.hash.match(/^#tavernArt287=([A-Za-z0-9_-]{32,400000})$/);if(packed){const raw=packed[1].replace(/-/g,'+').replace(/_/g,'/'),b64=raw+'='.repeat((4-raw.length%4)%4),magic=atob(b64.slice(0,16));if(magic.slice(0,4)==='RIFF'&&magic.slice(8,12)==='WEBP'){const data='data:image/webp;base64,'+b64;const probe=new Image();probe.onload=()=>{if(Math.abs(probe.naturalWidth/probe.naturalHeight-1670/941)>.04)return;tavernArt287=data;tavernAssetState287='ready';try{localStorage.setItem(tavernAssetKey287,data)}catch{}if(tavernCurrent287()){renderMap250();renderGear92()}};probe.src=data;history.replaceState(null,'',location.pathname+location.search)}}}catch{}
+
  const tavernNPC287=[
  {name:'Marcel',cx:188,cy:617,rx:160,ry:136,px:66,py:480,pw:255,ph:270,dialog:'Ah, ce symbole ! Le contrebandier de l’Anse Blanche. J’ai connu son petit-fils. Enfin, son voisin. Va voir Élise, au musée maritime.',clue:true},
  {name:'Callum',cx:697,cy:507,rx:99,ry:113,px:610,py:403,pw:160,ph:178,dialog:'Tu viens de loin, toi ? Ici, même les poissons portent un pull. Si tu cherches une vieille carte, Marcel en connaît un rayon.'},
