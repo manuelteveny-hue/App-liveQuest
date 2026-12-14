@@ -1419,10 +1419,11 @@ function agendaDisk110(){const a=agendaRead110(agendaKey110),b=agendaRead110(age
 
 function agendaNorm220(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").toLowerCase().replace(/\s+/g,' ').trim()}
 function agendaMinute220(v){return Math.floor(Number(v)/60000)}
-function agendaEventKey220(e){return JSON.stringify([agendaNorm220(e.t),agendaMinute220(new Date(e.date))])}
-function agendaReminderKey220(r){if(r.kind==='agendaMorning104')return 'morning:'+String(r.day||new Date(Number(r.at)).toLocaleDateString('sv-SE'));const title=r.eventTitle||String(r.body).replace(/\s*·\s*rendez-vous dans \d+ min$/i,'');return JSON.stringify([agendaNorm220(title),agendaMinute220(r.at)])}
-function agendaUnique220(record){let changed=false;const ev=new Map(),rm=new Map();for(const e of record.events||[]){const k=agendaEventKey220(e),old=ev.get(k);if(!old){ev.set(k,e);continue}changed=true;const next={...e,...old};if(old.reminderBefore===undefined&&e.reminderBefore!==undefined)next.reminderBefore=e.reminderBefore;ev.set(k,next)}for(const r of record.reminders||[]){const k=agendaReminderKey220(r),old=rm.get(k);if(!old){rm.set(k,r);continue}changed=true;const keep=old.sent&&!r.sent?old:r.sent&&!old.sent?r:old.eventDate?old:r.eventDate?r:old;const other=keep===old?r:old;const next={...other,...keep,sent:!!(old.sent||r.sent)};if(next.eventDate){delete next.scope}else if(old.scope!==r.scope){delete next.scope}rm.set(k,next)}return {events:[...ev.values()],reminders:[...rm.values()],changed}}
-function agendaDedup220(){const result=agendaUnique220(s);if(result.changed){s.events=result.events;s.reminders=result.reminders}return result.changed}
+function agendaAlias221(title,eventAt){const t=agendaNorm220(title),at=agendaMinute220(eventAt);if(at===agendaMinute220(new Date('2026-12-14T17:00'))&&/\bcomptable\b/.test(t))return '@recovery-accountant';if(at===agendaMinute220(new Date('2026-12-14T17:30'))&&(/\bchess\b/.test(t)||/^(?:rendez-vous |rdv )?(?:reunion|appel) (?:avec |de |d'|l'|la )*(?:equipe)(?: a 17h30)?$/.test(t)))return '@recovery-team';return t}
+function agendaEventKey220(e){const at=new Date(e.date);return JSON.stringify([agendaAlias221(e.t,at),agendaMinute220(at)])}
+function agendaReminderKey220(r){if(r.kind==='agendaMorning104')return 'morning:'+String(r.day||new Date(Number(r.at)).toLocaleDateString('sv-SE'));const body=String(r.body),suffix=body.match(/\s*·\s*rendez-vous dans (\d+) min$/i),title=r.eventTitle||body.replace(/\s*·\s*rendez-vous dans \d+ min$/i,'');const eventAt=r.eventDate?+new Date(r.eventDate):Number(r.at)+(suffix?Number(suffix[1]):30)*60000;return JSON.stringify([agendaAlias221(title,eventAt),agendaMinute220(r.at)])}
+function agendaUnique220(record){let changed=false;const ev=new Map(),rm=new Map();for(const e of record.events||[]){const k=agendaEventKey220(e),old=ev.get(k);if(!old){ev.set(k,e);continue}changed=true;const alias=agendaAlias221(e.t,new Date(e.date)),preferNew=alias.startsWith('@recovery-')&&e.t.length>old.t.length;const keep=preferNew?e:old,other=preferNew?old:e,next={...other,...keep};if(keep.reminderBefore===undefined&&other.reminderBefore!==undefined)next.reminderBefore=other.reminderBefore;ev.set(k,next)}for(const r of record.reminders||[]){const k=agendaReminderKey220(r),old=rm.get(k);if(!old){rm.set(k,r);continue}changed=true;const keep=old.sent&&!r.sent?old:r.sent&&!old.sent?r:old.eventDate?old:r.eventDate?r:old;const other=keep===old?r:old;const next={...other,...keep,sent:!!(old.sent||r.sent)};if(next.eventDate){delete next.scope}else if(old.scope!==r.scope){delete next.scope}rm.set(k,next)}for(const r of rm.values()){if(!r.eventDate)continue;const e=ev.get(agendaEventKey220({t:r.eventTitle,date:r.eventDate}));if(e&&r.eventTitle!==e.t){const next={...r,eventTitle:e.t,eventDate:e.date,body:r.body.replace(String(r.eventTitle),e.t)};rm.set(agendaReminderKey220(r),next);changed=true}}return {events:[...ev.values()],reminders:[...rm.values()],changed}}
+function agendaDedup220(){const result=agendaUnique220(s);if(result.changed){try{if(!localStorage.getItem('livequest-before-dedup-221'))localStorage.setItem('livequest-before-dedup-221',JSON.stringify({events:s.events,reminders:s.reminders}))}catch{}s.events=result.events;s.reminders=result.reminders}return result.changed}
 function agendaAddManual220(body,at,scope){const item={id:'reminder-'+Date.now()+'-'+Math.random().toString(36).slice(2),body,at,sent:false};if(scope)item.scope=scope;const old=s.reminders.find(r=>agendaReminderKey220(r)===agendaReminderKey220(item));if(old)return false;s.reminders.push(item);return true}
 
 function agendaSnapshot110(){return agendaClone110({events:s.events||[],reminders:s.reminders||[]})}
@@ -1468,7 +1469,7 @@ function reminderList(){
  archive.replaceChildren();let key='';
  for(const x of past){const date=new Date(x.at).toLocaleDateString('sv-SE');if(date!==key){key=date;const h=document.createElement('h4');h.className='archiveDate105';h.textContent=new Date(x.at).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});archive.append(h)}const row=agendaRow102(x.body,x.at,x.sent?'Notification envoyée':'Notification non envoyée');row.querySelector('small').dataset.status=x.sent?'sent':'missed';archive.append(row)}
  if(!past.length)archive.append(agendaEmpty102('Aucune notification archivée'));
-}function agendaReminderMatches107(r,e){if(r.eventDate)return agendaEventKey220({date:r.eventDate,t:r.eventTitle})===agendaEventKey220(e);const prefix=e.t+' · rendez-vous dans ',body=String(r.body);if(!body.startsWith(prefix))return false;const match=body.slice(prefix.length).match(/^(\d+) min$/);return !!match&&Number(r.at)+Number(match[1])*60000===new Date(e.date).getTime()}
+}function agendaReminderMatches107(r,e){if(r.eventDate)return agendaEventKey220({date:r.eventDate,t:r.eventTitle})===agendaEventKey220(e);const body=String(r.body),match=body.match(/^(.*?)\s*·\s*rendez-vous dans (\d+) min$/i);if(match){const at=Number(r.at)+Number(match[2])*60000;return agendaMinute220(at)===agendaMinute220(new Date(e.date))&&agendaAlias221(match[1],at)===agendaAlias221(e.t,at)}const at=+new Date(e.date),before=Number.isInteger(e.reminderBefore)?e.reminderBefore:30;return agendaMinute220(r.at)===agendaMinute220(at-before*60000)&&agendaAlias221(body,at)===agendaAlias221(e.t,at)}
 function agendaEnsureReminder107(e,before,now=Date.now()){
  const at=new Date(e.date).getTime()-before*60000;if(!Number.isFinite(at)||at<=now)return false;
  const matches=s.reminders.filter(r=>agendaReminderMatches107(r,e)),pending=matches.filter(r=>!r.sent&&r.at>now),exact=matches.find(r=>agendaMinute220(r.at)===agendaMinute220(at));let changed=false;
@@ -1482,7 +1483,7 @@ function agendaEnsureReminder107(e,before,now=Date.now()){
 }
 function agendaImportItem107(x){
  const t=x.t.trim(),date=x.date,normalize=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").toLowerCase().replace(/\s+/g,' ').trim();
- let e=s.events.find(e=>e.date===date&&normalize(e.t)===normalize(t));
+ let e=s.events.find(e=>agendaEventKey220(e)===agendaEventKey220({t,date}));
  const prior=x.fromDate?s.events.filter(e=>e.date===x.fromDate&&normalize(e.t)===normalize(t)):[];
  for(const old of prior){for(const reminder of s.reminders.slice()){if(!reminder.sent&&agendaReminderMatches107(reminder,old))s.reminders.splice(s.reminders.indexOf(reminder),1)}if(!e){e=old;e.date=date}else if(e!==old)s.events.splice(s.events.indexOf(old),1)}
  if(!e){e={t,date};s.events.push(e)}
@@ -1525,9 +1526,9 @@ function calendarRender96(){
  $('calendarListTitle96').textContent=calendarAllEvents96?'Tous les rendez-vous':'Rendez-vous du jour';$('calendarAll96').textContent=calendarAllEvents96?'Jour sélectionné':'Tout afficher';
 }
 let lastCalendarTap102={key:'',at:0};
-$('calGrid96').addEventListener('click',e=>{const b=e.target.closest('button[data-date102]');if(!b)return;const key=b.dataset.date102,now=performance.now(),double=key===lastCalendarTap102.key&&now-lastCalendarTap102.at<520;lastCalendarTap102=double?{key:'',at:0}:{key,at:now};calendarSelect96(key);$('agendaSelected102').hidden=false;if(double)openEvent102(key)});
+$('calGrid96').addEventListener('click',e=>{const b=e.target.closest('button[data-date102]');if(!b)return;const key=b.dataset.date102,now=performance.now(),double=key===lastCalendarTap102.key&&now-lastCalendarTap102.at<520;lastCalendarTap102=double?{key:'',at:0}:{key,at:now};$('agendaSelected102').hidden=false;calendarSelect96(key);if(double)openEvent102(key)});
 function openEvent102(key=calendarSelected96){calendarSelected96=key;calendarPrefill96();const dialog=$('eventDialog102');if(!dialog.open){dialog.showModal();$('eventForm').querySelector('input').focus()}}
-$('agendaAdd102').onclick=()=>openEvent102(calendarSelected96);$('eventClose102').onclick=()=>$('eventDialog102').close();$('agendaSelectedClose102').onclick=()=>{$('agendaSelected102').hidden=true};
+$('agendaAdd102').onclick=()=>openEvent102(calendarSelected96);$('eventClose102').onclick=()=>$('eventDialog102').close();$('agendaSelectedClose102').onclick=()=>{$('agendaSelected102').hidden=true;$('agendaUpcoming102').hidden=false};
 function calendarPrefill96(){const input=$('eventForm').querySelector('[type="datetime-local"]');input.value=calendarSelected96+'T'+(input.value.slice(11)||'09:00')}
 function calendarSelect96(key){calendarSelected96=key;calendarCursor96=new Date(key+'T12:00:00');calendarAllEvents96=false;calendarPrefill96();extras()}
 function calendarMove96(delta){const d=new Date(calendarCursor96.getFullYear(),calendarCursor96.getMonth()+delta,1,12);calendarSelect96(calendarDate96(d))}
@@ -1674,13 +1675,13 @@ function agendaRow102(title,at,detail,remove){const row=document.createElement('
 function agendaEmpty102(text){const p=document.createElement('p');p.className='agendaEmpty102';p.textContent=text;return p}
 function agendaGroup102(root,key){const section=document.createElement('section'),h=document.createElement('h3');section.className='agendaDay102';const today=day(),tomorrow=new Date(today+'T12:00:00');tomorrow.setDate(tomorrow.getDate()+1);const next=calendarDate96(tomorrow);section.dataset.dayKind=key<today?'past':key===today?'today':key===next?'tomorrow':'later';h.textContent=agendaLabel102(key);if(key===today||key===next){const date=document.createElement('small');date.textContent=new Date(key+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});h.append(date)}section.append(h);root.append(section);return section}
 function agendaOverview102(){
- const root=$('agendaUpcoming102');root.replaceChildren();const events=s.events.slice().filter(e=>new Date(e.date).getTime()>Date.now()).sort((a,b)=>new Date(a.date)-new Date(b.date));
+ const root=$('agendaUpcoming102');root.hidden=!$('agendaSelected102').hidden;root.replaceChildren();const events=s.events.slice().filter(e=>new Date(e.date).getTime()>Date.now()).sort((a,b)=>new Date(a.date)-new Date(b.date));
  const base=new Date(day()+'T12:00:00');
  for(let i=0;i<5;i++){const d=new Date(base);d.setDate(d.getDate()+i);const key=calendarDate96(d),list=events.filter(e=>String(e.date).slice(0,10)===key);if(i>1&&!list.length)continue;const group=agendaGroup102(root,key);if(!list.length){group.append(agendaEmpty102('Aucun rendez-vous'));continue}for(const event of list){const reminder=agendaReminder102(event);group.append(agendaRow102(event.t,event.date,reminder&&reminderActive105(reminder)?'Rappel à '+agendaTime102(reminder.at):'',()=>{if(!confirm('Supprimer ce rendez-vous ?'))return;const idx=s.events.indexOf(event);if(idx>=0)s.events.splice(idx,1);if(reminder&&reminderActive105(reminder)){const ri=s.reminders.indexOf(reminder);if(ri>=0)s.reminders.splice(ri,1)}save();extras();reminderList()}))}}
 }
 function homeReminders102(){
  const root=$('homeReminderRows102');root.replaceChildren();const base=new Date(day()+'T00:00:00'),limit=new Date(base);limit.setDate(limit.getDate()+5);const now=Date.now(),items=[],linked=new Set();
- for(const event of s.events){const at=new Date(event.date).getTime(),r=agendaReminder102(event);if(r)linked.add(r);if(at>=now&&at<+limit)items.push({at,t:event.t,detail:r&&reminderActive105(r,now)?'Rappel à '+agendaTime102(r.at):'Rendez-vous'})}
+ for(const event of s.events){const at=new Date(event.date).getTime(),r=agendaReminder102(event);for(const item of s.reminders)if(agendaReminderMatches107(item,event))linked.add(item);if(at>=now&&at<+limit)items.push({at,t:event.t,detail:r&&reminderActive105(r,now)?'Rappel à '+agendaTime102(r.at):'Rendez-vous'})}
  for(const r of s.reminders){if(r.scope!=='ologram'&&reminderActive105(r,now)&&!linked.has(r)&&r.at<+limit)items.push({at:r.at,t:r.kind==='agendaMorning104'?'Agenda du matin':r.body,detail:r.at<now?'Rappel à rattraper':r.kind==='agendaMorning104'?'Rappel · récapitulatif de la journée':'Rappel'})}
  items.sort((a,b)=>a.at-b.at);let group,key;
  for(const x of items.slice(0,8)){const k=agendaDayKey102(x.at);if(k!==key){key=k;group=agendaGroup102(root,key)}group.append(agendaRow102(x.t,x.at,x.detail))}
@@ -2814,7 +2815,7 @@ function agendaRecovery216(now=Date.now()){
  try{if(localStorage.getItem(marker)==='1')return false}catch{}
  const slots=[{date:dateKey+'T17:00',title:'Appel comptable',match:/comptable/i},{date:dateKey+'T17:30',title:'Réunion équipe',match:/chess|r[ée]union\s+(?:d[’']?\s*)?[ée]quipe/i}];
  for(const slot of slots){
-  let event=s.events.find(e=>e.date===slot.date&&slot.match.test(e.t));
+  let event=s.events.find(e=>agendaEventKey220(e)===agendaEventKey220({t:slot.title,date:slot.date}));
   if(!event){event={t:slot.title,date:slot.date,reminderBefore:30};s.events.push(event)}
   event.reminderBefore=30;
   const at=new Date(slot.date).getTime()-30*60000,existing=s.reminders.find(r=>Number(r.at)===at&&agendaReminderMatches107(r,event));
@@ -2827,9 +2828,9 @@ function agendaRecovery216(now=Date.now()){
  }
  syncAgendaReminders104();save();
  // Set the completion marker only after the agenda has actually been persisted.
- try{const disk=agendaDisk110();if(disk&&slots.every(slot=>disk.events.some(e=>e.date===slot.date&&slot.match.test(e.t))))localStorage.setItem(marker,'1')}catch{}
+ try{const disk=agendaDisk110();if(disk&&slots.every(slot=>disk.events.some(e=>agendaEventKey220(e)===agendaEventKey220({t:slot.title,date:slot.date}))))localStorage.setItem(marker,'1')}catch{}
  extras();reminderList();return true;
 }
 if(!marineTestMode70)agendaRecovery216();
 agendaPersist110();agendaOpenDB110();
-</script><script src="./ologram-workspace.js?v=4"></script></html>
+</script><script src="./ologram-workspace.js?v=5"></script></html>
