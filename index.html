@@ -478,6 +478,8 @@ body{background:#060B15}main{padding-top:calc(12px + env(safe-area-inset-top))}m
 #journal81 .journalRow81.locked83 b{color:#8999AD}#journal81 .journalRow81.locked83 small{color:#8293A8}
 #journal81 .journalDiscovery83{display:inline-flex;align-items:center;gap:4px;margin-top:3px;color:#B4E2F0;font-size:10px;font-weight:600;letter-spacing:.25px}
 #journal81 .journalDiscovery83::before{content:"";width:5px;height:5px;border-radius:50%;background:#A5E1F1;box-shadow:0 0 5px #93DDF188}
+/* V1.84 — rapid landscape taps without Safari double-tap zoom. */
+#coastWidget #landscapeToggle{touch-action:manipulation}
 </style><main><div class="coastWidget" id="coastWidget" data-phase="day"><button type="button" class="landscape" id="landscapeToggle" aria-label="Changer l'heure du paysage"><svg viewBox="0 -40 480 196" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paysage méditerranéen animé"><defs>
 <linearGradient id="sky20" gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2="83"><stop class="skyTop"/><stop offset=".38" class="skyMid38"/><stop offset=".73" class="skyLower38"/><stop offset="1" class="skyBottom"/></linearGradient>
 <linearGradient id="sea20" gradientUnits="userSpaceOnUse" x1="0" y1="83" x2="0" y2="190"><stop class="seaTop"/><stop offset=".26" class="seaMid38"/><stop offset="1" class="seaBottom"/></linearGradient>
@@ -1148,11 +1150,14 @@ function setupWorld81(root,shipMap,units,scenes){
  function bounds(el){if(!el||el.style.display==='none')return null;const r=el.getBoundingClientRect();return r.width&&r.height?r:null}
  function hit(e,el,pad=8){const r=bounds(el);return r&&e.clientX>=r.left-pad&&e.clientX<=r.right+pad&&e.clientY>=r.top-pad&&e.clientY<=r.bottom+pad}
  function interaction(name){const d=data.entries[w.kind];if(d&&!d.interactions.includes(name)){d.interactions.push(name);save()}}
- const land=$('landscapeToggle');let down=null;
+ const land=$('landscapeToggle');let down=null,taps84=[];
  land.addEventListener('pointerdown',e=>{w.suppressClick=false;down={x:e.clientX,y:e.clientY};if(w.extraDown?.(e,point(e)))down=null},{passive:true});
  land.addEventListener('pointercancel',e=>{down=null;w.extraUp?.(e,true);w.suppressClick=false});land.addEventListener('pointerup',e=>w.extraUp?.(e,false));
  land.addEventListener('click',e=>{if(w.suppressClick){w.suppressClick=false;e.preventDefault();e.stopImmediatePropagation();return}
- if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>12)return;down=null;const p=point(e);if(!p)return;
+ if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>12)return;
+ // Temporary developer shortcut: three rapid taps on the same area of the landscape.
+ if(!test){const now=performance.now(),x=e.clientX,y=e.clientY;taps84=taps84.filter(t=>now-t.at<=900&&Math.hypot(x-t.x,y-t.y)<=44);taps84.push({at:now,x,y});if(taps84.length>=3){taps84=[];down=null;e.preventDefault();e.stopImmediatePropagation();const url=new URL(location.href);url.searchParams.set('test','marine');location.assign(url.href);return}}
+ down=null;const p=point(e);if(!p)return;
  const target=targets(w.kind).find(el=>hit(e,el));let handled=false;
  if(target&&shipMap.has(w.kind)){horn(w.kind);interaction('Corne de brume');handled=true}
  else if(target&&['whale','duo'].includes(w.kind)){w.whalePuff={id:target.dataset.wild,age:0};interaction('Souffle');handled=true}
