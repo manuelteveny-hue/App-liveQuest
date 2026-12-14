@@ -4008,13 +4008,13 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    const im=new Image();im.src=sprite.src;await new Promise((ok,no)=>{if(im.complete&&im.naturalWidth)ok();else{im.onload=ok;im.onerror=no}});
    const cv=document.createElement('canvas'),W=sprite.w,H=sprite.h;cv.width=W;cv.height=H;
    try{const ctx=cv.getContext('2d',{willReadFrequently:true});if(!ctx)return;ctx.drawImage(im,0,0,W,H);const data=ctx.getImageData(0,0,W,H),d=data.data,n=W*H,seen=new Uint8Array(n),q=new Int32Array(n);let head=0,tail=0,changed=false;
-     const neutral=(i)=>{const j=i*4,r=d[j],g=d[j+1],b=d[j+2],a=d[j+3],lo=Math.min(r,g,b),hi=Math.max(r,g,b);return a<26||(lo>145&&hi-lo<12)||(a<165&&lo>155&&hi-lo<28)};
+     const neutral=(i)=>{const j=i*4,r=d[j],g=d[j+1],b=d[j+2],a=d[j+3],lo=Math.min(r,g,b),hi=Math.max(r,g,b);return a<26||(lo>145&&hi-lo<8)||(a<165&&lo>155&&hi-lo<22)};
      const add=i=>{if(i<0||i>=n||seen[i]||!neutral(i))return;seen[i]=1;q[tail++]=i};
      for(let x=0;x<W;x++){add(x);add((H-1)*W+x)}for(let y=0;y<H;y++){add(y*W);add(y*W+W-1)}
      // Seed transparent holes, including the space between rod and head, without touching opaque white clothing.
      for(let i=0;i<n;i++)if(d[i*4+3]<8)add(i);
      while(head<tail){const i=q[head++],x=i%W,y=(i-x)/W;if(d[i*4+3]){d[i*4+3]=0;changed=true}if(x)add(i-1);if(x<W-1)add(i+1);if(y)add(i-W);if(y<H-1)add(i+W)}
-     for(let y=Math.max(0,Math.floor(sprite.foot[1]-13));y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*4,r=d[j],g=d[j+1],b=d[j+2],lo=Math.min(r,g,b),hi=Math.max(r,g,b);if(d[j+3]&&lo>125&&hi-lo<22){d[j+3]=0;changed=true}}
+     for(let y=Math.max(0,Math.floor(sprite.foot[1]-13));y<H;y++)for(let x=0;x<W;x++){const j=(y*W+x)*4,r=d[j],g=d[j+1],b=d[j+2],lo=Math.min(r,g,b),hi=Math.max(r,g,b);if(d[j+3]&&lo>125&&hi-lo<14){d[j+3]=0;changed=true}}
      if(changed){ctx.putImageData(data,0,0);sprite.src=cv.toDataURL('image/png')}
    }finally{cv.width=0;cv.height=0}
  }
@@ -4085,7 +4085,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    for(const el of clone.querySelectorAll('[id]'))mapId(el.id);
    function collect(el){for(const node of [el,...el.querySelectorAll('*')])for(const a of [...node.attributes]){
       for(const match of a.value.matchAll(/url\(#([^)]+)\)/g)){const id=match[1];if(known.has(id))continue;const source=document.getElementById(id);if(source){mapId(id);const d=source.cloneNode(true);defs.append(d);for(const n of d.querySelectorAll('[id]'))mapId(n.id);collect(d)}}
-      if(/^(href|xlink:href)$/.test(a.name)&&a.value.startsWith('#')){const id=a.value.slice(1);if(!known.has(id)){const source=document.getElementById(id);if(source){mapId(id);const d=source.cloneNode(true);defs.append(d);collect(d)}}}
+      if(/^(href|xlink:href)$/.test(a.name)&&a.value.startsWith('#')){const id=a.value.slice(1);if(!known.has(id)){const source=document.getElementById(id);if(source){mapId(id);const d=source.cloneNode(true);defs.append(d);for(const n of d.querySelectorAll('[id]'))mapId(n.id);collect(d)}}}
    }}
    collect(clone);
    for(const el of [defs,clone,...defs.querySelectorAll('*'),...clone.querySelectorAll('*')])for(const a of [...el.attributes]){
@@ -4100,7 +4100,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    if(!contestScene277)return;const rect=portVisual251.getBoundingClientRect();if(!rect.width||!rect.height)return;
    const ratio=rect.width/rect.height,wid=Math.min(800,Math.max(535,400*ratio)),hei=Math.max(400,wid/ratio),x=(800-wid)/2-12,y=(400-hei)*.47;
    const view=[Math.max(0,x),y,wid,hei].map(v=>v.toFixed(1)).join(' ');
-   if(portVector251.getAttribute('viewBox')!==view)portVector251.setAttribute('viewBox',view);
+   if(portVector251.getAttribute('viewBox')===view)return;portVector251.setAttribute('viewBox',view);
    const ext=contestScene277.ext;if(ext){ext.sky.setAttribute('y',Math.min(-1,y));ext.sky.setAttribute('height',Math.max(1,-y+2));ext.water.setAttribute('height',Math.max(1,y+hei-398));ext.night.setAttribute('y',Math.min(0,y));ext.night.setAttribute('height',Math.max(400,hei+4))}
  }
  function contestRender277(force=false){
