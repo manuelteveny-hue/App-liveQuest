@@ -927,7 +927,10 @@ body{background:#0C1B29}main{padding-top:calc(12px + env(safe-area-inset-top))}m
 @media(prefers-reduced-motion:reduce){#coastWidget[data-wx88] .wxLayer88{transition:none!important}}
 
 /* V1.93 — reference artwork and pop-art fishing animation */
-#coastWidget .fisherImage93,#coastWidget .boatImage93{image-rendering:auto;pointer-events:none}
+#coastWidget .fisherImage93,#coastWidget .boatImage93,#coastWidget [data-a="catRaster290"]{image-rendering:auto;pointer-events:none}
+#coastWidget.fishFocus90 .landscape>svg{image-rendering:auto}
+#coastWidget.fishFocus90 .landscape svg [data-a="catViewport"]{position:static;inset:auto;width:auto;height:auto;transform:none;image-rendering:auto}
+#coastWidget.fishFocus90 .landscape svg [data-a="catViewport"] image{image-rendering:auto}
 #coastWidget[data-phase="night"] :is(.fisherImage93,.boatImage93){filter:brightness(.78) saturate(.84)}
 #coastWidget.fishFocus90[data-phase="night"] .fisherImage93{filter:brightness(.89) saturate(.9)}
 #coastWidget .fishIllustration90 svg,#coastWidget .fishArt92 svg{overflow:visible}
@@ -3012,9 +3015,9 @@ function setupExtra82(root,w){
  }
  function encodeFishing294(cv,name){
    const out=document.createElement('canvas');out.width=cv.width*2;out.height=cv.height*2;
-   try{const ctx=out.getContext('2d');if(!ctx)return cv.toDataURL('image/webp',.98);
+   try{const ctx=out.getContext('2d');if(!ctx)return cv.toDataURL('image/png');
      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(cv,0,0,out.width,out.height);
-     return name==='boat'?out.toDataURL('image/webp',.98):out.toDataURL('image/png');
+     return out.toDataURL('image/png');
    }finally{out.width=out.height=1}
  }
  const fishMobile240=matchMedia('(pointer:coarse)').matches;
@@ -3034,7 +3037,7 @@ function setupExtra82(root,w){
    // Keep nautical paint readable in blue moonlight, especially the dark hull.
    if(boat&&P.night>0&&B>R*1.15&&Y>.68){bb+=P.night*(5+7*hi);gg+=P.night*3}
    d[i]=limit(rr);d[i+1]=limit(gg);d[i+2]=limit(bb)
-  }try{ctx.putImageData(sharpenFishing294(pixels,a.w,a.h),0,0);return [name,encodeFishing294(cv,name)]}finally{cv.width=0;cv.height=0}
+  }try{ctx.putImageData(pixels,0,0);return [name,encodeFishing294(cv,name)]}finally{cv.width=0;cv.height=0}
  })).then(entries=>Object.fromEntries(entries));lightCache208.set(cacheKey,job);job.catch(()=>lightCache208.delete(cacheKey));return job}
  let lastLight208='',readyLight209=null,lightLayers209=null;
  function applyFishingLight208(p){
@@ -3929,7 +3932,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  function deckCat287(a,tm,night,enabled){
   const visible=enabled&&focused90&&portScene251==='sea'&&!sceneBusy251&&!document.hidden;
   op(a.cat,visible?1:0);op(a.catRailFront289,visible?1:0);if(visible)prepareCatFrames290();
-  if(!visible){a.catLife287=null;return;}
+  if(!visible){a.catLife287=null;a.catTap295=false;return;}
   const phase=game92.phase,rand=(lo,hi)=>lo+Math.random()*(hi-lo),clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   let c=a.catLife287;
   if(!c||tm<c.last)c=a.catLife287={last:tm,age:0,duration:rand(3,6),mode:'idle',x:3,from:3,to:3,dir:1,phase,frame:-1,level:0,fromLevel:0,toLevel:0,railSteps:0};
@@ -3943,7 +3946,15 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
     begin(fast&&!c.level?'run':'walk',Math.abs(target-c.x)/(fast&&!c.level?7:3.1)+.3,target);
   };
   const climb=(up)=>begin(up?'climb':'descend',up?1.05:.92,up?rand(catRoofMin294,catRoofMax294):rand(catMin291,catMax291),up?1:0);
-  const reaction=phase!==c.phase,airborne=['climb','descend','jump'].includes(c.mode);
+  const airborne=['climb','descend','jump'].includes(c.mode);
+  let commanded=false;
+  // A tap requests the roof; never interrupt an airborne trajectory.
+  if(a.catTap295&&!airborne){
+    a.catTap295=false;commanded=true;c.railSteps=0;
+    if(c.level===0){c.manualRoof295=true;climb(true);}
+    else{c.manualRoof295=false;begin('watch',6);}
+  }
+  const reaction=!commanded&&phase!==c.phase;
   if(!airborne&&reaction&&phase==='bite'){
     if(c.mode==='sleep')begin('yawn',.85);
     else {c.dir=1;begin('surprised',.65);}
@@ -3956,7 +3967,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
   if(c.age>=c.duration){
     c.x=c.to;c.level=c.toLevel;
     switch(c.mode){
-      case 'climb':c.railSteps=0;begin('watch',rand(3,6));break;
+      case 'climb':c.railSteps=0;begin('watch',c.manualRoof295?6:rand(3,6));c.manualRoof295=false;break;
       case 'descend':c.railSteps=0;begin('idle',rand(1.5,3));break;
       case 'sleep':begin('yawn',1.2);break;
       case 'yawn':begin('stretch',1.35);break;
@@ -4009,6 +4020,14 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
   const z=c.mode==='sleep'?.72+.22*Math.sin(c.age*2):0;
   op(a.catZ,z);
   if(c.mode==='sleep')a.catZ.setAttribute('transform',`translate(0 ${(-.6*Math.sin(c.age*2)).toFixed(2)})`);
+ }
+ function tapDeckCat295(e){
+   const a=boatArt250;
+   if(!a?.catLife287||!focused90||portScene251!=='sea'||sceneBusy251||document.hidden||!ad250.boat.cat||!phoneDialog236.hidden||phoneIncoming236||!mapPanel250.hidden||a.cat.getAttribute('opacity')!=='1.000')return false;
+   try{const m=a.cat.getScreenCTM();if(!m)return false;const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse());
+     if(q.x< -9||q.x>9||q.y< -16.8||q.y>1.5)return false;
+     a.catTap295=true;return true;
+   }catch{return false}
  }
  function mountCatRail289(p,a){
    // Keep the cat in the already working adventure group, above the boat bitmap.
@@ -4151,7 +4170,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  function exit90(depart=false){if(!focused90)return;const departureX=focusX90;clearResume240();resumeHold240=0;recastQueued94=false;focused90=false;if(['garage','contest','shop','adventure','records','house'].includes(tab92))tab92='inventory';housePreview284=false;questPreviewStep284=-1;setPortScene251('sea',true);mapButton250.hidden=true;mapPanel250.hidden=true;gull250=null;secret250=null;phoneStop236();stopFishingSolar209();fish.press=false;fish.finish=0;fish.ready=false;fish.result=null;focusResolved90=false;panel90.hidden=true;resize90(false);zoom90(originalView);updateCoast();land.setAttribute('aria-label','Changer l’heure du paysage');if(depart){if(fishingDirect207){try{sessionStorage.setItem('livequest-angler-departure247',JSON.stringify({x:departureX,at:Date.now()}))}catch{}}else w.resumeAngler247?.(departureX)}}
  function result90(result,reward=null){if(!focused90)return;focusResolved90=true;again90.disabled=true;const art=reward90.querySelector('.fishIllustration90'),name=reward90.querySelector('strong'),meta=reward90.querySelector('small');reward90.hidden=false;reward90.style.removeProperty('--catchColor94');if(result&&typeof result==='object'){const sp=species[result.index];art.innerHTML='<svg viewBox="-20 -17 40 34">'+fishArt93(result.index)+'</svg>';name.textContent=sp[0];meta.textContent=sp[3]+(object94(result.index)?' · Objet de collection':' · '+result.kg+' kg');reward90.style.setProperty('--catchColor94',rarityColors94[rank94(result.index)]);say90((rank94(result.index)===5?'Une découverte mythique !':object94(result.index)?'Quelle trouvaille !':'Belle prise !')+(reward?.levelUp?' Niveau '+level92()+' atteint !':'')+' · Touche le paysage pour relancer.')}else{art.innerHTML=result==='boot'?'<svg viewBox="-10 -10 20 20">'+bootArt93()+'</svg>':'';name.textContent=result==='boot'?'Une vieille botte':result==='break'?'La ligne a cassé':result==='empty'?'Rien au bout de la ligne':'Le poisson s’est échappé';meta.textContent='Touche le paysage pour relancer.';say90(result==='empty'?'Trop tôt ! La ligne remonte à vide.':'La mer est pleine de surprises. Touche le paysage pour relancer.')}if(reward?.xp)meta.textContent+=' · +'+reward.xp+' XP · Ajouté à l’inventaire';if(result?.bottle)meta.textContent+='\n'+dateBottle232(result.bottle)+' · '+result.bottle.theme+'\n« '+result.bottle.message+' »';renderGear92()}
  document.addEventListener('click',e=>{if(focused90&&e.target.closest?.('[data-view]'))exit90(true)});panel90.addEventListener('click',e=>{const action=e.target.closest('[data-fish-action]')?.dataset.fishAction;if(action==='exit'){if(fishingDirect207){exit90(true);location.assign('./');return}exit90(true)}if(action==='again'&&focused90&&!fish.press)tap92()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&focused90){if(!mapPanel250.hidden){mapPanel250.querySelector('.mapClose251')?.click();resumeHold240=.8}else if(!phoneDialog236.hidden){phoneAdvance238()}else if(portScene251!=='sea'){portBack251.click()}else exit90(true)}});w.fishFocused=()=>focused90;w.fishTrafficCenter231=()=>focusX90+52;w.fishExit=exit90;w.fishEnter=enter90;w.fishRestart=resetCast90;w.fishTestFight92=index=>{if(!marineTestMode70||fishingDirect207||!focused90)return;biteAt90=6;game92.index=index;game92.boot=false;say90('Prépare-toi : une prise puissante approche.')};
- w.extraDown=(e,p)=>{if(!focused90||active!=='angler'||!p||e.button>0)return false;w.suppressClick=true;tap92();return true};w.extraUp=(e,cancel)=>{if(cancel)w.suppressClick=false};land.addEventListener('contextmenu',e=>{if(active==='angler')e.preventDefault()});land.addEventListener('keydown',e=>{if(focused90&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)tap92()}},true);
+ w.extraDown=(e,p)=>{if(!focused90||active!=='angler'||!p||e.button>0)return false;w.suppressClick=true;if(!tapDeckCat295(e))tap92();return true};w.extraUp=(e,cancel)=>{if(cancel)w.suppressClick=false};land.addEventListener('contextmenu',e=>{if(active==='angler')e.preventDefault()});land.addEventListener('keydown',e=>{if(focused90&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)tap92()}},true);
  w.extraTargets=id=>id==='canadair'?[parts.canadair.plane]:id==='angler'&&w.concurrent91?[parts.angler.vessel]:models[id]?[models[id]]:[];
  w.extraStart91=id=>{if(id==='angler'){anglerDeparture247=null;active=id;fish={press:false,age:0,finish:0,result:null,limit:4,ready:false,position:0}}if(id==='canadair'){drop=null;loaded=false;manualPass=-1;dropOrigin=null}};
  w.extraEnd91=id=>{if(models[id])models[id].style.display='none';if(id==='angler'){exit90();anglerDeparture247=null;fish.press=false;fish.finish=0;fish.ready=false;active=''}if(id==='canadair'){drop=null;loaded=false;manualPass=-1;dropOrigin=null}};w.extraReset=id=>{if(id!=='angler')exit90();anglerDeparture247=null;for(const g of Object.values(models))g.style.display='none';if(fish.press)settle(true);fish={press:false,age:0,finish:0,result:null,limit:4,ready:false,position:0};drop=null;loaded=false;manualPass=-1;dropOrigin=null;active=id};
