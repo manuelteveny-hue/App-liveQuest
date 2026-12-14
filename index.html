@@ -4119,6 +4119,20 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    const lighthouse='<g><circle cx="744" cy="96" r="20" fill="url(#harborHalo285)"/><rect x="739.5" y="92.5" width="9" height="7" rx="1" fill="#ffe5a7"/><path d="M744 93v6" stroke="#a56f3c" stroke-width=".8"/><ellipse cx="744" cy="125" rx="13" ry="21" fill="url(#harborPool285)" opacity=".43"/></g>';
    return {defs,fixtures,lights,town,lighthouse};
  }
+
+ // V2.86 — same solar clock as the trawler; regattas usually begin in morning daylight.
+ function contestSolarOffset286(bounds,random=Math.random){
+   const morning=Math.min(48,Math.max(12,150*(bounds[1]-bounds[0]+25)/(bounds[4]-bounds[0])));
+   // 88% start early enough to finish before the 150s night boundary.
+   return random()<.88?morning+random()*(54-morning):65+random()*15;
+ }
+ function contestStartSolar286(){
+   if(!fishSolar209)startFishingSolar209();
+   const now=new Date(),{rise,set}=parisSolar(now),bounds=coastSchedule53(rise,set);
+   fishSolar209.elapsed=contestSolarOffset286(bounds);
+   fishSolar209.last=performance.now();fishSolar209.paint=-1;
+   updateCoast();paintCycle209();
+ }
  function contestLightJump285(){
    if(!contest277||!fishSolar209)return;
    const now=new Date(),{rise,set}=parisSolar(now),b=coastSchedule53(rise,set);
@@ -4312,7 +4326,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  }
  // Migrate only the discontinued, pre-scored match. Never rewrite inventory or the main save key.
  if(ad250.contest){delete ad250.contest;ad250.contestLast='Ancien concours clôturé · les prises déjà enregistrées sont conservées.';w.saveFish()}
- startContest250=function(){if(contest277)return;contestLoad279();const small=['fishing','sail','yacht','trawler','launch','catamaran','ketch','cutter','steamer'];for(let i=small.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[small[i],small[j]]=[small[j],small[i]]}const trafficOrder=[small[0],small[1],small[2],'cruise'];for(let i=trafficOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[trafficOrder[i],trafficOrder[j]]=[trafficOrder[j],trafficOrder[i]]}contest277={state:'countdown',countdown:contest277Config.countdown,elapsed:0,lastTick:performance.now(),trafficOrder,trafficDir:trafficOrder.map(()=>Math.random()<.5),people:contestNames277.map((_,i)=>contestParticipant277(i))};contestPaint277=0;root.dataset.contestSession280='true';reward90.hidden=true;};
+ startContest250=function(){if(contest277)return;contestLoad279();const small=['fishing','sail','yacht','trawler','launch','catamaran','ketch','cutter','steamer'];for(let i=small.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[small[i],small[j]]=[small[j],small[i]]}const trafficOrder=[small[0],small[1],small[2],'cruise'];for(let i=trafficOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[trafficOrder[i],trafficOrder[j]]=[trafficOrder[j],trafficOrder[i]]}contest277={state:'countdown',countdown:contest277Config.countdown,elapsed:0,lastTick:performance.now(),solarStarted286:false,trafficOrder,trafficDir:trafficOrder.map(()=>Math.random()<.5),people:contestNames277.map((_,i)=>contestParticipant277(i))};contestPaint277=0;root.dataset.contestSession280='true';reward90.hidden=true;};
  contestStep250=function(){};
  beginContest252=function(){if(!focused90||sceneBusy251)return;if(contest277?.state==='finished')contestStop277(false);if(contest277)return;if(ad250.pendingPromoter281){delete ad250.pendingPromoter281;updateContestBadge281();w.saveFish()}tab92='contest';mapPanel250.hidden=true;startContest250();setPortScene251('contest',true);renderGear92();contestRender277(true);saveResume240(true)};
  const contestOldRefresh277=refreshPortArt251;refreshPortArt251=function(){if(portScene251==='contest'){if(!contestSprites279()&&!contestSpriteError279)contestLoad279();if(contest277&&contestSprites279()){contestMount277();return}}return contestOldRefresh277()};
@@ -4325,7 +4339,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  const contestOldBack277=portBack251.onclick;portBack251.onclick=e=>{if(portScene251==='contest'){e.stopPropagation();quitContest254();return}contestOldBack277(e)};
  portPlay251.onclick=e=>{e.stopPropagation();if(portScene251!=='contest'||sceneBusy251)return;if(contest277&&!contestSprites279()){contestLoad279();contestHud277();return}if(!contest277||contest277.state==='finished')beginContest252();else contestTap277()};
  portVisual251.addEventListener('pointerdown',e=>{if(portScene251!=='contest'||!contest277||sceneBusy251||e.button>0)return;e.stopPropagation();e.preventDefault();contestTap277()});
- const contestOldTick277=w.extraTick;w.extraTick=dt=>{if(focused90&&(portScene251==='contest'||tab92==='contest')){if(!sceneBusy251&&portScene251==='contest'&&contest277){tickFishingSolar209();wxSeaDraw95(root,dt);contestTick277(dt)}return}contestOldTick277(dt)};
+ const contestOldTick277=w.extraTick;w.extraTick=dt=>{if(focused90&&(portScene251==='contest'||tab92==='contest')){if(!sceneBusy251&&portScene251==='contest'&&contest277){if(!contestSprites279()||document.hidden){if(fishSolar209)fishSolar209.last=performance.now();return}if(!contest277.solarStarted286){contest277.solarStarted286=true;contestStartSolar286()}tickFishingSolar209();wxSeaDraw95(root,dt);contestTick277(dt)}return}contestOldTick277(dt)};
  w.contestVisible277=()=>focused90&&portScene251==='contest';
  const contestStyle277=document.createElement('style');contestStyle277.textContent='#coastWidget .portScene251[data-mode="contest"] .portVisual251{touch-action:manipulation;user-select:none;background:#287da3}#coastWidget[data-fish-location253="contest"] .fishFight92,#coastWidget[data-fish-location253="contest"] .fishReward90,#coastWidget[data-fish-location253="contest"] .placeIntro269{display:none!important}#coastWidget .portScene251[data-mode="contest"] .portFoot251 button{min-height:44px;min-width:76px}#coastWidget .contestScores252 span{display:block;color:#aabed0}';document.head.append(contestStyle277);
  const promoterStyle281=document.createElement('style');promoterStyle281.textContent='#coastWidget [data-fish-tab="contest"][data-invitation281="true"]{color:#f3ce78;border-color:#c49b58}';document.head.append(promoterStyle281);
