@@ -1056,11 +1056,11 @@ body{background:#060B15}main{padding-top:calc(12px + env(safe-area-inset-top))}m
 #questCalendar96 .calDay96.hasEvents96>span{transform:translateY(-3px)}
 #questCalendar96 .calDay96.hasEvents96{padding-bottom:1px}
 #questCalendar96 .calDot96{pointer-events:none}
-#questCalendar96.calendarReveal97 .calDay96{animation:calendarCell97 380ms cubic-bezier(.25,.55,.3,1) both;animation-delay:var(--cal-delay99,440ms)}
+/* Calendar cells now share the reversible header timeline. */
 @keyframes calendarCell97{0%{opacity:0;transform:translateY(3px)}100%{opacity:1;transform:translateY(0)}}
-#questCalendar96.calendarReveal97 .calGrid96{border-color:transparent}
-#questCalendar96.calendarReveal97 .calDay96:nth-child(7n+1){border-left:1px solid #e8e9ed}
-#questCalendar96.calendarReveal97 .calDay96:nth-child(-n+7){border-top:1px solid #e8e9ed}
+#questCalendar96 .calGrid96{border-color:transparent}
+#questCalendar96 .calDay96:nth-child(7n+1){border-left:1px solid #e8e9ed}
+#questCalendar96 .calDay96:nth-child(-n+7){border-top:1px solid #e8e9ed}
 @media(prefers-reduced-motion:reduce){#questCalendar96.calendarReveal97 .calDay96{animation:none!important}}
 #questCalendar96 .calDot96{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#76a663}
 #questCalendar96 .selected96 .calDot96{background:#fff}
@@ -1396,6 +1396,7 @@ async function catchup(manual=false){if(reminderBusy)return;reminderBusy=true;le
 let calendarSelected96=day(),calendarCursor96=new Date(calendarSelected96+'T12:00:00'),calendarAllEvents96=false,headerView96='home',headerAnimation96=[],headerToken96=0;
 function calendarDate96(d){return d.toLocaleDateString('sv-SE')}
 function calendarRender96(){
+ if(headerAnimation96.length)return; // Keep animated cells mounted until the transition settles.
  const y=calendarCursor96.getFullYear(),m=calendarCursor96.getMonth(),first=new Date(y,m,1,12),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0,12).getDate(),rows=Math.ceil((offset+days)/7),grid=$('calGrid96'),counts=new Map();
  for(const event of s.events){const key=String(event.date||'').slice(0,10);counts.set(key,(counts.get(key)||0)+1)}
  $('calMonth96').textContent=first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
@@ -1416,36 +1417,61 @@ $('calPrev96').onclick=()=>calendarMove96(-1);$('calNext96').onclick=()=>calenda
 const agendaDebug98=new URLSearchParams(location.search).has('agendaTest');
 function agendaStatus98(message){if(!agendaDebug98)return;let badge=$('agendaDebug98');if(!badge){badge=document.createElement('div');badge.id='agendaDebug98';badge.style.cssText='position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:110;background:#142440;color:#fff;border:1px solid #304a75;border-radius:8px;padding:8px 12px;font:12px -apple-system,sans-serif;pointer-events:none;white-space:nowrap';document.body.append(badge)}badge.textContent='Test Agenda 2,00 s · '+message}
 agendaStatus98('version chargée');
+// One canonical 0–2000 ms timeline: home at 0, agenda at 2000.
+const headerDuration106=2000;
+function headerClear106(v){
+ const shell=$('questHeader96'),coast=$('coastWidget'),cal=$('questCalendar96');
+ ++headerToken96;
+ for(const anim of headerAnimation96){anim.onfinish=null;anim.cancel()}
+ headerAnimation96=[];
+ shell.classList.remove('calendarSliding96');shell.style.removeProperty('height');cal.classList.remove('calendarReveal97');
+ for(const el of [coast,cal]){el.classList.remove('headerOutgoing96');el.inert=false}
+ shell.hidden=v!=='home'&&v!=='agenda';coast.hidden=v!=='home';cal.hidden=v!=='agenda';
+}
+function headerPlay106(v,position){
+ const master=headerAnimation96[0],target=v==='agenda'?headerDuration106:0,direction=v==='agenda'?1:-1;
+ const token=++headerToken96,started=performance.now();
+ if(Math.abs(target-position)<.01){headerClear106(v);if(v==='agenda')calendarRender96();return}
+ $('coastWidget').classList.toggle('headerOutgoing96',v==='agenda');
+ $('questCalendar96').classList.toggle('headerOutgoing96',v==='home');
+ for(const anim of headerAnimation96){anim.onfinish=null;anim.playbackRate=direction;anim.currentTime=position;anim.play()}
+ agendaStatus98('transition en cours…');
+ master.onfinish=()=>{if(token!==headerToken96||headerView96!==v)return;agendaStatus98('terminée en '+((performance.now()-started)/1000).toFixed(2).replace('.',',')+' s');headerClear106(v);if(v==='agenda')calendarRender96()};
+}
 function headerSwitch96(v){
  const shell=$('questHeader96'),coast=$('coastWidget'),cal=$('questCalendar96'),prev=headerView96;
  if(v===prev&&headerAnimation96.length)return;
- headerView96=v;const token=++headerToken96;
- for(const anim of headerAnimation96)anim.cancel();headerAnimation96=[];
- shell.classList.remove('calendarSliding96');shell.style.removeProperty('height');cal.classList.remove('calendarReveal97');
- for(const el of [coast,cal]){el.classList.remove('headerOutgoing96');el.inert=false}
- const next=v==='home'?coast:v==='agenda'?cal:null,old=prev==='home'?coast:prev==='agenda'?cal:null;
+ headerView96=v;
+ const pair=v==='home'||v==='agenda',wasPair=prev==='home'||prev==='agenda';
+ if(headerAnimation96.length&&pair){
+  const position=Math.max(0,Math.min(headerDuration106,Number(headerAnimation96[0].currentTime)||0));
+  headerPlay106(v,position);return;
+ }
+ headerClear106(prev);
  if(v==='agenda'){calendarRender96();agendaOverview102();if(!$('eventForm').querySelector('[type="datetime-local"]').value)calendarPrefill96()}
- shell.hidden=!next;coast.hidden=next!==coast;cal.hidden=next!==cal;
- if(!next||!old||old===next)return;
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){agendaStatus98('animations réduites (iOS)');return}
- if(!next.animate){agendaStatus98('animation non prise en charge');return}
- old.hidden=false;old.inert=true;
- const oldH=old.getBoundingClientRect().height,nextH=next.getBoundingClientRect().height,up=v==='agenda';
- shell.style.height=oldH+'px';old.classList.add('headerOutgoing96');shell.classList.add('calendarSliding96');
- // The calendar is a separate layer behind the panorama, revealed as the latter slides away.
- const opts={duration:2000,easing:'cubic-bezier(.42,0,.30,1)',fill:'both'};
- const started98=performance.now();agendaStatus98('transition en cours…');
- const move=(el,from,to)=>el.animate([{transform:'translateY('+from+'px)'},{transform:'translateY('+to+'px)'}],opts);
- const a=up?move(coast,0,-oldH):move(coast,-nextH,0);
- // Reveal only below the moving landscape edge; the calendar never shifts or spills outside the frame.
+ if(!pair||!wasPair||prev===v||!coast.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){headerClear106(v);return}
+ shell.hidden=false;coast.hidden=false;cal.hidden=false;
+ const coastH=coast.getBoundingClientRect().height,calH=cal.getBoundingClientRect().height;
+ shell.style.height=(prev==='home'?coastH:calH)+'px';shell.classList.add('calendarSliding96');
+ coast.inert=true;cal.inert=true;
+ const opts={duration:headerDuration106,easing:'cubic-bezier(.42,0,.30,1)',fill:'both'};
  const mask=px=>'inset('+px+'px 0px 0px 0px)';
- const b=cal.animate(up?[{clipPath:mask(oldH)},{clipPath:mask(0)}]:[{clipPath:mask(0)},{clipPath:mask(nextH)}],opts);
- const h=shell.animate([{height:oldH+'px'},{height:nextH+'px'}],opts);
- headerAnimation96=[a,b,h];
- const annotations=coast.querySelectorAll('.coastClock29,.coastDate75,.landscapeHint,.weatherOverlay,#journalOpen81,.coastMeta,.zodiacHit68,.zodiacInfo68');
- for(const el of annotations){if(el.hidden||getComputedStyle(el).display==='none')continue;const opacity=Number(getComputedStyle(el).opacity)||0;headerAnimation96.push(el.animate(up?[{opacity},{opacity:0}]:[{opacity:0},{opacity}],{duration:up?650:850,delay:up?0:780,easing:'cubic-bezier(.3,0,.25,1)',fill:'both'}))}
- if(up)cal.classList.add('calendarReveal97');
- a.onfinish=()=>{if(token!==headerToken96)return;agendaStatus98('terminée en '+((performance.now()-started98)/1000).toFixed(2).replace('.',',')+' s');old.hidden=true;old.inert=false;old.classList.remove('headerOutgoing96');shell.classList.remove('calendarSliding96');shell.style.removeProperty('height');cal.classList.remove('calendarReveal97');for(const anim of headerAnimation96)anim.cancel();headerAnimation96=[]};
+ const track=(el,frames,options=opts)=>{const a=el.animate(frames,options);a.pause();headerAnimation96.push(a);return a};
+ track(coast,[{transform:'translateY(0px)'},{transform:'translateY('+(-coastH)+'px)'}]);
+ track(cal,[{clipPath:mask(coastH)},{clipPath:mask(0)}]);
+ track(shell,[{height:coastH+'px'},{height:calH+'px'}]);
+ const linear={duration:headerDuration106,easing:'linear',fill:'both'};
+ for(const el of coast.querySelectorAll('.coastClock29,.coastDate75,.landscapeHint,.weatherOverlay,#journalOpen81,.coastMeta,.zodiacHit68,.zodiacInfo68')){
+  if(el.hidden||getComputedStyle(el).display==='none')continue;
+  const opacity=Number(getComputedStyle(el).opacity)||0;
+  track(el,[{opacity,offset:0,easing:'cubic-bezier(.3,0,.25,1)'},{opacity:0,offset:.325},{opacity:0,offset:1}],linear);
+ }
+ for(const el of cal.querySelectorAll('.calDay96')){
+  const delay=parseFloat(el.style.getPropertyValue('--cal-delay99'))||440;
+  const from=delay/headerDuration106,to=Math.min(1,(delay+380)/headerDuration106);
+  track(el,[{opacity:0,transform:'translateY(3px)',offset:0},{opacity:0,transform:'translateY(3px)',offset:from,easing:'cubic-bezier(.25,.55,.3,1)'},{opacity:1,transform:'translateY(0px)',offset:to},{opacity:1,transform:'translateY(0px)',offset:1}],linear);
+ }
+ headerPlay106(v,prev==='home'?0:headerDuration106);
 }
 function view(v){document.body.classList.toggle('professional',v==='ologram');headerSwitch96(v);$('homeView').hidden=v!=='home';for(const id of ['agenda','goals','notes','ologram'])$(id).hidden=v!==id;document.querySelector('.notification-card').hidden=!['home','reminders'].includes(v);document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));}document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));$('backPersonal').onclick=()=>view('home');
 function agendaDayKey102(date){return calendarDate96(new Date(date))}
