@@ -1566,6 +1566,42 @@ html body.professional{background:#000!important;color:#fff;--lq-bg:#000;--lq-da
 #coastWidget .fishMap250 .mapControls257 button{background:#293638;border:1px solid #4f6966;border-radius:6px;color:#d9e7e0;font:600 10px system-ui,sans-serif;min-height:28px;padding:5px 12px}
 #coastWidget .fishMap250 .mapControls257 .mapFollow265{background:#adc6bd;color:#263f35;border-color:#adc6bd;width:100%;max-width:280px}
 #coastWidget .fishMap250 .mapClose251{position:absolute;top:5px;right:6px;width:27px;height:27px;min-height:27px;padding:0;border:1px solid #465556;border-radius:6px;background:#293638;color:#dfe9e5;font:600 20px/1 system-ui,sans-serif}
+
+/* Build 268 — warm navigation desk, archived encounters, fixed sleeve. */
+#coastWidget .fishMap250{color:#513923;background:linear-gradient(115deg,#f3e4bf,#e2c89b 55%,#d6b985);border:4px solid #91633f;border-radius:12px;box-shadow:inset 0 0 0 2px #f7e7c2,inset 0 0 18px #956b3430;padding:9px 12px}
+#coastWidget .fishMap250 .mapHeader265{color:#80613e}
+#coastWidget .fishMap250 h4{color:#593c27}
+#coastWidget .fishMap250 .chart257{background:#cbb183;border:1px solid #ad8b59;box-shadow:0 2px 3px #8f6c3930}
+#coastWidget .fishMap250 .mapCaption265{color:#765738}
+#coastWidget .fishMap250 .mapPiece265{background:#d6bb8d;color:#8a6743;border:1px solid #af8d60}
+#coastWidget .fishMap250 .mapPiece265[data-found=true]{background:#e8d5a5;color:#426e5d;border-color:#78927c}
+#coastWidget .fishMap250 .mapControls257 button,#coastWidget .fishMap250 .mapClose251{background:#795338;border:1px solid #63452f;color:#fff0c9}
+#coastWidget .fishMap250 .mapControls257 .mapFollow265{background:#547b6e;color:#fff0c9;border-color:#456d60}
+#coastWidget .encounters268{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--lq-border,#526778)}
+#coastWidget .encounters268 h4{margin:0 0 4px;color:var(--lq-text,#eef5fa)}
+#coastWidget .encounters268 .journalNote268{font-size:11px;color:var(--lq-muted,#adbfca);margin:4px 0 10px}
+#coastWidget .encounter268{border:1px solid var(--lq-border,#40566a);background:var(--lq-inset,#172c3c);border-radius:9px;margin:6px 0;overflow:hidden}
+#coastWidget .encounter268 summary{display:flex;align-items:center;gap:9px;cursor:pointer;padding:9px;list-style:none}
+#coastWidget .encounter268 summary::-webkit-details-marker{display:none}
+#coastWidget .encounter268 summary::after{content:"＋";margin-left:auto;color:var(--lq-muted,#adbfca)}
+#coastWidget .encounter268[open] summary::after{content:"−"}
+#coastWidget .encounterPortrait268{width:42px;height:42px;flex:none;border-radius:7px;overflow:hidden;display:grid;place-items:center;background:#b79c72;color:#533b27;font-weight:700}
+#coastWidget .encounterPortrait268 svg{width:100%;height:100%;display:block}
+#coastWidget .encounterLabel268{min-width:0;flex:1}
+#coastWidget .encounterLabel268 strong,#coastWidget .encounterLabel268 small{display:block}
+#coastWidget .encounterLabel268 small{font-size:11px;color:var(--lq-muted,#adbfca);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#coastWidget .encounterHistory268{padding:0 9px 9px}
+#coastWidget .encounterEntry268{margin:6px 0;padding:8px 9px;border-radius:7px;background:var(--lq-surface,#223949);white-space:pre-wrap;overflow-wrap:anywhere}
+#coastWidget .encounterEntry268 time{display:block;font-size:10px;color:var(--lq-muted,#adbfca);margin-bottom:5px}
+#coastWidget .encounterEntry268 p{margin:4px 0;font-size:12px;line-height:1.45}
+#coastWidget .encounterEntry268 .journalReply268{padding-left:9px;border-left:2px solid #7e9f8b}
+#coastWidget .shopSpeech256 .shopGesture264 .shopArm264{transform-origin:445px 306px;animation:shopGesture268 10s ease-in-out infinite}
+@keyframes shopGesture268{0%,100%{transform:rotate(0deg)}12%,24%{transform:rotate(-10deg)}40%,53%{transform:rotate(12deg)}68%,78%{transform:rotate(5deg)}88%{transform:rotate(-4deg)}}
+#coastWidget .shopSpeech256 .shopNight257,#coastWidget .shopSpeech256 .shopStars257{animation-duration:180s}
+#coastWidget .shopSpeech256 .shopBoat257{animation:shopBoat268 8s ease-in-out infinite}
+@keyframes shopBoat268{0%,100%{transform:translate(0,0)}50%{transform:translate(-9px,1px)}}
+@media(prefers-reduced-motion:reduce){#coastWidget .shopSpeech256 .shopGesture264,#coastWidget .shopSpeech256 .shopBoat257{animation:none!important}}
+
 </style><main><div id="questHeader96"><div class="coastWidget" id="coastWidget" data-phase="day"><div class="coastFrame90"><button type="button" class="landscape" id="landscapeToggle" aria-label="Changer l'heure du paysage"><svg viewBox="0 -40 480 196" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paysage méditerranéen animé"><defs>
 <linearGradient id="sky20" gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2="83"><stop class="skyTop"/><stop offset=".38" class="skyMid38"/><stop offset=".73" class="skyLower38"/><stop offset="1" class="skyBottom"/></linearGradient>
 <linearGradient id="sea20" gradientUnits="userSpaceOnUse" x1="0" y1="83" x2="0" y2="190"><stop class="seaTop"/><stop offset=".26" class="seaMid38"/><stop offset="1" class="seaBottom"/></linearGradient>
@@ -3360,7 +3396,12 @@ function setupExtra82(root,w){
  const phoneArcs242={"inquiry":{"gap":10,"start":5,"who":"detective","parts":[["Inspecteur Morel. Je cherche un cargo, L’Étoile du Nord. Il figure au registre des départs, mais pas à celui des arrivées. Vous l’avez croisé ?","Non. Et ici, même les mouettes ont un alibi."],["Dernier message radio du cargo : « Nous sommes arrivés hier. » Le problème, c’est qu’à ce moment-là il était encore au port.","Il avait une avance remarquable sur son emploi du temps."],["J’ai retrouvé une photo de ce cargo dans les archives. Trente ans plus tôt. Le capitaine a exactement le même visage.","Inspecteur, vous commencez à me gâcher mes soirées de pêche."],["Le veilleur du port a vu une coque noire sortir de la brume. Pas un feu, pas un bruit de moteur. Si vous la voyez, gardez vos distances.","Compris. Je n’ai aucune envie de monter à bord."],["On m’a demandé de classer le dossier. Curieusement, la photo a disparu de mon bureau. Si quelque chose réapparaît en mer, appelez-moi directement.","Je garde votre numéro, inspecteur."]]},"neighbour":{"gap":17,"start":9,"who":"neighbour","parts":[["Dis, Théo, j’ai retrouvé un pull qui ressemble au tien dans notre entrée. Ma femme dit qu’il était déjà là.","Les pulls migrent à cette période de l’année."],["Ma femme m’a dit que tu lui avais conseillé son parfum. Tu t’y connais, en parfums ?","Principalement dans les notes de fond marin."],["Elle est rentrée du marché avec une dorade que tu lui aurais offerte. Tu offres du poisson à tous tes voisins ?","Tu veux une dorade, toi aussi ?"],["J’ai vu un message « à demain, capitaine ». Elle dit que c’est pour le club de voile. Elle n’est pas inscrite au club de voile.","C’est peut-être un club très informel."],["On devrait prendre un café ensemble, Théo. J’ai même noté mes questions sur une feuille.","Il y a combien de pages ?"],["Bon. Le capitaine, c’était le livreur. En revanche, mon pull bleu a disparu et ton chat dort dessus. On avance.","Je crois que le principal suspect est chez toi."]]},"hippie":{"gap":9,"start":7,"who":"hippie","parts":[["Les anciens parlent d’un navire sans équipage qui passe certaines nuits. Ils ont tous décrit la même silhouette. Regarde un peu l’horizon.","Je préfère regarder mon flotteur, mais je ferai un effort."],["J’ai comparé les témoignages. Des lumières étranges sont signalées au même endroit que le bateau fantôme. Ça fait beaucoup de coïncidences.","Ou un seul très mauvais phare."],["Un marin m’a juré qu’une soucoupe est passée au-dessus de lui. Il a arrêté de boire depuis. C’est quand même un signe.","Pour le coup, c’est peut-être une bonne rencontre."],["Si tu vois quelque chose cette nuit, appelle-moi. Je te promets de ne pas faire de conférence de presse avant d’avoir entendu ton histoire.","C’est le minimum que j’attends de toi, Luna."]]}};
  const phoneChains239={"keys":[["wife","Au fait, les clés que je cherchais étaient les tiennes.","Évidemment. Mon patrimoine était impliqué."],["wife","Je les ai posées à l’intérieur et la porte s’est refermée. Tu as le double ?","Je suis sur le seul véhicule qui n’a pas de porte."]],"wife_dog":[["wife","Petit détail : Capitaine est le chien du voisin.","J’avais bien dit que le canapé était convoité."],["wife","Il est venu le récupérer. Je garde le panier, on ne sait jamais.","Je vais surveiller les annonces d’adoption."]],"wife_remote":[["wife","J’ai retrouvé la télécommande. Dans le frigo. Elle était sous le beurre.","Au moins elle était bien conservée."]],"mum_phone":[["mum","Ah, c’était la mémoire du téléphone. J’ai supprimé une photo de ton père.","Il avait signé une autorisation ?"],["mum","Comment on récupère une photo effacée ? Ton père en a besoin pour sa carte de pêche.","Tu vas attendre que je rentre, maman."]],"mum_soup":[["mum","J’ai trouvé deux autres récipients. Prends quand même ton pull.","Je vais finir par transporter la soupe en vrac."]],"gerard_gull":[["gerard","Je l’ai retrouvée ! Elle a ramené des copines.","Tu es en minorité, Gérard."],["gerard","Je leur ai donné mon deuxième sandwich pour négocier. Elles sont parties.","Tu as perdu le procès en première instance."]],"gerard_secret":[["gerard","J’ai retrouvé les coordonnées sur mon téléphone !","Envoie-les-moi."],["gerard","Ah non. C’est le parking du supermarché.","Tu as trouvé un excellent coin pour les conserves."]],"neighbour_delivery":[["neighbour","Ton chat s’est installé sur le colis. Le colis fait désormais partie de son territoire.","Il a procédé à une acquisition immobilière."],["neighbour","Je vais lui facturer un loyer.","Bonne chance pour récupérer la caution."]],"neighbour_garden":[["neighbour","Le tunnel débouche sous mon barbecue. J’ai retrouvé des traces de pattes dans la cendre.","Il a le sens du raccourci."]],"mechanic_manual":[["mechanic","Ne touche pas au bouton rouge. Je viens de voir une note en bas de page.","Tu pourrais commencer par les notes en bas de page."],["mechanic","C’est le klaxon. Il ne fallait pas appuyer pendant le montage.","Tu factures aussi les appels de clarification ?"]],"unknown_future":[["unknown","J’ai vérifié : les initiales devraient se trouver à l’intérieur de la botte gauche.","Entendu. Je regarderai avant de la vendre."],["unknown","Le registre date de 1972. La page suivante a été arrachée. Je vous rappellerai.","Merci. Je vais garder les yeux ouverts."]],"unknownwrong":[["unknown","Pardon, c’est encore moi. On vient de me confirmer que le bateau n’avait jamais quitté le port.","Alors qui a envoyé le signal ?"]]};
  stats.phone237=stats.phone237&&typeof stats.phone237==='object'?stats.phone237:{};
- const phoneData237=stats.phone237;phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneData237.queue)?phoneData237.queue.filter(c=>c&&c.who==='banker'&&typeof c.text==='string'):[];phoneData237.tip=!!phoneData237.tip;
+ const phoneData237=stats.phone237;
+ const journalOpen268=new Set(),journalLimits268=new Map();
+ phoneData237.journal268=Array.isArray(phoneData237.journal268)?phoneData237.journal268.filter(e=>e&&typeof e.who==='string'&&typeof e.text==='string'&&Number.isFinite(e.at)):[];
+ const shopGreeting268='Salut Théo ! Regarde les nouveautés. Je te conseille en fonction de ton niveau et de ton budget.';
+ function archiveEncounter268(who,text,reply='',kind='phone',effect=''){if(typeof text!=='string'||!text.trim())return null;const item={who,text,reply,kind,effect,at:Date.now()};phoneData237.journal268.push(item);w.saveFish();return item;}
+phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneData237.queue)?phoneData237.queue.filter(c=>c&&c.who==='banker'&&typeof c.text==='string'):[];phoneData237.tip=!!phoneData237.tip;
  phoneData237.story242=phoneData237.story242&&typeof phoneData237.story242==='object'?phoneData237.story242:{};const phoneStory242=phoneData237.story242;phoneStory242.count=Math.max(0,Number(phoneStory242.count)||0);phoneStory242.arcs=phoneStory242.arcs&&typeof phoneStory242.arcs==='object'?phoneStory242.arcs:{};phoneStory242.sightings=phoneStory242.sightings&&typeof phoneStory242.sightings==='object'?phoneStory242.sightings:{};phoneStory242.nextCharity=Math.max(0,Number(phoneStory242.nextCharity)||0);phoneStory242.nextBank=Math.max(0,Number(phoneStory242.nextBank)||0);
  function phoneArcState242(id){const a=phoneArcs242[id];return phoneStory242.arcs[id]||(phoneStory242.arcs[id]={step:0,next:a.start})}
  function phoneArcPick242(){const eligible=Object.keys(phoneArcs242).filter(id=>{const a=phoneArcs242[id],p=phoneArcState242(id);return p.step<a.parts.length&&phoneStory242.count>=p.next});if(!eligible.length||Math.random()>.24)return null;const id=eligible[Math.floor(Math.random()*eligible.length)],a=phoneArcs242[id],p=phoneArcState242(id),[text,reply]=a.parts[p.step];return {id:'arc_'+id+'_'+p.step,who:a.who,text,reply,arc:id,step:p.step}}
@@ -3385,7 +3426,7 @@ function setupExtra82(root,w){
  const fallback={wife:['Oui, je te rappelle.','Ah d’accord, bisous.','Tu abuses un peu.'],mum:['Oui maman.','D’accord, promis.'],gerard:['Ah bon ?','Sacré Gérard.','N’importe quoi…'],neighbour:['Ah, désolé.','Je vois ça en rentrant.'],mechanic:['Ok, bien reçu.','Merci, je te rappelle.'],banker:['Oui, je suis au courant.','Bon, d’accord.'],unknown:['Euh… allô ?','Très bien…']};
  const pool=fallback[call.who]||['D’accord.'];return pool[Math.floor(Math.random()*pool.length)];
  }
- function phoneFinishSpeech238(){const line=phoneSpeech238;if(!line)return false;line.live.textContent=line.message;phoneScrollBottom242();phoneSpeech238=null;phoneDialog236.dataset.speaking='false';if(phoneConversation241){const c=phoneConversation241;if(c.stage==='caller'){phoneEffect237.hidden=!line.effect;phoneScrollBottom242();c.stage='pause';c.wait=.75}else if(c.stage==='reply'){c.stage='ready';c.wait=0;phoneDialog236.dataset.callReady='true';action250.hidden=!phoneActionKind250;if(c.tip){phoneData237.tip=true;w.saveFish()}}return true}phoneEffect237.hidden=!line.effect;phoneActions238(line.choices);return true}
+ function phoneFinishSpeech238(){const line=phoneSpeech238;if(!line)return false;line.live.textContent=line.message;phoneScrollBottom242();phoneSpeech238=null;phoneDialog236.dataset.speaking='false';if(phoneConversation241){const c=phoneConversation241;if(c.stage==='caller'){phoneEffect237.hidden=!line.effect;phoneScrollBottom242();c.stage='pause';c.wait=.75}else if(c.stage==='reply'){if(c.journal268){c.journal268.reply=c.reply;w.saveFish()}c.stage='ready';c.wait=0;phoneDialog236.dataset.callReady='true';action250.hidden=!phoneActionKind250;if(c.tip){phoneData237.tip=true;w.saveFish()}}return true}phoneEffect237.hidden=!line.effect;phoneActions238(line.choices);return true}
  function phoneAdvance238(){if(phoneSpeech238)return;if(phoneActive237){if(phoneConversation241?.stage==='ready')phoneClose236(true,true);return}if(!phoneDialog236.hidden)phoneClose236()}
  function phoneSpeechTick238(dt){const line=phoneSpeech238;if(!line)return;line.wait-=dt;let changed=false;while(line.wait<=0&&line.index<line.chars.length){const char=line.chars[line.index++];line.wait+=char==='…'?.24:/[.!?]/.test(char)?.19:/[,;:]/.test(char)?.10:.026;changed=true}if(line.index>=line.chars.length){phoneFinishSpeech238();return}if(changed){line.live.textContent=line.chars.slice(0,line.index).join('');phoneScrollBottom242()}}
  function phoneWrite241(message,live,choices=[],effect=''){phoneSpeech238={message,chars:Array.from(message),index:0,wait:0,live,choices,effect};phoneDialog236.dataset.speaking='true';if(matchMedia('(prefers-reduced-motion: reduce)').matches)phoneFinishSpeech238()}
@@ -3405,6 +3446,7 @@ function setupExtra82(root,w){
  w.saveFish();saveResume240(true);if(call.delta){if(stats.coins<=10&&call.delta<0){inc250('lowBalance');w.saveFish()}if(tab92==='shop'||tab92==='garage')renderGear92();else updateHUD92()}
  phoneConversation241={stage:'caller',reply:phoneReply241(call),wait:0,tip:!!call.tip};
  if(call.tip)effect='Bonus : une chance supplémentaire au prochain lancer.';if(call.market)effect=marketAccept243(call);
+ phoneConversation241.journal268=archiveEncounter268(call.who,call.text,'','phone',effect);
  phoneShow236(c.name.toUpperCase()+' · EN LIGNE',call.text,[],call.who,effect)
  }
  function phoneBank237(name,cost,balance){const text='Monsieur Théo, vous venez d’acheter « '+name+' » pour '+cost.toLocaleString('fr-FR')+' pièces. Votre solde est de '+balance.toLocaleString('fr-FR')+' pièces. La gestion de votre patrimoine est… fascinante. Vous savez qu’une canne à pêche n’est pas un plan d’épargne ?';phoneData237.queue.push({who:'banker',text,reply:'Je diversifie : aujourd’hui, j’investis dans ce qui flotte.'});w.saveFish();}
@@ -3503,6 +3545,34 @@ function setupExtra82(root,w){
  for(const [id,name,cost,desc] of gearBoat250.filter(g=>garageTab254==='cat'?g[0]==='cat':g[0]!=='cat')){const own=ad250.boat.owned.includes(id),on=!!ad250.boat[id];garageRow254(box,pixelGarage254(id),name,desc+(own?'':' · '+cost+' pièces'),on,own?(on?'Retirer':'Installer'):stats.coins<cost?'Solde faible':'Acheter',!own&&stats.coins<cost,()=>{if(!own){if(stats.coins<cost)return;stats.coins-=cost;ad250.boat.owned.push(id)}ad250.boat[id]=!on;if(stats.coins<=10&&!own)inc250('lowBalance');w.saveFish();renderGear92()})}
  }
 
+
+ function journalUI268(box){
+  const section=node250('section');section.className='encounters268';section.append(node250('h4','Carnet des rencontres'));
+  const all=phoneData237.journal268,groups=new Map();
+  for(let i=all.length-1;i>=0;i--){const entry=all[i];if(!groups.has(entry.who))groups.set(entry.who,[]);groups.get(entry.who).push(entry)}
+  section.append(Object.assign(node250('p',groups.size+' personnage'+(groups.size===1?'':'s')+' · '+all.length+' échange'+(all.length===1?'':'s')+' archivé'+(all.length===1?'':'s')), {className:'journalNote268'}));
+  if(!all.length)section.append(node250('p','Les conversations de Théo seront conservées ici dès sa prochaine rencontre ou son prochain appel.'));
+  else section.append(Object.assign(node250('p','Touche un portrait pour relire les conversations, de la plus récente à la plus ancienne.'),{className:'journalNote268'}));
+  for(const [who,entries] of groups){
+   const name=who==='shopkeeper'?'Le vendeur · Territoire Pêche':contacts237[who]?.name||who;
+   const details=node250('details');details.className='encounter268';details.open=journalOpen268.has(who);
+   const summary=node250('summary'),portrait=node250('div'),label=node250('div');
+   portrait.className='encounterPortrait268';if(contacts237[who])portrait.innerHTML=portrait237(who);else portrait.textContent='TP';
+   label.className='encounterLabel268';label.append(node250('strong',name),node250('small',entries.length+' échange'+(entries.length===1?'':'s')+' · '+entries[0].text));summary.append(portrait,label);details.append(summary);
+   const history=node250('div');history.className='encounterHistory268';details.append(history);
+   const render=()=>{history.replaceChildren();if(!details.open)return;const limit=journalLimits268.get(who)||12;
+    for(const entry of entries.slice(0,limit)){
+     const article=node250('article');article.className='encounterEntry268';const date=node250('time');date.dateTime=new Date(entry.at).toISOString();date.textContent=new Date(entry.at).toLocaleString('fr-FR',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+(entry.kind==='shop'?'Magasin':'Téléphone');article.append(date,node250('p',entry.text));
+     if(entry.reply){const answer=node250('p','Théo : '+entry.reply);answer.className='journalReply268';article.append(answer)}
+     if(entry.effect)article.append(node250('small',entry.effect));history.append(article)
+    }
+    if(entries.length>limit)history.append(button250('Afficher les échanges précédents',()=>{journalLimits268.set(who,limit+12);render()}));
+   };
+   details.addEventListener('toggle',()=>{if(details.open)journalOpen268.add(who);else journalOpen268.delete(who);render()});render();section.append(details);
+  }
+  box.append(section);
+ }
+
  function adventureUI250(){const box=node250('section');box.className='fishAdventure250';contents92.append(box);
  const line=t=>box.append(node250('p',t));
  if(tab92==='garage'){renderGarage254(box);return}
@@ -3510,6 +3580,7 @@ function setupExtra82(root,w){
  if(tab92==='records'){box.append(node250('h4','Carnet des records'));line('Plus grosse prise : '+(stats.record||0)+' kg');line('Meilleure vente depuis cette mise à jour : '+count250('bestSale')+' pièces');line('Poissons volés : '+count250('stolen')+' · Concours gagnés : '+count250('wins')+' · Commandes : '+count250('orders'));const achievements=[['Le pied marin',stats.boot,10],['PDG de la sardine',count250('sales'),10000],['Fils exemplaire',count250('mumCalls'),20],['La pêche au découvert',count250('lowBalance'),1],['Gérard avait raison',count250('tipCatch'),1],['Témoin de l’étrange',count250('secrets')+Number(!!phoneStory242.sightings.ufo),1],['Mari exemplaire, ou presque',count250('wifeBills'),5],['La mer sans poisson',count250('worstStreak'),10],['L’homme qui murmurait aux thons',stats.species['Thon']?.count||0,50],['Cartographe du large',ad250.fragments.length,4]];for(const [name,value,target] of achievements)line((value>=target?'✓ ':'◇ ')+name+' · '+Math.min(target,value)+'/'+target);if(stats.records.length){box.append(node250('h4','Records de poids'));for(const a of stats.records.slice().reverse())line(a.name+' · '+a.kg+' kg')}return}
  box.append(node250('h4','Aventures du port'));line('Carte : '+ad250.fragments.length+'/4 fragments');line(ad250.treasureFound?'Trésor retrouvé.':ad250.treasureHunt?'Coordonnées repérées. Retourne en mer pour chercher le coffre.':'La carte complète est affichée au-dessus. Découvre les quatre fragments pour débloquer le trésor.');if(mapNotice250)line(mapNotice250);if(ad250.fragments.length===4&&!ad250.treasureFound&&!ad250.treasureHunt)box.append(button250('Suivre la carte',()=>{ad250.treasureHunt=true;mapNotice250='Coordonnées mémorisées. Au prochain lancer, cherche le coffre.';w.saveFish();renderGear92()}));const c=ad250.contest;if(c){line('Concours · '+c.left+' lancers restants · Théo '+c.score+' pts');line('Gérard '+c.gerard+' pts · Marcel '+c.marcel+' pts');}else line(ad250.contestLast||'Le concours est aussi disponible depuis son onglet.');box.append(button250('Voir le concours',()=>{tab92='contest';setPortScene251('contest');renderGear92();saveResume240(true)}));
  const o=ad250.order;if(o&&o.until>Date.now()){line('Commande de René · '+Math.ceil((o.until-Date.now())/60000)+' min · Prime '+o.bonus+' pièces');for(const [i,q] of o.items)line(species[i][0]+' : '+Math.min(q,stock231(species[i][0]))+'/'+q);box.append(button250('Livrer la commande',deliverOrder250,!o.items.every(([i,q])=>stock231(species[i][0])>=q)))}else line(ad250.orderLast||(o?'Commande expirée. René rappellera.':'René pourra te proposer une commande par téléphone.'));
+ journalUI268(box);
  }
  function adventureTick250(dt){const o=ad250.order;if(o&&tab92==='adventure'){const m=Math.max(0,Math.ceil((o.until-Date.now())/60000));if(m!==orderMinute250){orderMinute250=m;renderGear92()}}if(gull250){gull250.age+=dt;if(gull250.age>2.6)gull250=null}if(secret250){secret250.age+=dt;if(secret250.age>6)secret250=null}if(secretWait250>0){secretWait250=Math.max(.001,secretWait250-dt);if(secretWait250<=.001&&root.dataset.phase==='night'){secretWait250=0;ad250.secretWait=0;secret250={age:0,kind:Math.floor(Math.random()*3)};inc250('secrets');w.saveFish();say90('Une présence étrange se dessine près du bateau…')}}else if(!secret250&&root.dataset.phase==='night'&&Math.random()<dt*.0005){secret250={age:0,kind:Math.floor(Math.random()*3)};inc250('secrets');w.saveFish()} }
  let boatArt250=null;
@@ -3526,7 +3597,7 @@ function setupExtra82(root,w){
  const shopArtKey253='livequest-fishing-shop-art-v1';
  const bundledShop253=window.LIVEQUEST_FISH_SHOP_ART_255;const validShop253=a=>typeof a==='string'&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(a)&&a.length<500000;let shopArt253=validShop253(bundledShop253)?bundledShop253:'',shopMissing253=false;
  if(!shopArt253)try{const a=localStorage.getItem(shopArtKey253)||'';if(validShop253(a))shopArt253=a}catch{}
- function shopIntro253(){const box=node250('div');box.className='shopIntro253';box.append(node250('b','Bienvenue chez Territoire Pêche'),node250('p','« Salut Théo ! Regarde les nouveautés. Je te conseille en fonction de ton niveau et de ton budget. »'));const detail=node250('details');detail.className='shopImport253';detail.hidden=!shopMissing253;detail.append(node250('summary','Charger l’illustration de la boutique'));const input=node250('input');input.type='file';input.accept='image/webp,.webp';const msg=node250('p');input.onchange=()=>{const file=input.files?.[0];if(!file)return;if(file.size>350000){msg.textContent='Choisis le WebP optimisé (350 Ko maximum).';return}const reader=new FileReader();reader.onload=()=>{const src=String(reader.result||'');if(!/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(src)){msg.textContent='Format WebP requis.';return}const preview=new Image();preview.onload=()=>{shopArt253=src;try{localStorage.setItem(shopArtKey253,src)}catch{}shopMissing253=false;detail.hidden=true;portArtKey251='';if(portScene251==='shop')refreshPortArt251()};preview.onerror=()=>{msg.textContent='Image non valide.'};preview.src=src};reader.readAsDataURL(file)};detail.append(input,msg);box.append(detail);contents92.append(box)}
+ function shopIntro253(){const box=node250('div');box.className='shopIntro253';box.append(node250('b','Bienvenue chez Territoire Pêche'),node250('p','« '+shopGreeting268+' »'));const detail=node250('details');detail.className='shopImport253';detail.hidden=!shopMissing253;detail.append(node250('summary','Charger l’illustration de la boutique'));const input=node250('input');input.type='file';input.accept='image/webp,.webp';const msg=node250('p');input.onchange=()=>{const file=input.files?.[0];if(!file)return;if(file.size>350000){msg.textContent='Choisis le WebP optimisé (350 Ko maximum).';return}const reader=new FileReader();reader.onload=()=>{const src=String(reader.result||'');if(!/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(src)){msg.textContent='Format WebP requis.';return}const preview=new Image();preview.onload=()=>{shopArt253=src;try{localStorage.setItem(shopArtKey253,src)}catch{}shopMissing253=false;detail.hidden=true;portArtKey251='';if(portScene251==='shop')refreshPortArt251()};preview.onerror=()=>{msg.textContent='Image non valide.'};preview.src=src};reader.readAsDataURL(file)};detail.append(input,msg);box.append(detail);contents92.append(box)}
 
  const portAssetKey251='livequest-fish-scenes-art-v251';
  function validatePortAssets251(a){if(!a||typeof a!=='object')return null;const out={};for(const k of ['garage-original','garage-red','garage-green','garage-cream','garage-blue','contest']){const v=a[k];if(typeof v!=='string'||!/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(v)||v.length>300000)return null;out[k]=v}return out}
@@ -3543,18 +3614,15 @@ function setupExtra82(root,w){
   const patch264=document.createElementNS(ns264,'image'),arm264=document.createElementNS(ns264,'image');
   for(const el of [patch264,arm264]){el.setAttribute('x','415');el.setAttribute('y','245');el.setAttribute('width','105');el.setAttribute('height','94')}
   patch264.setAttribute('href',gestureAsset264.patch);arm264.setAttribute('href',gestureAsset264.arm);arm264.setAttribute('class','shopArm264');
-  // The sleeve is behind the original coat: keep the pivot covered at every angle.
-  const svgEl265=(tag,attrs)=>{const el=document.createElementNS(ns264,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
-  const defs265=speech256.querySelector('defs');
-  const coatClip265=svgEl265('clipPath',{id:'shopCoatFront265',clipPathUnits:'userSpaceOnUse'});
-  coatClip265.append(svgEl265('path',{d:'M389 258H409Q406 268 414 279Q423 290 428 306Q434 320 439 338L448 388H389Z'}));
-  const armClip265=svgEl265('clipPath',{id:'shopArmBehind265',clipPathUnits:'userSpaceOnUse'});
-  armClip265.append(svgEl265('path',{d:'M411 215H610V450H439L434 342Q429 322 424 305Q420 291 413 280L410 265Z'}));
-  defs265.append(coatClip265,armClip265);
-  const joint265=svgEl265('path',{d:'M416 284Q425 286 432 293Q442 299 443 307Q443 317 433 326L423 318Z',fill:'#f9ba0b'});
-  const armLayer265=svgEl265('g',{'clip-path':'url(#shopArmBehind265)'});armLayer265.append(arm264);
-  const coat265=svgEl265('g',{'clip-path':'url(#shopCoatFront265)'});coat265.append(svgEl265('use',{href:'#shopSource257'}));
-  g264.append(patch264,joint265,armLayer265,coat265);speech256.insertBefore(g264,speech256.lastElementChild);
+  // Fixed shoulder: only the distal sleeve and hand are composited, with a soft seam.
+  const svgEl268=(tag,attrs)=>{const el=document.createElementNS(ns264,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
+  const defs268=speech256.querySelector('defs');
+  const fade268=svgEl268('linearGradient',{id:'shopSleeveFade268',gradientUnits:'userSpaceOnUse',x1:'439',y1:'0',x2:'447',y2:'0'});
+  fade268.append(svgEl268('stop',{offset:'0','stop-color':'white','stop-opacity':'0'}),svgEl268('stop',{offset:'1','stop-color':'white','stop-opacity':'1'}));defs268.append(fade268);
+  const mask268=svgEl268('mask',{id:'shopSleeveMask268',maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse',x:'0',y:'0',width:'900',height:'507',style:'mask-type:alpha'});
+  mask268.append(svgEl268('rect',{x:'0',y:'0',width:'900',height:'507',fill:'url(#shopSleeveFade268)'}));defs268.append(mask268);
+  g264.setAttribute('mask','url(#shopSleeveMask268)');
+  g264.append(patch264,arm264);speech256.insertBefore(g264,speech256.lastElementChild);
  }
  portVisual251.append(speech256);
 
@@ -3580,7 +3648,7 @@ function setupExtra82(root,w){
   const apply=()=>{if(serial!==sceneSerial251)return;
    const before=land.getBoundingClientRect().height;
    sceneHeight264?.cancel();heightAnim90?.cancel();
-   portScene251=mode;frame.dataset.portScene251=mode;root.dataset.fishLocation253=mode;portOverlay251.hidden=mode==='sea'||mode==='adventure';portOverlay251.dataset.mode=mode;mapPanel250.hidden=true;portArtKey251='';
+   const previous268=portScene251;portScene251=mode;if(mode==='shop'&&previous268!=='shop'&&focused90)archiveEncounter268('shopkeeper',shopGreeting268,'','shop');frame.dataset.portScene251=mode;root.dataset.fishLocation253=mode;portOverlay251.hidden=mode==='sea'||mode==='adventure';portOverlay251.dataset.mode=mode;mapPanel250.hidden=true;portArtKey251='';
    if(mode!=='sea'){refreshPortArt251();syncPortHUD251()}else resumeHold240=Math.max(resumeHold240,.8);
    afterApply?.();
    const after=land.getBoundingClientRect().height;
