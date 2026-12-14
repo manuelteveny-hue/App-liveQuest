@@ -1106,6 +1106,31 @@ body{background:#060B15}main{padding-top:calc(12px + env(safe-area-inset-top))}m
 #eventDialog102 input,#eventDialog102 select{width:100%;min-height:44px;background:#0c172b;color:#f4f7fc;border:1px solid #304a75;border-radius:10px;padding:10px;font:inherit;color-scheme:dark}
 #eventDialog102 form>button{margin-top:4px;min-height:44px}
 
+
+/* Semantic color accents for quick scanning, shared by home and agenda. */
+.agendaDay102{--agendaAccent:#a8bdd9;--agendaTint:#a8bdd914}
+.agendaDay102[data-day-kind="today"]{--agendaAccent:#ffb08d;--agendaTint:#ffb08d14}
+.agendaDay102[data-day-kind="tomorrow"]{--agendaAccent:#8cc9fa;--agendaTint:#8cc9fa16}
+.agendaDay102[data-day-kind="later"]{--agendaAccent:#a6cbbd;--agendaTint:#a6cbbd12}
+.agendaDay102[data-day-kind="past"]{--agendaAccent:#ff9b9b;--agendaTint:#ff9b9b13}
+.agendaDay102 h3{color:var(--agendaAccent);display:flex;align-items:center;gap:7px;letter-spacing:.15px}
+.agendaDay102 h3::before{content:"";height:7px;width:7px;border-radius:50%;background:var(--agendaAccent);flex:none}
+.agendaDay102 h3 small{font-size:10px;font-weight:500;color:#91a4c3;margin-left:auto}
+.agendaLine102{border-top:0;border-left:2px solid var(--agendaAccent,#8cc9fa);border-radius:8px;background:var(--agendaTint,#8cc9fa12);margin:5px 0;padding:10px 9px;gap:11px}
+.agendaTime102{color:var(--agendaAccent,#8cc9fa);font-size:16px;min-width:49px;letter-spacing:-.3px}
+.agendaCopy102 small[data-detail="reminder"]{color:#ebc77e}
+.agendaCopy102 small[data-detail="reminder"]::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;margin:0 6px 2px 0}
+.agendaCopy102 small[data-detail="overdue"]{color:#ff9b9b}
+#homeReminder102 .peekIcon{color:#efbd76}
+#agenda #agendaAdd102{color:#98d0ff;background:#8cc9fa16;border-color:#8cc9fa4d}
+#agenda .agendaHeading102 h2{color:#f4f7fc}
+#agenda #agendaSelected102{--agendaAccent:#8cc9fa;--agendaTint:#8cc9fa16}
+#questCalendar96 .calDay96.hasEvents96:not(.selected96){background:#e8f4ff;color:#24587e}
+#questCalendar96 .calDay96.today96:not(.selected96){background:#fff0eb;color:#ad4e43}
+#questCalendar96 .calDay96 .calDot96{background:#438ac0}
+#questCalendar96 .calDay96.today96 .calDot96{background:#c95f59}
+#questCalendar96 .calDay96.selected96 .calDot96{background:#fff}
+
 /* Dedicated fishing view: only the game, never the developer tools or dashboard. */
 body.fishingOnly207 main>:not(#questHeader96){display:none!important}
 body.fishingOnly207 #questHeader96>:not(#coastWidget){display:none!important}
@@ -1369,9 +1394,9 @@ function agendaDayKey102(date){return calendarDate96(new Date(date))}
 function agendaLabel102(key){const t=new Date(day()+'T12:00:00');t.setDate(t.getDate()+1);return key===day()?'Aujourd’hui':key===calendarDate96(t)?'Demain':new Date(key+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
 function agendaTime102(value){return new Date(value).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
 function agendaReminder102(x){const at=new Date(x.date).getTime();return s.reminders.filter(r=>r.eventDate===x.date&&r.eventTitle===x.t||String(r.body).startsWith(x.t+' · rendez-vous dans ')&&r.at<=at&&at-r.at<=86400000).sort((a,b)=>a.at-b.at)[0]}
-function agendaRow102(title,at,detail,remove){const row=document.createElement('div'),time=document.createElement('span'),copy=document.createElement('div'),b=document.createElement('b');row.className='agendaLine102';time.className='agendaTime102';time.textContent=agendaTime102(at);copy.className='agendaCopy102';b.textContent=title;copy.append(b);if(detail){const small=document.createElement('small');small.textContent=detail;copy.append(small)}row.append(time,copy);if(remove){const del=document.createElement('button');del.type='button';del.className='del';del.textContent='×';del.setAttribute('aria-label','Supprimer '+title);del.onclick=remove;row.append(del)}return row}
+function agendaRow102(title,at,detail,remove){const row=document.createElement('div'),time=document.createElement('span'),copy=document.createElement('div'),b=document.createElement('b');row.className='agendaLine102';time.className='agendaTime102';time.textContent=agendaTime102(at);copy.className='agendaCopy102';b.textContent=title;copy.append(b);if(detail){const small=document.createElement('small');small.textContent=detail;small.dataset.detail=detail==='Rappel à rattraper'?'overdue':detail.startsWith('Rappel')?'reminder':'event';copy.append(small)}row.append(time,copy);if(remove){const del=document.createElement('button');del.type='button';del.className='del';del.textContent='×';del.setAttribute('aria-label','Supprimer '+title);del.onclick=remove;row.append(del)}return row}
 function agendaEmpty102(text){const p=document.createElement('p');p.className='agendaEmpty102';p.textContent=text;return p}
-function agendaGroup102(root,key){const section=document.createElement('section'),h=document.createElement('h3');section.className='agendaDay102';h.textContent=agendaLabel102(key);section.append(h);root.append(section);return section}
+function agendaGroup102(root,key){const section=document.createElement('section'),h=document.createElement('h3');section.className='agendaDay102';const today=day(),tomorrow=new Date(today+'T12:00:00');tomorrow.setDate(tomorrow.getDate()+1);const next=calendarDate96(tomorrow);section.dataset.dayKind=key<today?'past':key===today?'today':key===next?'tomorrow':'later';h.textContent=agendaLabel102(key);if(key===today||key===next){const date=document.createElement('small');date.textContent=new Date(key+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});h.append(date)}section.append(h);root.append(section);return section}
 function agendaOverview102(){
  const root=$('agendaUpcoming102');root.replaceChildren();const events=s.events.slice().filter(e=>Number.isFinite(new Date(e.date).getTime())).sort((a,b)=>new Date(a.date)-new Date(b.date));
  const base=new Date(day()+'T12:00:00');
