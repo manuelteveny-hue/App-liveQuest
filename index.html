@@ -1713,7 +1713,7 @@ function agendaMerge110(base,local,remote){
 function agendaStatus110(message,error=false){const el=$('agendaStorageStatus110');if(el){el.textContent=message;el.dataset.error=String(error)}}
 function agendaApply110(record){const current=agendaSnapshot110();if(JSON.stringify(current.events)!==JSON.stringify(record.events))s.events=agendaClone110(record.events);if(JSON.stringify(current.reminders)!==JSON.stringify(record.reminders))s.reminders=agendaClone110(record.reminders);agendaBase110=agendaSnapshot110();agendaRev110=record.rev}
 s.events=Array.isArray(s.events)?s.events:[];s.reminders=Array.isArray(s.reminders)?s.reminders:[];
-const agendaInitialDisk110=agendaDisk110();
+const agendaInitialDisk110=agendaDisk110();const agendaLegacyBoot262=agendaSnapshot110();
 let agendaBase110=agendaSnapshot110(),agendaRev110=0,agendaDB110=null,agendaDBReady110=false;
 if(agendaInitialDisk110)agendaApply110(agendaInitialDisk110);
 const agendaBootBase110=agendaSnapshot110();
@@ -1728,7 +1728,7 @@ function agendaPersist110(){
  const merged=agendaMerge110(agendaBase110,local,newest);
  agendaCommit110({...merged,rev:Math.max(Date.now(),agendaRev110+1,newest.rev+1)})
 }
-function agendaOpenDB110(){try{if(!('indexedDB' in window))return;const req=indexedDB.open('livequest-agenda-backup',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('snapshots'))req.result.createObjectStore('snapshots')};req.onsuccess=()=>{agendaDB110=req.result;const tx=agendaDB110.transaction('snapshots','readonly'),read=tx.objectStore('snapshots').get('agenda');read.onsuccess=()=>{agendaDBReady110=true;const record=read.result;if(agendaValid110(record)&&(!agendaInitialDisk110||record.rev>agendaRev110)){const merged=agendaMerge110(agendaBootBase110,agendaSnapshot110(),record);agendaCommit110({...merged,rev:Math.max(Date.now(),record.rev+1,agendaRev110+1)});save();extras();reminderList()}else if(agendaRev110>0)agendaWriteDB110({...agendaSnapshot110(),rev:agendaRev110})}}}catch{}}
+function agendaOpenDB110(){try{if(!('indexedDB' in window))return;const req=indexedDB.open('livequest-agenda-backup',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('snapshots'))req.result.createObjectStore('snapshots')};req.onsuccess=()=>{agendaDB110=req.result;const tx=agendaDB110.transaction('snapshots','readonly'),read=tx.objectStore('snapshots').get('agenda');read.onsuccess=()=>{agendaDBReady110=true;const record=read.result;if(agendaValid110(record)&&(!agendaInitialDisk110||record.rev>agendaRev110||(!agendaInitialDisk110?.events.length&&!agendaInitialDisk110?.reminders.length&&(record.events.length||record.reminders.length)))){const merged=agendaMerge110(agendaBootBase110,agendaSnapshot110(),record);agendaCommit110({...merged,rev:Math.max(Date.now(),record.rev+1,agendaRev110+1)});save();extras();reminderList()}else if(agendaRev110>0)agendaWriteDB110({...agendaSnapshot110(),rev:agendaRev110})}}}catch{}}
 
 s.activity??={};s.activityStart??=day();function rollDay(){if(s.date!==day()){s.date=day();s.q.forEach(x=>{x.d=false;delete x.checkedOn});save()}s.activity[day()]??=0}rollDay();function save(){agendaPersist110();try{localStorage.setItem('livequest-v1',JSON.stringify(s))}catch{}}function render(){rollDay(); $('level').textContent='Niveau '+(1+Math.floor(s.xp/100));$('xp').textContent=(s.xp%100)+' % vers le prochain niveau';$('progress').style.width=s.xp%100+'%';for(const [k,id,points] of [['q','ql',20],['t','tl',10]]){const ul=$(id);ul.replaceChildren();s[k].forEach((x,i)=>{const li=document.createElement('li'),b=document.createElement('button'),span=document.createElement('span'),del=document.createElement('button');b.textContent=x.d?'✓':'□';b.className=x.d?'done':'';b.setAttribute('aria-label','Basculer la validation');b.onclick=()=>{rollDay();x.d=!x.d;const today=day();if(x.d){x.checkedOn=today;s.activity[today]=(s.activity[today]||0)+1}else{if(x.checkedOn&&Object.prototype.hasOwnProperty.call(s.activity,x.checkedOn))s.activity[x.checkedOn]=Math.max(0,s.activity[x.checkedOn]-1);delete x.checkedOn}const beforeLevel=Math.floor(s.xp/100);s.xp=Math.max(0,s.xp+(x.d?points:-points));save();render();if(x.d)document.dispatchEvent(new CustomEvent('livequest-world-reward',{detail:{kind:Math.floor(s.xp/100)>beforeLevel?'level':s.q.length&&s.q.every(q=>q.d)?'daily':'task'}}))};span.textContent=x.t;span.className=x.d?'muted':'';del.textContent='×';del.className='del';del.setAttribute('aria-label','Supprimer');del.onclick=()=>{if(confirm('Supprimer cet élément ?')){s[k].splice(i,1);save();render()}};li.append(b,span,del);ul.append(li)})}}for(const [id,k] of [['qform','q'],['tform','t']])$(id).onsubmit=e=>{e.preventDefault();const inp=e.target.querySelector('input');if(inp.value.trim())s[k].push({t:inp.value.trim(),d:false});inp.value='';save();render()};$('note').value=s.note;$('note').oninput=e=>{s.note=e.target.value;save()};document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>{x.classList.toggle('active',x===b);$(x.dataset.tab).hidden=x!==b})});save();render();if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(()=>{});} $('notify').onclick=async()=>{const status=$('notifyStatus');status.dataset.success='false';if(!('Notification' in window)||!('serviceWorker' in navigator)){status.textContent='Sur iPhone, installe LiveQuest sur ton écran d’accueil et utilise iOS 16.4 ou plus récent.';return;}try{const p=await Notification.requestPermission();if(p!=='granted'){status.textContent='Notifications non autorisées. Vérifie les réglages de ton appareil.';return;}const reg=await navigator.serviceWorker.getRegistration();if(!reg||!reg.active){status.textContent='Installation en cours. Réessaie dans quelques secondes.';return;}await reg.showNotification('LiveQuest',{body:'Bravo ! Tes notifications sont activées. Prêt pour ta prochaine quête ?',icon:'./icon.svg'});status.dataset.success='true';status.textContent='Notification de test envoyée.';}catch(e){status.textContent='Test impossible sur cet appareil : '+e.message;}};s.reminders??=[];let reminderBusy=false;function reminderActive105(x,now=Date.now()){return !x.sent&&Number(x.at)>now}
 function reminderDue105(x,now=Date.now()){return !x.sent&&Number(x.at)<=now&&Number(x.at)>now-120000}
@@ -1954,8 +1954,8 @@ function agendaOverview102(){
 }
 function homeReminders102(){
  const root=$('homeReminderRows102');root.replaceChildren();const base=new Date(day()+'T00:00:00'),limit=new Date(base);limit.setDate(limit.getDate()+5);const now=Date.now(),items=[],linked=new Set();
- for(const event of s.events){const at=new Date(event.date).getTime(),r=agendaReminder102(event);for(const item of s.reminders)if(agendaReminderMatches107(item,event))linked.add(item);if(at>=now&&at<+limit)items.push({at,t:event.t,detail:r&&reminderActive105(r,now)?'Rappel à '+agendaTime102(r.at):'Rendez-vous'})}
- for(const r of s.reminders){if(r.scope!=='ologram'&&reminderActive105(r,now)&&!linked.has(r)&&r.at<+limit)items.push({at:r.at,t:r.kind==='agendaMorning104'?'Agenda du matin':r.body,detail:r.at<now?'Rappel à rattraper':r.kind==='agendaMorning104'?'Rappel · récapitulatif de la journée':'Rappel'})}
+ for(const event of s.events){const at=new Date(event.date).getTime(),r=agendaReminder102(event);for(const item of s.reminders)if(agendaReminderMatches107(item,event))linked.add(item);if(at>=+base&&at<+limit)items.push({at,t:event.t,detail:at<now?'Rendez-vous passé aujourd’hui'+(r?' · rappel '+agendaTime102(r.at):''):r&&reminderActive105(r,now)?'Rappel à '+agendaTime102(r.at):'Rendez-vous'})}
+ for(const r of s.reminders){if(r.scope!=='ologram'&&(reminderActive105(r,now)||Number(r.at)>=+base)&&!linked.has(r)&&r.at<+limit)items.push({at:r.at,t:r.kind==='agendaMorning104'?'Agenda du matin':r.body,detail:r.at<now?'Rappel à rattraper':r.kind==='agendaMorning104'?'Rappel · récapitulatif de la journée':'Rappel'})}
  items.sort((a,b)=>a.at-b.at);let group,key;
  for(const x of items){const k=agendaDayKey102(x.at);if(k!==key){key=k;group=agendaGroup102(root,key)}group.append(agendaRow102(x.t,x.at,x.detail))}
  $('reminderPeekText').textContent=items.length?items.length+' élément'+(items.length>1?'s':'')+' à venir':'Aucun rappel ou rendez-vous à venir';
@@ -3723,6 +3723,29 @@ function agendaRecovery216(now=Date.now()){
  try{const disk=agendaDisk110();if(disk&&slots.every(slot=>disk.events.some(e=>agendaEventKey220(e)===agendaEventKey220({t:slot.title,date:slot.date}))))localStorage.setItem(marker,'1')}catch{}
  extras();reminderList();return true;
 }
-if(!marineTestMode70)agendaRecovery216();
+
+/* Recovery is additive: never clear a user's agenda to install an app version. */
+function agendaRestore262(manual=false){
+ const current=agendaSnapshot110(),events=[...current.events],reminders=[...current.reminders];
+ const add=record=>{if(!record||!Array.isArray(record.events)||!Array.isArray(record.reminders))return;
+ for(const e of record.events)if(e&&typeof e.t==='string'&&typeof e.date==='string'&&Number.isFinite(+new Date(e.date))&&!events.some(x=>agendaEventKey220(x)===agendaEventKey220(e)))events.push(e);
+ for(const r of record.reminders)if(r&&typeof r.body==='string'&&Number.isFinite(Number(r.at))&&!reminders.some(x=>agendaReminderKey220(x)===agendaReminderKey220(r)))reminders.push(r)
+ };
+ if(manual||(!current.events.length&&!current.reminders.length)){
+ add(agendaLegacyBoot262);
+ for(const k of [agendaKey110,agendaBackupKey110,'livequest-before-dedup-221','livequest-v1'])try{add(JSON.parse(localStorage.getItem(k)||'null'))}catch{}
+ }
+ const slots=[{date:'2026-12-14T17:00',t:'Appel comptable'},{date:'2026-12-14T17:30',t:'Réunion équipe Chess'}];
+ if(manual||(!current.events.length&&!current.reminders.length)){
+ for(const slot of slots){let e=events.find(x=>agendaEventKey220(x)===agendaEventKey220(slot));if(!e){e={...slot,reminderBefore:30};events.push(e)}const at=+new Date(slot.date)-30*60000;if(!reminders.some(r=>Number(r.at)===at&&agendaReminderMatches107(r,e)))reminders.push({id:'agenda-recovery216-'+at,body:e.t+' · rendez-vous dans 30 min',at,sent:false,eventDate:e.date,eventTitle:e.t})}
+ }
+ const clean=agendaUnique220({events,reminders});const count=clean.events.length+clean.reminders.length-current.events.length-current.reminders.length;
+ if(count>0){try{localStorage.setItem('livequest-agenda-before-recovery-262',JSON.stringify({...current,rev:agendaRev110}))}catch{}agendaCommit110({events:clean.events,reminders:clean.reminders,rev:Math.max(Date.now(),agendaRev110+1)});save();extras();reminderList()}
+ if(manual)alert(count>0?count+' élément(s) retrouvés. Les anciens rappels restent dans l’historique.':'Aucun élément supplémentaire retrouvé dans les copies locales.');
+ return count
+}
+if(!marineTestMode70){agendaRecovery216();agendaRestore262();}
 agendaPersist110();agendaOpenDB110();
-</script><script src="./ologram-workspace.js?v=11"></script></html>
+const restoreButton262=document.createElement('button');restoreButton262.type='button';restoreButton262.textContent='Retrouver mes rappels';restoreButton262.style.cssText='width:100%;margin-top:8px;font-size:12px;min-height:36px';restoreButton262.onclick=()=>agendaRestore262(true);$('homeReminder102')?.append(restoreButton262);
+
+</script><script src="./ologram-workspace.js?v=12"></script></html>
