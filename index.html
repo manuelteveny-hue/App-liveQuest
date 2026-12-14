@@ -2408,31 +2408,62 @@ function startMarineEvents62(){
    let fishTraffic231=false,fishTrafficClock231=0,fishTrafficNext231=0,fishConcurrentBefore231=false;
    const trafficShips231=['cruise','cargo','ferry','steamer','sail','yacht','trawler','cutter','catamaran','ketch','launch','battleship'];
    const trafficOther231=['dolphins','whale','duo','sub','flyingFish','blimp','balloons','airliner','gull','parakeet','ghost','nessie','ufo'];
+   // Fishing only: put complete hulls in one painter-ordered SVG layer.
+   const fishingLanes235=[91,98,105],cruiseLane235=85,ghostLane235=98;
+   let fishDepthLayer235=null,fishDepthSlots235=[],fishDepthOrder235='';
+   function mountFishDepth235(){
+     if(fishDepthLayer235)return;
+     const fleet=root.querySelector('.extraFleet50');if(!fleet)return;
+     const layer=document.createElementNS('http://www.w3.org/2000/svg','g');
+     layer.setAttribute('data-fish-depth235','');layer.setAttribute('pointer-events','none');
+     fleet.insertBefore(layer,group.parentNode===fleet?group:null);fishDepthLayer235=layer;
+     const nodes=[...shipMap.values()].map(p=>p.el).concat(root.querySelector('[data-extra82="ghost"]')).filter(Boolean);
+     for(const el of new Set(nodes)){if(!el.parentNode)continue;const slot=document.createComment('fish-depth-origin');el.parentNode.insertBefore(slot,el);fishDepthSlots235.push([el,slot]);layer.appendChild(el)}
+     fishDepthOrder235='';
+   }
+   function restoreFishDepth235(){
+     for(const [el,slot] of fishDepthSlots235)if(slot.parentNode)slot.parentNode.replaceChild(el,slot);
+     fishDepthSlots235=[];fishDepthLayer235?.remove();fishDepthLayer235=null;fishDepthOrder235='';
+   }
+   function sortFishDepth235(){
+     if(!fishDepthLayer235)return;
+     const order=active91.filter(e=>e.fishBackground&&(shipMap.has(e.id)||e.id==='ghost')).slice().sort((a,b)=>(a.id==='ghost'?ghostLane235:a.y??105)-(b.id==='ghost'?ghostLane235:b.y??105)||a.id.localeCompare(b.id));
+     const signature=order.map(e=>e.id+':'+e.y).join('|');if(signature===fishDepthOrder235)return;
+     fishDepthOrder235=signature;
+     for(const e of order){const el=e.id==='ghost'?root.querySelector('[data-extra82="ghost"]'):shipMap.get(e.id)?.el;if(el?.parentNode===fishDepthLayer235)fishDepthLayer235.appendChild(el)}
+   }
+   function freeFishLanes235(e){const used=active91.filter(a=>a!==e&&a.fishBackground&&(shipMap.has(a.id)||a.id==='ghost')).map(a=>a.id==='ghost'?ghostLane235:a.y);return fishingLanes235.filter(y=>!used.includes(y))}
+   function setFishLane235(e){
+     if(!shipMap.has(e.id))return;
+     if(e.id==='cruise'){e.y=cruiseLane235;return}
+     const free=freeFishLanes235(e),target=e.y??98;e.y=free.length?free.reduce((best,y)=>Math.abs(y-target)<Math.abs(best-target)?y:best,free[0]):105;
+   }
    function seedTraffic231(e,initial=false){
      e.fishBackground=true;e.noJournal=true;const p=shipMap.get(e.id);if(!p)return;
-     const used=active91.filter(a=>a!==e&&a.fishBackground&&shipMap.has(a.id)).map(a=>a.y);
-     const lanes=[91,98,105];e.y=lanes.reduce((best,y)=>Math.min(99,...used.map(v=>Math.abs(v-y)))>Math.min(99,...used.map(v=>Math.abs(v-best)))?y:best,lanes[Math.floor(Math.random()*lanes.length)]);
+     setFishLane235(e);
      const center=Math.max(50,Math.min(430,world.fishTrafficCenter231?.()||270)),offset=initial?(Math.random()-.5)*140:(e.dir===1?-150:150),x=Math.max(-p.half,Math.min(480+p.half,center+offset)),span=480+2*p.half+48;
      e.t=e.duration*Math.max(0,Math.min(.94,e.dir===1?(x+p.half+24)/span:(480+p.half+24-x)/span));
    }
    function spawnTraffic231(initial=false,forceShip=false){
      const night=root.dataset.phase==='night',eligible=id=>!active91.some(e=>e.id===id)&&available91(resources91(id),busy91())&&(!night||!['gull','parakeet'].includes(id))&&(night||!['ghost','ufo'].includes(id));
-     const ships=trafficShips231.filter(eligible),other=trafficOther231.filter(eligible),pool=(forceShip||Math.random()<.78||!other.length)&&ships.length?ships:other.length?other:ships;if(!pool.length)return;
+     const free=freeFishLanes235(null),ships=trafficShips231.filter(id=>eligible(id)&&(id==='cruise'||free.length>0)),other=trafficOther231.filter(id=>eligible(id)&&(id!=='ghost'||free.includes(ghostLane235))),pool=(forceShip||Math.random()<.78||!other.length)&&ships.length?ships:other.length?other:ships;if(!pool.length)return;
      const id=pool[Math.floor(Math.random()*pool.length)],sc=scenes.find(s=>s[0]===id);if(!sc)return;
      const e=start91([id,duration90(id,sc[1]),sc[2]]);seedTraffic231(e,initial);drawOne91(e.id,e.t,e.duration,e);
    }
    function fishingTrafficTick231(dt){
      if(!fishTraffic231){fishTraffic231=true;fishConcurrentBefore231=world.concurrent91;world.concurrent91=true;fishTrafficClock231=0;fishTrafficNext231=5;
-       for(const e of active91){if(e.id==='angler')continue;e.fishBackground=true;e.noJournal=true;if(shipMap.has(e.id))e.y=Math.max(91,Math.min(105,(e.y??116)-18))}
+       mountFishDepth235();
+       for(const e of active91){if(e.id==='angler')continue;e.fishBackground=true;e.noJournal=true;if(shipMap.has(e.id))e.y=undefined}
+       for(const e of active91){if(e.id==='angler'||!shipMap.has(e.id))continue;e.y=shipMap.get(e.id).y-18;setFishLane235(e)}
        while(active91.filter(e=>e.id!=='angler').length<2){const n=active91.length;spawnTraffic231(true,true);if(active91.length===n)break}
      }
      fishTrafficClock231+=dt;
      for(const e of [...active91]){if(e.id==='angler')continue;e.t+=dt;if(e.t>=e.duration){stop91(e);continue}drawOne91(e.id,e.t,e.duration,e)}
      const count=active91.filter(e=>e.id!=='angler').length,limit=mobile206?3:4;
      if(count<limit&&(count<2||fishTrafficClock231>=fishTrafficNext231)){spawnTraffic231();fishTrafficNext231=fishTrafficClock231+7+Math.random()*7}
-     extras.draw('angler',0,122);
+     sortFishDepth235();extras.draw('angler',0,122);
    }
-   function endTraffic231(){if(!fishTraffic231)return;fishTraffic231=false;for(const e of [...active91])if(e.id!=='angler')stop91(e);world.concurrent91=fishConcurrentBefore231;refresh91();if(!world.concurrent91)root.dataset.testScene71=currentKind||'angler'}
+   function endTraffic231(){if(!fishTraffic231)return;fishTraffic231=false;for(const e of [...active91])if(e.id!=='angler')stop91(e);restoreFishDepth235();world.concurrent91=fishConcurrentBefore231;refresh91();if(!world.concurrent91)root.dataset.testScene71=currentKind||'angler'}
    function testTick70(now){if(document.hidden||root.hidden||root.classList.contains('paused')||!visible||!$('journal81').hidden||(reduce.matches&&!world.fishFocused?.())){testLast=0;setTimeout(()=>requestAnimationFrame(testTick70),180);return}requestAnimationFrame(testTick70);if(!testLast){testLast=now;return}if(now-testLast<(world.fishFocused?.()?32:mobile206?42:30))return;const dt=Math.min(.15,(now-testLast)/1000);testLast=now;world.tick(dt);if(world.fishFocused?.()){fishingTrafficTick231(dt);return}endTraffic231();wxSeaDraw95(root,dt);
      if(marineTestMode70&&!livePreview91){if(!extras.hold())testTime+=dt;if(selection!=='all'&&selectedDuration90>0&&testTime>=selectedDuration90){testTime=0;currentKind='';const sc=scenes.find(s=>s[0]===selection);if(sc)selectedDuration90=duration90(sc[0],sc[1])}drawTest70(testTime);return}
      world.concurrent91=true;liveTick91(dt)
