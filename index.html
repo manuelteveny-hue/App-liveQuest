@@ -1226,6 +1226,74 @@ body.fishingOnly207 #questHeader96>:not(#coastWidget){display:none!important}
 body.fishingOnly207 #coastWidget>:not(.coastFrame90):not(.fishPanel90){display:none!important}
 body.fishingOnly207 #questHeader96{margin:0;overflow:visible}
 body.fishingOnly207 main{padding-bottom:20px}
+
+/* V2.33 — shared travel-journal palette. Chrome only; no storage or artwork changes. */
+:root{--lq-bg:#0C1B29;--lq-surface:#142440;--lq-inset:#0C172B;--lq-raised:#1B3155;--lq-border:#304A75;--lq-divider:#293B59;--lq-text:#F4F7FC;--lq-muted:#91A4C3;--lq-accent:#6099EE;--lq-active:#DCE7FA;--lq-selected:#233C61}
+body{background:var(--lq-bg);color:var(--lq-text)}
+body.professional{background:var(--lq-bg)!important}
+.card,.metrics button,.focusCard,.hero,#quests,#tasks,#agenda,#goals,#notes{background:var(--lq-surface);border:1px solid var(--lq-border);color:var(--lq-text);box-shadow:none}
+small,.metrics span,#quests small,#tasks small,.focusText p{color:var(--lq-muted)}
+strong,h1,h2{color:var(--lq-text)}
+input,textarea,select,#quests input,#tasks input{background:var(--lq-inset);color:var(--lq-text);border-color:var(--lq-border);color-scheme:dark}
+input::placeholder,textarea::placeholder{color:var(--lq-muted)}
+button{background:var(--lq-selected);color:var(--lq-active)}
+li,#quests li,#tasks li,#goals .goalRow109,.chartHead,#agendaStorage110{border-color:var(--lq-divider)}
+#quests li button:not(.del),#tasks li button:not(.del),button.done{background:var(--lq-raised);color:var(--lq-active);border:1px solid var(--lq-border)}
+#quests li button.done,#tasks li button.done{background:var(--lq-selected);color:var(--lq-active);border-color:var(--lq-accent)}
+button.del,#quests button.del,#tasks button.del{background:transparent;color:var(--lq-muted)}
+.tabs button,.shortcuts button{background:var(--lq-surface);color:var(--lq-muted);border:1px solid var(--lq-border)}
+.tabs button.active,.shortcuts button.active{background:var(--lq-raised);color:var(--lq-text);border:1px solid var(--lq-accent)}
+.focusText small,.focusText button{color:var(--lq-active);border-color:var(--lq-border)}
+.studioLink{background:var(--lq-inset);border-color:var(--lq-border);color:var(--lq-text)}
+.studioLink small{color:var(--lq-muted)}
+.bar,.weekTrack{background:var(--lq-divider)}
+.bar div,.weekTrack i{background:var(--lq-accent)}
+.weekDay.today .weekTrack i{background:#FFC52F}
+.ring{background:conic-gradient(var(--lq-accent) var(--pct),var(--lq-divider) 0)}
+.ring>div{background:var(--lq-surface)}
+#refreshDash,.notification-card button#notify,.coastMeta button,.marineTest70 button,.marineTest70 a,.reminderPeek,.agendaStorageActions110 button{background:var(--lq-raised);color:var(--lq-active);border:1px solid var(--lq-border)}
+.notification-icon{background:var(--lq-raised)}
+#homeReminder102 #reminderPeek{background:transparent;border:0}
+#reminderArchive105,#reminderArchiveList105 .agendaLine102{background:var(--lq-inset);border-color:var(--lq-border)}
+#questGoal109{background:var(--lq-surface);border-color:var(--lq-border)}
+#goalAdd109,#goalForm>button,#goalHeroUnpin109,#goals .goalPin109[aria-pressed="true"]{background:var(--lq-raised);color:var(--lq-active);border:1px solid var(--lq-accent)}
+#goals .goalCheck109,#goals .goalPin109{background:var(--lq-inset);border-color:var(--lq-border)}
+#goals .goalCheck109[aria-pressed="true"]{background:#a6cbbd16;color:#a6cbbd;border-color:#a6cbbd44}
+#eventDialog102{background:var(--lq-surface);border-color:var(--lq-border);color:var(--lq-text)}
+#questCalendar96{background:var(--lq-surface);color:var(--lq-text);border:1px solid var(--lq-border)}
+#questCalendar96 .calWeek96{background:var(--lq-inset);color:var(--lq-muted)}
+#questCalendar96 .calDay96,#questCalendar96 .calDay96:nth-child(7n+1),#questCalendar96 .calDay96:nth-child(-n+7){color:var(--lq-text);border-color:var(--lq-divider)}
+#questCalendar96 .calDay96.out96{color:#7185A6}
+#questCalendar96 .calDay96.hasEvents96:not(.selected96){background:var(--lq-raised);color:#A9C6F8}
+#questCalendar96 .calDay96.today96:not(.selected96){background:#382426;color:#F6B6AD}
+#questCalendar96 .calDay96.selected96{background:#c95f59;color:#fff}
+#coastWidget .fishPanel90,#coastWidget .fishReward90{background:var(--lq-surface);color:var(--lq-text);border-color:var(--lq-border)}
+#coastWidget .fishReward90{border-color:var(--catchColor94,var(--lq-border))}
+#coastWidget .fishPanel90 button,#coastWidget .fishTabs92 button[aria-pressed="true"]{background:var(--lq-raised);color:var(--lq-active);border-color:var(--lq-border)}
+#coastWidget .fishTabs92 button[aria-pressed="true"]{border-color:var(--lq-accent)}
+#coastWidget .fishItem92,#coastWidget .fishBottle232{background:var(--lq-inset);border-color:var(--lq-border)}
+#coastWidget .fishBottle232 .fishItem92{background:transparent;border:0}
+#coastWidget .fishArt92,#coastWidget .fishIllustration90{background:var(--lq-raised)}
+#coastWidget .fishXP92,#coastWidget .fishFightBar92{background:var(--lq-divider)}
+#coastWidget .fishXP92 i{background:var(--lq-accent)}
+#coastWidget .fishHint90,#coastWidget .fishContents92 h4{color:var(--lq-muted)}
+/* Workspace injects its own CSS later; scope the overrides to its UI. */
+#ologram{--og-bg:var(--lq-surface)!important;--og-border:var(--lq-border)!important;--og-text:var(--lq-text)!important;color:var(--lq-text)!important}
+#ologram :is(.og-card,.og-metric,.og-dashboard-summary button,.og-priority-project,.og-quick-grid button,.rec-entry,.rec-kpi){background:var(--lq-surface)!important;border-color:var(--lq-border)!important;color:var(--lq-text)!important}
+#ologram .og-brand,#ologram #ogGoal109{background:var(--lq-inset)!important;border-color:var(--lq-border)!important;color:var(--lq-text)!important}
+#ologram :is(.og-nav button,.og-dash-tabs button,.og-primary,.og-active,#ogGoalHeroUnpin109){background:var(--lq-raised)!important;color:var(--lq-active)!important;border-color:var(--lq-border)!important}
+#ologram :is(.og-nav button.og-active,.og-dash-tabs button.og-active,.og-primary){border-color:var(--lq-accent)!important;color:var(--lq-text)!important}
+#ologram :is(input,textarea,select){background:var(--lq-inset)!important;color:var(--lq-text)!important;border-color:var(--lq-border)!important;color-scheme:dark}
+#ologram .og-row{border-color:var(--lq-divider)!important}
+#ologram .og-progress-track{background:var(--lq-divider)!important}
+#ologram #ogCalendar96{background:var(--lq-surface)!important;color:var(--lq-text)!important;border-color:var(--lq-border)!important}
+#ologram #ogCalendar96 .calWeek96{background:var(--lq-inset)!important;color:var(--lq-muted)!important}
+#ologram #ogCalendar96 .calDay96{color:var(--lq-text)!important;border-color:var(--lq-divider)!important}
+#ologram #ogCalendar96 .calDay96.out96{color:#7185A6!important}
+#ologram #ogCalendar96 .calDay96.hasEvents96:not(.selected96){background:var(--lq-raised)!important;color:#A9C6F8!important}
+#ologram #ogCalendar96 .calDay96.today96:not(.selected96){background:#382426!important;color:#F6B6AD!important}
+#ologram #ogCalendar96 .calDay96.selected96{background:#c95f59!important;color:#fff!important}
+
 </style><main><div id="questHeader96"><div class="coastWidget" id="coastWidget" data-phase="day"><div class="coastFrame90"><button type="button" class="landscape" id="landscapeToggle" aria-label="Changer l'heure du paysage"><svg viewBox="0 -40 480 196" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paysage méditerranéen animé"><defs>
 <linearGradient id="sky20" gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2="83"><stop class="skyTop"/><stop offset=".38" class="skyMid38"/><stop offset=".73" class="skyLower38"/><stop offset="1" class="skyBottom"/></linearGradient>
 <linearGradient id="sea20" gradientUnits="userSpaceOnUse" x1="0" y1="83" x2="0" y2="190"><stop class="seaTop"/><stop offset=".26" class="seaMid38"/><stop offset="1" class="seaBottom"/></linearGradient>
