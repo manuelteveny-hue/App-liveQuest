@@ -1957,7 +1957,7 @@ function homeReminders102(){
  for(const event of s.events){const at=new Date(event.date).getTime(),r=agendaReminder102(event);for(const item of s.reminders)if(agendaReminderMatches107(item,event))linked.add(item);if(at>=now&&at<+limit)items.push({at,t:event.t,detail:r&&reminderActive105(r,now)?'Rappel à '+agendaTime102(r.at):'Rendez-vous'})}
  for(const r of s.reminders){if(r.scope!=='ologram'&&reminderActive105(r,now)&&!linked.has(r)&&r.at<+limit)items.push({at:r.at,t:r.kind==='agendaMorning104'?'Agenda du matin':r.body,detail:r.at<now?'Rappel à rattraper':r.kind==='agendaMorning104'?'Rappel · récapitulatif de la journée':'Rappel'})}
  items.sort((a,b)=>a.at-b.at);let group,key;
- for(const x of items.slice(0,8)){const k=agendaDayKey102(x.at);if(k!==key){key=k;group=agendaGroup102(root,key)}group.append(agendaRow102(x.t,x.at,x.detail))}
+ for(const x of items){const k=agendaDayKey102(x.at);if(k!==key){key=k;group=agendaGroup102(root,key)}group.append(agendaRow102(x.t,x.at,x.detail))}
  $('reminderPeekText').textContent=items.length?items.length+' élément'+(items.length>1?'s':'')+' à venir':'Aucun rappel ou rendez-vous à venir';
 }
 
@@ -3725,4 +3725,4 @@ function agendaRecovery216(now=Date.now()){
 }
 if(!marineTestMode70)agendaRecovery216();
 agendaPersist110();agendaOpenDB110();
-</script><script src="./ologram-workspace.js?v=10"></script></html>
+</script><script src="./ologram-workspace.js?v=11"></script></html>
