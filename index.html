@@ -4213,7 +4213,31 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  }
 
  // V2.83 — illustrated harbor layers over the actual shared coastal sky/sea.
+ // V2.88 — registered, pre-rendered sunset/night artwork, no per-frame pixel processing.
  let harborLoading283=null;
+ function harborDecode288(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;if(im.complete&&im.naturalWidth)resolve(im)})}
+ function harborGrade288(r,g,b,mode,name){
+   const lum=.2126*r+.7152*g+.0722*b;
+   if(mode==='sunset')return [Math.min(255,r*.91+lum*.12+5),g*.73+lum*.08+4,b*.65+lum*.08+13];
+   const near=name==='quay',k=near?1:.80;
+   return [k*(r*.25+lum*.045)+5,k*(g*.32+lum*.055)+12,k*(b*.48+lum*.095)+23];
+ }
+ async function harborVariants288(name,a,im){
+   const canvas=document.createElement('canvas');canvas.width=im.naturalWidth;canvas.height=im.naturalHeight;
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return;
+   try{
+     ctx.drawImage(im,0,0);const src=ctx.getImageData(0,0,canvas.width,canvas.height),out=ctx.createImageData(canvas.width,canvas.height);
+     for(const mode of ['sunset','night']){
+       for(let i=0;i<src.data.length;i+=4){const alpha=src.data[i+3];out.data[i+3]=alpha;if(!alpha){out.data[i]=out.data[i+1]=out.data[i+2]=0;continue}const rgb=harborGrade288(src.data[i],src.data[i+1],src.data[i+2],mode,name);out.data[i]=rgb[0];out.data[i+1]=rgb[1];out.data[i+2]=rgb[2]}
+       ctx.putImageData(out,0,0);const url=canvas.toDataURL('image/webp',.88);await harborDecode288(url);a[mode+'288']=url;
+     }
+   }finally{canvas.width=canvas.height=1}
+ }
+ function harborWeights288(light,night){
+   if(!light)return [0,night];
+   const mix=(v)=>v[light.from]+(v[light.to]-v[light.from])*light.mix;
+   return [mix([.13,0,.56,1,0,0,0,0]),mix([0,0,0,.10,.95,1,1,.85])];
+ }
  function harborPack283(){const p=window.LIVEQUEST_CONTEST_HARBOR_283;return p?.version===1&&['quay','village','island','lighthouse'].every(k=>p.layers?.[k]?.src)?p:null}
  function harborLoad283(){
    if(harborLoading283)return harborLoading283;
@@ -4223,7 +4247,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
        if(!loaded)return false;
      }
      const p=harborPack283();if(!p)return false;
-     for(const a of Object.values(p.layers)){const im=new Image();im.src=a.src;try{if(im.decode)await im.decode();else if(!im.complete)await new Promise((ok,no)=>{im.onload=ok;im.onerror=no})}catch{return false}}
+     for(const [name,a] of Object.entries(p.layers)){let im;try{im=await harborDecode288(a.src)}catch{return false}try{await harborVariants288(name,a,im)}catch{delete a.sunset288;delete a.night288}}
      return true;
    })().then(ok=>{if(!ok)harborLoading283=null;return ok},()=>{harborLoading283=null;return false});
    return harborLoading283;
@@ -4235,8 +4259,11 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  }
  function harborImage283(name){
    const p=harborPack283(),a=p?.layers[name];if(!a)return '';
-   const k=800/p.width,x=a.x*k,y=a.y*k+3;
-   return '<image data-harbor-layer283="'+name+'" x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+(a.w*k).toFixed(2)+'" height="'+(a.h*k).toFixed(2)+'" href="'+a.src+'" preserveAspectRatio="none" pointer-events="none"/>';
+   const k=800/p.width,x=a.x*k,originalY=a.y*k+3,h=a.h*k,sh=name==='village'?.8:1,y=originalY+h*(1-sh);
+   const attrs=' x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+(a.w*k).toFixed(2)+'" height="'+(h*sh).toFixed(2)+'" preserveAspectRatio="none" pointer-events="none"';
+   const image=(src,extra='')=>'<image'+attrs+extra+' href="'+src+'"/>';
+   const graded=a.sunset288&&a.night288;
+   return '<g data-harbor-layer283="'+name+'"'+(graded?'':' data-harbor-fallback288="true"')+'>'+image(a.src)+(graded?image(a.sunset288,' data-harbor-sunset288="true" opacity="0"')+image(a.night288,' data-harbor-night288="true" opacity="0"'):'')+'</g>';
  }
 
  // V2.85 — physically separate emissive lighting and reusable fixtures.
@@ -4286,9 +4313,9 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    return '<defs><clipPath id="harborSkyClip283"><rect x="0" y="-200" width="800" height="379"/></clipPath><clipPath id="harborSeaClip283"><rect x="0" y="178" width="800" height="522"/></clipPath><radialGradient id="harborLamp283"><stop stop-color="#fff5c3" stop-opacity=".85"/><stop offset="1" stop-color="#ffdc83" stop-opacity="0"/></radialGradient>'+light.defs+'</defs>'+
     '<g data-shared-sky283 clip-path="url(#harborSkyClip283)"><g transform="translate(0 28.6) scale(1.6666667 1.8)"><rect x="0" y="-160" width="480" height="350" fill="url(#sky20)"/>'+sky+'</g></g>'+
     '<g data-shared-sea283 clip-path="url(#harborSeaClip283)"><g transform="translate(0 -87.6) scale(1.6666667 3.2)"><rect x="0" y="83" width="480" height="170" fill="url(#sea20)"/>'+sea+'</g></g>'+
-    '<g data-harbor-islands283>'+harborImage283('village')+harborImage283('island')+harborImage283('lighthouse')+'</g><g data-town-lights285 opacity="0" pointer-events="none">'+light.town+light.lighthouse+'</g>'+
+    '<g data-harbor-islands283>'+harborImage283('village')+harborImage283('island')+harborImage283('lighthouse')+'</g><g data-town-lights285 opacity="0" pointer-events="none">'+'<g transform="translate(0 36.62) scale(1 .8)">'+light.town+'</g>'+light.lighthouse+'</g>'+
     '<g data-traffic277></g><g data-harbor-moored283>'+svgBoat251(0,116,194,163)+'</g>'+
-    '<g data-harbor-quay283>'+harborImage283('quay')+light.fixtures+'</g>'+
+    '<g data-harbor-quay283>'+harborImage283('quay')+'<g data-harbor-fixtures288>'+light.fixtures+'</g></g>'+
     '<g data-night277 opacity="0" pointer-events="none"></g>'+
     '<g data-lights277 opacity="0" pointer-events="none">'+light.lights+'</g>';
  }
@@ -4391,7 +4418,10 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  }
  function contestRender277(force=false){
    const m=contest277;if(!m||portScene251!=='contest')return;const pack=contestSprites279();if(!pack){if(!contestSpriteError279)contestLoad279();contestHud277();return}contestMount277();const s=contestScene277;if(!s)return;
-   const night=Math.max(0,Math.min(1,Number(root.style.getPropertyValue('--cycleNight53'))||0)),lamps=Math.max(0,Math.min(1,(night-.12)/.65));s.lights.setAttribute('opacity',lamps.toFixed(3));s.townLights.setAttribute('opacity',lamps.toFixed(3));
+   const night=Math.max(0,Math.min(1,Number(root.style.getPropertyValue('--cycleNight53'))||0)),lamps=Math.max(0,Math.min(1,(night-.12)/.65));
+   const [warm288,dark288]=harborWeights288(root.fishLight209,night),key288=warm288.toFixed(3)+'/'+dark288.toFixed(3);
+   if(s.lightKey288!==key288){s.lightKey288=key288;portVector251.style.setProperty('--harborSunset288',warm288.toFixed(3));portVector251.style.setProperty('--harborNight288',dark288.toFixed(3));}
+   s.lights.setAttribute('opacity',lamps.toFixed(3));s.townLights.setAttribute('opacity',lamps.toFixed(3));
    const travel=m.elapsed,cycle=Math.floor(travel/22),shipT=travel%22,kind=m.trafficOrder[cycle%m.trafficOrder.length];
    if(s.shipType!==kind){s.shipType=kind;s.ship=contestShip277(kind);s.traffic.replaceChildren();if(s.ship)s.traffic.append(s.ship.group)}
    if(s.ship){const boat=s.ship,margin=boat.half,progress=Math.min(1,shipT/18),dir=m.trafficDir[cycle%m.trafficDir.length]?-1:1,shipX=-margin+(800+2*margin)*(dir<0?1-progress:progress);
@@ -4401,7 +4431,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
      const a=s.people[p.id],f=p.phase,age=p.age,effort=f==='qte'||f==='windup'||f==='aiFight',fishing=['cast','wait','bite','windup','qte','aiFight'].includes(f),success=f==='success',lose=f==='fail'||f==='disappointed',joy=f==='celebrate'||success;
      const key=contestPose279(p),set=pack[contestSpriteKeys279[p.id]],sprite=set[key]||set.wait,scale=contestSpriteScale282[p.id][key]||contestSpriteScale282[p.id].wait,angle=f==='cast'?-3*(1-Math.min(1,age/.55)):effort?1.6*Math.sin(age*12):0;
      if(a.pose!==key){a.sprite.setAttribute('href',sprite.src);a.sprite.setAttribute('x',(-sprite.foot[0]*scale).toFixed(2));a.sprite.setAttribute('y',(-sprite.foot[1]*scale).toFixed(2));a.sprite.setAttribute('width',(sprite.w*scale).toFixed(2));a.sprite.setAttribute('height',(sprite.h*scale).toFixed(2));a.pose=key}
-     a.sprite.setAttribute('transform','rotate('+angle.toFixed(2)+')');const tone='brightness(calc(var(--catchBright209,1) + .10 * var(--cycleNight53,0))) saturate(var(--catchSat209,1)) sepia(var(--catchWarm209,0)) hue-rotate(var(--catchHue209,0deg))';if(a.sprite.style.filter!==tone)a.sprite.style.filter=tone;
+     a.sprite.setAttribute('transform','rotate('+angle.toFixed(2)+')');const tone='brightness(calc(1 - .16 * var(--harborSunset288,0) - .38 * var(--harborNight288,0))) saturate(calc(1 - .24 * var(--harborNight288,0))) sepia(calc(.26 * var(--harborSunset288,0) + .16 * var(--harborNight288,0))) hue-rotate(calc(-9deg * var(--harborSunset288,0) + 17deg * var(--harborNight288,0)))';if(a.sprite.style.filter!==tone)a.sprite.style.filter=tone;
      const [gx,gy]=contestSpriteAnchor279(sprite,sprite.grip,scale,angle,[15,-70]);
      const [tipX,tipY]=contestSpriteAnchor279(sprite,sprite.tip,scale,angle,[gx+45,gy-65]);
      const [catchX,catchY]=contestSpriteAnchor279(sprite,sprite.catch,scale,angle,[gx+18,gy-15]);
@@ -4494,8 +4524,10 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  const contestStyle282=document.createElement('style');contestStyle282.textContent='#coastWidget[data-contest-session280="true"] .portScene251[data-mode="contest"] .portVisual251{background:linear-gradient(#3299e3 0%,#3299e3 34%,#075582 78%,#075582 100%)}';document.head.append(contestStyle282);
  const harborStyle283=document.createElement('style');harborStyle283.textContent=`
 #coastWidget[data-contest-session280="true"] .portScene251[data-mode="contest"] .portVisual251{background:var(--skyTop,#247aa9)}
-#coastWidget .portScene251 [data-harbor-islands283]{filter:brightness(var(--seaObjectBright209,1)) saturate(var(--seaObjectSat209,1)) hue-rotate(var(--seaObjectHue209,0deg))}
-#coastWidget .portScene251 [data-harbor-quay283]{filter:brightness(calc(var(--seaObjectBright209,1) + .17 * var(--cycleNight53,0))) saturate(var(--catchSat209,1)) sepia(var(--catchWarm209,0)) hue-rotate(var(--catchHue209,0deg))}
+#coastWidget .portScene251 [data-harbor-sunset288]{opacity:var(--harborSunset288,0)}
+#coastWidget .portScene251 [data-harbor-night288]{opacity:var(--harborNight288,0)}
+#coastWidget .portScene251 [data-harbor-fallback288],#coastWidget .portScene251 [data-harbor-fixtures288]{filter:brightness(calc(1 - .15 * var(--harborSunset288,0) - .56 * var(--harborNight288,0))) saturate(calc(1 - .28 * var(--harborNight288,0))) sepia(calc(.24 * var(--harborSunset288,0) + .14 * var(--harborNight288,0))) hue-rotate(calc(-10deg * var(--harborSunset288,0) + 18deg * var(--harborNight288,0)))}
+#coastWidget .portScene251 [data-foreground280] [data-catch],#coastWidget .portScene251 [data-foreground280] [data-float]{filter:brightness(calc(1 - .12 * var(--harborSunset288,0) - .30 * var(--harborNight288,0)))}
 #coastWidget .portScene251 [data-harbor-moored283]{filter:brightness(var(--seaObjectBright209,1)) saturate(var(--catchSat209,1)) sepia(var(--catchWarm209,0)) hue-rotate(var(--catchHue209,0deg))}
 #coastWidget .portScene251 [data-shared-sky283] *,#coastWidget .portScene251 [data-shared-sea283] *{animation-play-state:paused!important;transition:none!important}
 `;document.head.append(harborStyle283);
