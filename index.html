@@ -918,7 +918,16 @@ function startMarineEvents62(){
  {
    const choices=[...document.querySelectorAll('[data-animal70]')],fish=root.querySelector('[data-boat="fishing"]'),rescue=root.querySelector('#rescue69'),sceneLabel=document.getElementById('marineScene71');
    let selection='all',testTime=0,testLast=0,currentKind='',normalTime=0,normalNext=12+Math.random()*30,normalScene=null,previousNormal='';
-   const scenes=[["dolphins",22,"Dauphins"],["duo",26,"Duo de baleines"],["fishing",54,"Bateau de pêche"],["rescue",76,"Sauvetage en mer"],["whale",22,"Baleine solitaire"],["sub",39,"Sous-marin"],["regatta",62,"Régate"],["cruise",26,"Paquebot"],["cargo",26,"Cargo"],["ferry",26,"Ferry"],["steamer",26,"Bateau à vapeur"],["battleship",26,"Cuirassé"],["sail",26,"Voilier"],["yacht",26,"Yacht"],["trawler",26,"Chalutier"],["cutter",26,"Cotre"],["catamaran",26,"Catamaran"],["ketch",26,"Ketch"],["launch",26,"Vedette"],["jet",24,"Cochon en jet-ski"],["plane",30,"Avion banderole"],["gull",26,"Mouettes"],["parakeet",26,"Perruches"]],total=scenes.reduce((n,s)=>n+s[1],0);
+   // V1.74 — scene-specific travel speed; shared by live and gallery.
+   // Values are ratios of the original V1.73 translation speed, not internal animation clocks.
+   const motion74=Object.freeze({
+     cruise:{speed:.33,bob:.10,roll:.13,wake:.50},cargo:{speed:.38,bob:.12,roll:.16,wake:.53},
+     battleship:{speed:.42,bob:.10,roll:.12,wake:.53},ferry:{speed:.52,bob:.15,roll:.22,wake:.65},
+     steamer:{speed:.56,bob:.16,roll:.25,wake:.66},regatta:{speed:.75,bob:.25,roll:.4,wake:.85},
+     sail:{speed:1},cutter:{speed:1},catamaran:{speed:1},ketch:{speed:1},
+     yacht:{speed:.90},trawler:{speed:.82},launch:{speed:1},fishing:{speed:1}
+   });
+   const scenes=[["dolphins",22,"Dauphins"],["duo",26,"Duo de baleines"],["fishing",54,"Bateau de pêche"],["rescue",76,"Sauvetage en mer"],["whale",22,"Baleine solitaire"],["sub",39,"Sous-marin"],["regatta",62,"Régate"],["cruise",26,"Paquebot"],["cargo",26,"Cargo"],["ferry",26,"Ferry"],["steamer",26,"Bateau à vapeur"],["battleship",26,"Cuirassé"],["sail",26,"Voilier"],["yacht",26,"Yacht"],["trawler",26,"Chalutier"],["cutter",26,"Cotre"],["catamaran",26,"Catamaran"],["ketch",26,"Ketch"],["launch",26,"Vedette"],["jet",24,"Cochon en jet-ski"],["plane",30,"Avion banderole"],["gull",26,"Mouettes"],["parakeet",26,"Perruches"]].map(([id,duration,label])=>[id,duration/(motion74[id]?.speed||1),label]),total=scenes.reduce((n,s)=>n+s[1],0);
    const shipTypes=[["cruise","Paquebot",".cruise30",1.3446,115,122,1],["cargo","Cargo","[data-boat=\"cargo\"]",0.88,110,84,1],["ferry","Ferry","[data-boat=\"ferry\"]",0.93,113,65,1],["steamer","Bateau à vapeur","[data-boat=\"steamer\"]",0.88,117,48,1],["battleship","Cuirassé","[data-boat=\"battleship\"]",0.82,112,89,1],["sail","Voilier",".sailboat38",0.5508,129,29,-1],["fishing","Bateau de pêche","[data-boat=\"fishing\"]",1.65,134,60,1],["yacht","Yacht","[data-boat=\"yacht\"]",0.95,130,37,1],["trawler","Chalutier","[data-boat=\"trawler\"]",0.86,131,42,1],["cutter","Cotre","[data-boat=\"cutter\"]",0.55,132,33,1],["catamaran","Catamaran","[data-boat=\"catamaran\"]",0.64,129,39,1],["ketch","Ketch","[data-boat=\"ketch\"]",0.58,131,43,1],["launch","Vedette","[data-boat=\"launch\"]",0.65,135,25,1],["regatta","Régate","[data-boat=\"regatta\"]",0.91,132,115,1]],shipMap=new Map(shipTypes.map(([id,label,selector,scale,y,half,facing])=>[id,{el:root.querySelector(selector),scale,y,half,facing}]));
    const jet=root.querySelector('.pigJet39'),jetParticles=root.querySelector('.jetParticles46'),birdLayer=root.querySelector('.birds20');
    const allObjects=[...new Set([...shipMap.values()].map(s=>s.el).concat([rescue,plane,jet,jetParticles,birdLayer]).filter(Boolean))];
@@ -935,10 +944,19 @@ function startMarineEvents62(){
      for(const b of birdUnits){const i=b.i;if(i>2||gullTime<=0||gullTime>=32){b.el.style.display='none';continue}const entry=ease(gullTime/6),exit=ease((gullTime-23)/9),center=x+48,angle=gullTime*.82+i*2.1,dx=24*Math.cos(angle),dive=Math.max(0,Math.sin(angle))**5,approach=(i%2?1:-1)*150*(1-entry),bx=center+dx+approach+exit*260,by=120+10*dive-(1-entry)*42-exit*55;
        b.el.style.display='';b.el.setAttribute('transform',`translate(${bx.toFixed(2)} ${by.toFixed(2)}) scale(${Math.sin(angle)>0?-.44:.44} .44)`);b.body.setAttribute('transform',`rotate(${(dive*12-5).toFixed(2)})`);b.wings.forEach((w,j)=>{const p=gullWing63(j===0?-1:1,.12+.7*Math.sin(t*9+i),.19+.13*dive);w.shape.setAttribute('d',p.shape);w.primary.setAttribute('d',p.primary);if(w.feathers)w.feathers.setAttribute('d',p.feathers)})}
    }
-   function drawBoat74(kind,t,duration){const p=shipMap.get(kind);if(!p?.el)return;const x=-p.half-24+(480+2*p.half+48)*t/duration;
+   function drawBoat74(kind,t,duration){const p=shipMap.get(kind);if(!p?.el)return;const motion=motion74[kind]||{speed:1},u=clamp(t/duration);
+      // Soft acceleration/deceleration while outside the frame; constant cruise velocity in the visible region.
+      const edge=motion.roll!==undefined?.055:0,travel=edge?(u<edge?u*u/(2*edge):u>1-edge?1-edge-(1-u)*(1-u)/(2*edge):u-edge/2)/(1-edge):u;
+      const x=-p.half-24+(480+2*p.half+48)*travel;
      p.el.style.display='';p.el.style.opacity='1';p.el.style.animation='none';p.el.style.transform=`translate(${x.toFixed(2)}px,${p.y}px) scale(${p.scale*p.facing},${p.scale})`;
-     const bob=p.el.querySelector('.fleetBob50');if(bob)bob.setAttribute('transform',`translate(0 ${(.25*Math.sin(t*1.6+p.half)).toFixed(2)})`);if(kind==='steamer'){p.el.querySelectorAll('[data-steam76]').forEach((el,i)=>{const u=(t*.22+i/13)%1;el.setAttribute('cx',(2.5-22*u+1.4*Math.sin(i+u*5)).toFixed(2));el.setAttribute('cy',(-27-17*u).toFixed(2));el.setAttribute('rx',(.65+u*4.4).toFixed(2));el.setAttribute('ry',(.55+u*2.5).toFixed(2));el.setAttribute('opacity',(.24*Math.sin(Math.PI*u)).toFixed(2))})}
-     if(kind==='regatta'){const boats=[...p.el.querySelectorAll('[data-racer69]')],depth=[-4.5,-1.5,2.5,5.5],scales=[.73,.69,.76,.7];boats.forEach((el,i)=>{const phase=t*.12+i*Math.PI/2,offset=48*Math.sin(phase)+8*Math.sin(phase*.47+i*.7);el.setAttribute('transform',`translate(${offset.toFixed(2)} ${depth[i]}) scale(${scales[i]})`)})}
+     const bob=p.el.querySelector('.fleetBob50'),mass=motion.roll!==undefined;
+      const vertical=(motion.bob??.25)*Math.sin(t*(mass?.78:1.6)+p.half),roll=(motion.roll??0)*Math.sin(t*.56+p.half);
+      if(bob)bob.setAttribute('transform',`translate(0 ${vertical.toFixed(2)}) rotate(${roll.toFixed(2)})`);
+      else if(mass)p.el.style.transform=`translate(${x.toFixed(2)}px,${(p.y+vertical).toFixed(2)}px) scale(${p.scale*p.facing},${p.scale}) rotate(${roll.toFixed(2)}deg)`;
+      const wake=motion.wake??1,accel=edge?Math.min(1,u/edge,(1-u)/edge):1;
+      p.el.querySelectorAll('.paintFoam64').forEach(el=>{el.style.opacity=String(.67*wake*(.35+.65*accel))});
+      if(kind==='steamer'){p.el.querySelectorAll('[data-steam76]').forEach((el,i)=>{const u=(t*.22+i/13)%1;el.setAttribute('cx',(2.5-22*u+1.4*Math.sin(i+u*5)).toFixed(2));el.setAttribute('cy',(-27-17*u).toFixed(2));el.setAttribute('rx',(.65+u*4.4).toFixed(2));el.setAttribute('ry',(.55+u*2.5).toFixed(2));el.setAttribute('opacity',(.24*Math.sin(Math.PI*u)).toFixed(2))})}
+     if(kind==='regatta'){const boats=[...p.el.querySelectorAll('[data-racer69]')],depth=[-4.5,-1.5,2.5,5.5],scales=[.73,.69,.76,.7];boats.forEach((el,i)=>{const phase=t*.075+i*Math.PI/2,offset=45*Math.sin(phase)+7*Math.sin(phase*.47+i*.7),heel=1.5*Math.sin(t*.64+i*.9);el.setAttribute('transform',`translate(${offset.toFixed(2)} ${depth[i]}) scale(${scales[i]}) rotate(${heel.toFixed(2)})`)})}
    }
    function drawBirds74(kind,t,duration){root.dataset.flock66=kind==='parakeet'?'parakeet':'gull';const offsets=[0,24,52,77,111],heights=[0,8,-5,13,3],scales=[.64,.55,.49,.59,.46],delays=[0,.47,1.8,.93,2.4];
      for(const b of birdUnits){const i=b.i,u=t+9,x=-35+650*t/duration-offsets[i]+7*Math.sin(t*.38+i),y=18+heights[i]+3.4*Math.sin(u*.32+i*.8)+1.4*Math.sin(u*.85+i),scale=scales[i]*(kind==='parakeet'?.72:1);
