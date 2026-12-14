@@ -1175,6 +1175,8 @@ body{background:#060B15}main{padding-top:calc(12px + env(safe-area-inset-top))}m
 #questHeader96.headerGoalSliding109>#coastWidget{z-index:3}
 #questHeader96.headerGoalSliding109>#questGoal109{z-index:2}
 #questHeader96.headerGoalSliding109>#questCalendar96{z-index:1}
+#questHeader96.headerGoalSliding109.headerAgendaGoal212>#questCalendar96{z-index:3;will-change:transform}
+#questHeader96.headerGoalSliding109.headerAgendaGoal212>#questGoal109{z-index:2;will-change:clip-path}
 #goals{padding:16px}
 .goalListHead109{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .goalListHead109 h2{margin:0;font-size:19px}
@@ -1549,7 +1551,7 @@ function headerClear106(v){
  for(const a of goalHeaderAnimations109){a.onfinish=null;a.cancel()}goalHeaderAnimations109=[];
  for(const anim of headerAnimation96){anim.onfinish=null;anim.cancel()}
  headerAnimation96=[];
- shell.classList.remove('calendarSliding96','headerGoalSliding109');shell.style.removeProperty('height');cal.classList.remove('calendarReveal97');
+ shell.classList.remove('calendarSliding96','headerGoalSliding109','headerAgendaGoal212');shell.style.removeProperty('height');cal.classList.remove('calendarReveal97');
  for(const el of [coast,cal,goal]){el.classList.remove('headerOutgoing96');el.inert=false}
  shell.hidden=!['home','agenda','goals'].includes(v);coast.hidden=v!=='home';cal.hidden=v!=='agenda';goal.hidden=v!=='goals';
 }
@@ -1570,7 +1572,9 @@ function headerGoalSwitch109(prev,v){
  shell.hidden=false;old.hidden=false;next.hidden=false;
  const oldH=old.getBoundingClientRect().height,nextH=next.getBoundingClientRect().height;
  shell.style.height=oldH+'px';shell.classList.add('headerGoalSliding109');old.inert=true;next.inert=true;
- const token=++headerToken96,opts={duration:headerDuration106,easing:'cubic-bezier(.42,0,.30,1)',fill:'both'};
+ const betweenCards=(prev==='agenda'&&v==='goals')||(prev==='goals'&&v==='agenda');
+ if(betweenCards)shell.classList.add('headerAgendaGoal212');
+ const token=++headerToken96,opts={duration:betweenCards?850:headerDuration106,easing:betweenCards?'cubic-bezier(.45,0,.20,1)':'cubic-bezier(.42,0,.30,1)',fill:'both'};
  const track=(el,frames,options=opts)=>{const a=el.animate(frames,options);goalHeaderAnimations109.push(a);return a};
  let master;
  if(prev==='home'||v==='home'){
@@ -1581,6 +1585,13 @@ function headerGoalSwitch109(prev,v){
    if(el.hidden||getComputedStyle(el).display==='none')continue;const opacity=Number(getComputedStyle(el).opacity)||0;
    track(el,up?[{opacity},{opacity:0,offset:.33},{opacity:0}]:[{opacity:0},{opacity:0,offset:.67},{opacity}],{duration:headerDuration106,easing:'linear',fill:'both'})
   }
+ }else if(betweenCards){
+  // The calendar is a single opaque sliding layer, with the goal card revealed beneath.
+  // Reversing the direction gives the same continuous transition without cross-fading text.
+  const up=prev==='agenda',calH=up?oldH:nextH,mask=px=>'inset('+px+'px 0px 0px 0px)';
+  const closed={transform:'translateY(-'+calH+'px)'},open={transform:'translateY(0px)'};
+  master=track(cal,up?[open,closed]:[closed,open]);
+  track(goal,up?[{clipPath:mask(calH)},{clipPath:mask(0)}]:[{clipPath:mask(0)},{clipPath:mask(calH)}]);
  }else{
   master=track(old,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-10px)'}]);
   track(next,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}])
