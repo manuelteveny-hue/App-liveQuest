@@ -14,7 +14,7 @@ Conserver calcul solaire Paris, palettes SVG existantes, nuages indépendants et
 ## V1.76 — sauvetage (code livré, validation visuelle à faire)
 Même chorégraphie 76 s, jour intact, variante nocturne : faisceau multicalque et balayage, feux, balise rouge, cockpit, zone elliptique éclairée, reflets, couleurs locales sur radeau/câble/sauveteur/remous. Galerie jour et nuit. En normal, variante choisie selon la phase lumineuse.
 
-## Lots suivants — non implémentés
+## Lots suivants — cahier des charges détaillé (voir état V1.79 en fin de document)
 - Interactions : routeur pointer events, ondulations sur eau, cornes facultatives Web Audio (opt-in), souffle baleine, envol mouettes, plongée sans bulles, looping avec banderole. Ne pas ajouter d'interactions au soleil, nuages, île, phare, cochon jet-ski.
 - Carnet de voyage : registre partagé, livre SVG champagne à droite de la flèche, fiches basées sur les vrais dessins, raretés discrètes, découverte visible en usage actif, stockage persistant; données de test isolées. Pas de notification intrusive.
 - Pêche à la canne : nouveau bateau distinct du bateau au filet, lancer, flotteur, pression longue et relâchement, tension visible, plusieurs espèces et tailles, botte, échappée, rupture et records persistants; annulation et capture pointer adaptées à Safari; partie protégée contre départ prématuré.
@@ -26,3 +26,9 @@ Même chorégraphie 76 s, jour intact, variante nocturne : faisceau multicalque 
 
 ## Critères de livraison pour chaque lot
 Direction artistique et dessins SVG détaillés; mouvements secondaires, profondeur, inertie, reflets et lumière cohérents; entrées/sorties naturelles; test individuel et rejeu; catalogue de découverte; pas de régression de l'interface ni des données; suspension hors écran, réduction des animations, économie de batterie; Safari/PWA et service worker; vérification visuelle réelle lorsque disponible. Les tests de syntaxe seuls ne valident pas la qualité graphique.
+
+## État V1.79 — première intégration des lots suivants
+- V1.77 : routeur tactile, rides de l’eau, cornes opt-in, souffle, plongée, dispersion des mouettes, looping, carnet et collection locale séparée en test.
+- V1.78 : douze nouvelles scènes SVG (pêche à la canne, dirigeable, montgolfières, avion de ligne, tortue, poissons volants, Canadair, bateau fantôme, Nessie, OVNI, dorsales, Kraken) avec poids de rareté et sélection individuelle; pêche par pression, prises, rupture, collection et records.
+- V1.79 : variantes de test de pêche, largage manuel du Canadair après écopage, rotation suivante, récompenses de tâche/niveau/journée, dauphins accompagnant le yacht, cache PWA.
+- Ces intégrations sont des premières versions, non validées visuellement ni sur iPhone. Les collisions multi-événements, les autres interactions autonomes, la banderole d’objectif, le navire doré de série de jours, l’anniversaire, les détails de physique, l’intégration lumineuse locale et les tests isolés de toutes les sous-phases restent à perfectionner. Les tests de syntaxe ne remplacent pas des tests d’exécution.
