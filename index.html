@@ -2796,5 +2796,30 @@ $('agendaExport110').onclick=()=>{agendaPersist110();const record={...agendaSnap
 $('agendaRestore110').onclick=()=>$('agendaFile110').click();
 $('agendaFile110').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{const record=JSON.parse(await file.text());if(!agendaValid110(record))throw Error('Sauvegarde invalide');if(!confirm('Fusionner cette sauvegarde avec ton agenda actuel, sans supprimer les éléments existants ?'))return;agendaPersist110();const current=agendaSnapshot110(),merged=agendaMerge110({events:[],reminders:[]},current,record);agendaCommit110({...merged,rev:Math.max(Date.now(),agendaRev110+1,record.rev+1)});save();extras();reminderList()}catch(err){agendaStatus110('Restauration impossible : '+err.message,true)}};
 window.addEventListener('storage',e=>{if(e.key!==agendaKey110&&e.key!==agendaBackupKey110)return;const before=agendaRev110;agendaPersist110();if(agendaRev110!==before){extras();reminderList()}});
+/* One-time appointment recovery for the existing home-screen shortcut.
+   Generic labels only: this application is served from a public repository. */
+function agendaRecovery216(now=Date.now()){
+ const marker='livequest-agenda-recovery-20261214-v1',dateKey='2026-12-14';
+ if(new Date(now).toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'})!==dateKey)return false;
+ try{if(localStorage.getItem(marker)==='1')return false}catch{}
+ const slots=[{date:dateKey+'T17:00',title:'Appel comptable',match:/comptable/i},{date:dateKey+'T17:30',title:'Réunion équipe',match:/chess|r[ée]union\s+(?:d[’']?\s*)?[ée]quipe/i}];
+ for(const slot of slots){
+  let event=s.events.find(e=>e.date===slot.date&&slot.match.test(e.t));
+  if(!event){event={t:slot.title,date:slot.date,reminderBefore:30};s.events.push(event)}
+  event.reminderBefore=30;
+  const at=new Date(slot.date).getTime()-30*60000,existing=s.reminders.find(r=>Number(r.at)===at&&agendaReminderMatches107(r,event));
+  if(!existing)s.reminders.push({id:'agenda-recovery216-'+at,body:event.t+' · rendez-vous dans 30 min',at,sent:false,eventDate:event.date,eventTitle:event.t});
+ }
+ const morningAt=new Date(dateKey+'T08:00').getTime(),morningId='agenda-morning-'+dateKey;
+ if(!s.reminders.some(r=>r.id===morningId)){
+  const body='Agenda du matin : '+s.events.filter(e=>String(e.date).slice(0,10)===dateKey).sort((a,b)=>a.date.localeCompare(b.date)).map(e=>agendaTime102(e.date)+' — '+e.t).join(' · ');
+  s.reminders.push({id:morningId,at:morningAt,body,sent:false,kind:'agendaMorning104',day:dateKey});
+ }
+ syncAgendaReminders104();save();
+ // Set the completion marker only after the agenda has actually been persisted.
+ try{const disk=agendaDisk110();if(disk&&slots.every(slot=>disk.events.some(e=>e.date===slot.date&&slot.match.test(e.t))))localStorage.setItem(marker,'1')}catch{}
+ extras();reminderList();return true;
+}
+if(!marineTestMode70)agendaRecovery216();
 agendaPersist110();agendaOpenDB110();
 </script></html>
