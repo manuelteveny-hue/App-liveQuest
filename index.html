@@ -3930,7 +3930,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
   const step=Math.sin(c.age*pace*Math.PI),bob=air?Math.sin(Math.PI*u)*(c.mode==='jump'?2.8:1.55):move?Math.abs(step)*(c.level>.5?.19:.35):0;
   const breath=move?0:Math.sin(c.age*2.25)*.008,tilt=move&&!air?step*1.1:0,k=catPoseScale289[frame];
   // The actual rail slopes along the front of the boat. Feet stay locked to its geometry.
-  tr(a.cat,c.x,catRailY289(c.x)+3.0*(1-c.level)-bob,1,0);
+  tr(a.cat,c.x,catRailY289(c.x)+1.2+3.0*(1-c.level)-bob,1,0);
   a.catFacing.setAttribute('transform',`scale(${c.dir*k} ${k*(1+breath)}) rotate(${tilt.toFixed(2)})`);
   // Night is a color change, not transparency. The same alpha is used day and night.
   const light=Number(root.style.getPropertyValue('--cycleNight53'))||Number(night)||0,grade=Math.round((1-.34*clamp(light,0,1))*100)/100;
