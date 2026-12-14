@@ -1059,7 +1059,9 @@ function startMarineEvents62(){
      if(extras.draw(kind,elapsed,duration)){world.observe(kind,elapsed,duration);return}world.observe(kind,elapsed,duration);
      if(kind==='fishing'){drawFishing71(elapsed);return}
      if(kind==='rescue'||kind==='rescueNight'){drawRescue71(elapsed,kind==='rescueNight'||(!marineTestMode70&&root.dataset.phase==='night'));return}
-     if(shipMap.has(kind)){drawBoat74(kind,elapsed,duration);return}
+     if(shipMap.has(kind)){drawBoat74(kind,elapsed,duration);
+       if(kind==='yacht'&&elapsed>duration*.13&&elapsed<duration*.87){const p=shipMap.get(kind),x=-p.half-24+(480+2*p.half+48)*elapsed/duration;group.style.display='';hideAll();for(const u of units.filter(u=>u.id.startsWith('dolphin')))drawUnit(u,'dolphins',x+55,1,elapsed*.85,elapsed/duration)}
+       return}
      if(kind==='plane'){const x=-55+700*elapsed/duration,a=world.loopAge===null?0:clamp(world.loopAge/5),turn=a*Math.PI*2,r=23,dx=world.loopAge===null?0:r*Math.sin(turn),dy=world.loopAge===null?0:-r*(1-Math.cos(turn));plane.style.opacity='1';plane.style.transform=`translate(${(x+dx).toFixed(2)}px,${(6+2*Math.sin(x/85)+dy).toFixed(2)}px) rotate(${(-a*360).toFixed(2)}deg) scale(.38)`;return}
      if(kind==='jet')return;
      if(kind==='gull'||kind==='parakeet'){drawBirds74(kind,elapsed,duration);return}
@@ -1108,7 +1110,7 @@ function setupWorld81(root,shipMap,units,scenes){
  function interaction(name){const d=data.entries[w.kind];if(d&&!d.interactions.includes(name)){d.interactions.push(name);save()}}
  const land=$('landscapeToggle');let down=null;
  land.addEventListener('pointerdown',e=>{w.suppressClick=false;down={x:e.clientX,y:e.clientY};if(w.extraDown?.(e,point(e)))down=null},{passive:true});
- land.addEventListener('pointercancel',e=>{down=null;w.extraUp?.(e,true)});land.addEventListener('pointerup',e=>w.extraUp?.(e,false));
+ land.addEventListener('pointercancel',e=>{down=null;w.extraUp?.(e,true);w.suppressClick=false});land.addEventListener('pointerup',e=>w.extraUp?.(e,false));
  land.addEventListener('click',e=>{if(w.suppressClick){w.suppressClick=false;e.preventDefault();e.stopImmediatePropagation();return}
  if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>12)return;down=null;const p=point(e);if(!p)return;
  const target=targets(w.kind).find(el=>hit(e,el));let handled=false;
@@ -1124,7 +1126,7 @@ function setupWorld81(root,shipMap,units,scenes){
  function refs(text){for(const m of text.matchAll(/url\(#([^\)]+)\)|(?:href|xlink:href)="#([^"]+)"/g)){const id=m[1]||m[2];if(ids.has(id))continue;ids.add(id);const d=$(id);if(d){const clone=d.cloneNode(true);defs.append(clone);refs(clone.outerHTML)}}}refs(copy.outerHTML);
  const out=node('svg',{viewBox:[b.x-3,b.y-3,b.width+6,b.height+6].join(' ')});out.append(defs,copy);const css=getComputedStyle(root);
  const text=new XMLSerializer().serializeToString(out).replace(/var\((--[\w-]+)(?:,[^)]*)?\)/g,(_,k)=>css.getPropertyValue(k).trim()||'#9caec0');return text.length<50000?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(text):''}catch{return ''}}
- w.observe=(id,elapsed,duration)=>{if(w.seen||elapsed<1)return;const vr=svg.getBoundingClientRect(),el=targets(id).find(el=>{const r=bounds(el);return r&&r.right>vr.left+8&&r.left<vr.right-8&&r.bottom>vr.top&&r.top<vr.bottom});if(!el)return;
+ w.observe=(id,elapsed,duration)=>{if(w.seen||elapsed<1||document.hidden||!$('journal81').hidden)return;const vr=svg.getBoundingClientRect(),el=targets(id).find(el=>{const r=bounds(el);return r&&r.right>vr.left+8&&r.left<vr.right-8&&r.bottom>vr.top&&r.top<vr.bottom});if(!el)return;
  w.seen=true;const variant=root.dataset.phase==='night'?'Nuit':'Jour',d=data.entries[id];if(d){d.count++;if(!d.variants.includes(variant))d.variants.push(variant)}else{data.entries[id]={first:new Date().toISOString(),count:1,variants:[variant],interactions:[],image:snapshot(el)};const b=$('journalOpen81');b.classList.remove('pulse81');void b.offsetWidth;b.classList.add('pulse81')}save()};
  w.reset=id=>{w.kind=id;w.seen=false;w.gullAge=w.loopAge=w.dive=null;w.whalePuff=null;w.extraReset?.(id)};
  w.tick=dt=>{for(const k of ['gullAge','loopAge','dive'])if(w[k]!==null)w[k]+=dt;if(w.gullAge>5)w.gullAge=null;if(w.loopAge>5)w.loopAge=null;if(w.whalePuff){w.whalePuff.age+=dt;if(w.whalePuff.age>2.6)w.whalePuff=null}
