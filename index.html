@@ -3698,15 +3698,15 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    const owner=preview?questPreviewEvents296:quest284;
    const b=owner.bar303&&typeof owner.bar303==='object'?owner.bar303:(owner.bar303={});
    b.level=Math.max(0,Math.min(6,Number(b.level)||0));b.count=Math.max(0,Math.floor(Number(b.count)||0));
-   if(Number.isFinite(b.at)&&b.at>0)b.level=Math.max(0,b.level-Math.floor(Math.max(0,now-b.at)/120000));
-   b.at=now;return b;
+   if(Number.isFinite(b.at)&&b.at>0&&b.at<=now){const steps=Math.floor((now-b.at)/120000);b.level=Math.max(0,b.level-steps);b.at+=steps*120000}else b.at=now;
+   return b;
  }
  function barOffer303(b,r=Math.random){
    const get=id=>barDrinks303.find(d=>d.id===id);
    if(b.level>=5)return {stop:true,dialog:barPick303(['Non, mon ami. Soyez raisonnable, je ne vous sers plus d’alcool ce soir. Un verre d’eau ?','Terminé pour ce soir ! Je préfère vous revoir demain entier. De l’eau, et puis au revoir.','Vous venez de saluer une chaise. On arrête les boissons fortes. Un thé ou de l’eau ?'],r),drink:get('water')};
    let drink;
    if(!b.count)drink=get('beer');
-   else if(b.level>=3){const roll=r();drink=roll<.33?get('scam'):roll<.53?get('cork'):roll<.83?get('water'):get('tea')}
+   else if(b.level>=3){const roll=r();drink=roll<.27?get('scam'):roll<.44?get('cork'):roll<.63?get('water'):roll<.77?get('tea'):get('rum')}
    else {const options=barDrinks303.filter(d=>!['scam','cork'].includes(d.id)&&d.id!==b.last);drink=barPick303(options,r)}
    return {drink,stop:false,dialog:barPick303(drink.lines,r)};
  }
