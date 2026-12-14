@@ -1307,7 +1307,7 @@ function startMarineEvents62(){
  }
  {
    const choices=[...document.querySelectorAll('[data-animal70]')],fish=root.querySelector('[data-boat="fishing"]'),rescue=root.querySelector('#rescue69'),sceneLabel=document.getElementById('marineScene71');
-   let selection='all',testTime=0,testLast=0,currentKind='',normalTime=0,normalNext=12+Math.random()*30,normalScene=null,previousNormal='';
+   let selection='all',testTime=0,testLast=0,currentKind='',normalTime=0,normalNext=3+Math.random()*9,normalScene=null,previousNormal='';
    // V1.74 — scene-specific travel speed; shared by live and gallery.
    // Values are ratios of the original V1.73 translation speed, not internal animation clocks.
    const motion74=Object.freeze({
@@ -1317,7 +1317,10 @@ function startMarineEvents62(){
      sail:{speed:1},cutter:{speed:1},catamaran:{speed:1},ketch:{speed:1},
      yacht:{speed:.90},trawler:{speed:.82},launch:{speed:1},fishing:{speed:1}
    });
-   const scenes=[["dolphins",22,"Dauphins"],["duo",26,"Duo de baleines"],["fishing",54,"Bateau de pêche"],["rescue",76,"Sauvetage en mer · jour"],["rescueNight",76,"Sauvetage en mer · nuit"],["whale",22,"Baleine solitaire"],["sub",39,"Sous-marin"],["regatta",62,"Régate"],["cruise",26,"Paquebot"],["cargo",26,"Cargo"],["ferry",26,"Ferry"],["steamer",26,"Bateau à vapeur"],["battleship",26,"Cuirassé"],["sail",26,"Voilier"],["yacht",26,"Yacht"],["trawler",26,"Chalutier"],["cutter",26,"Cotre"],["catamaran",26,"Catamaran"],["ketch",26,"Ketch"],["launch",26,"Vedette"],["jet",24,"Cochon en jet-ski"],["plane",30,"Avion banderole"],["gull",26,"Mouettes"],["parakeet",26,"Perruches"],["angler",90,"Pêche à la canne"],["blimp",100,"Dirigeable LiveQuest"],["balloons",105,"Montgolfières"],["airliner",85,"Avion de ligne"],["flyingFish",28,"Poissons volants"],["canadair",84,"Canadair et incendie"],["ghost",105,"Trois-mâts fantôme"],["nessie",34,"Nessie"],["ufo",28,"OVNI"],["kraken",42,"Kraken"]].map(([id,duration,label])=>[id,duration/(motion74[id]?.speed||1),label]),total=scenes.reduce((n,s)=>n+s[1],0);
+   const ranges90={cruise:[140,180],cargo:[110,150],battleship:[100,140],ferry:[75,100],steamer:[70,95],yacht:[40,60],trawler:[50,70],launch:[25,40],fishing:[60,80],sail:[25,65],cutter:[30,65],ketch:[32,65],catamaran:[25,55],regatta:[75,105]};
+   let selectedDuration90=0,windOverride90=null;
+   const duration90=(id,base)=>{const r=ranges90[id];if(!r)return base;const q=windOverride90===null?Math.random():windOverride90;return r[0]+(r[1]-r[0])*q};
+   const scenes=[["dolphins",22,"Dauphins"],["duo",26,"Duo de baleines"],["fishing",54,"Bateau de pêche"],["rescue",76,"Sauvetage en mer"],["whale",22,"Baleine solitaire"],["sub",39,"Sous-marin"],["regatta",62,"Régate"],["cruise",26,"Paquebot"],["cargo",26,"Cargo"],["ferry",26,"Ferry"],["steamer",26,"Bateau à vapeur"],["battleship",26,"Cuirassé"],["sail",26,"Voilier"],["yacht",26,"Yacht"],["trawler",26,"Chalutier"],["cutter",26,"Cotre"],["catamaran",26,"Catamaran"],["ketch",26,"Ketch"],["launch",26,"Vedette"],["jet",24,"Cochon en jet-ski"],["plane",30,"Avion banderole"],["gull",26,"Mouettes"],["parakeet",26,"Perruches"],["angler",90,"Pêche à la canne"],["blimp",100,"Dirigeable LiveQuest"],["balloons",105,"Montgolfières"],["airliner",85,"Avion de ligne"],["flyingFish",28,"Poissons volants"],["canadair",84,"Canadair et incendie"],["ghost",105,"Trois-mâts fantôme"],["nessie",34,"Nessie"],["ufo",28,"OVNI"],["kraken",42,"Kraken"]].map(([id,duration,label])=>[id,ranges90[id]?(ranges90[id][0]+ranges90[id][1])/2:duration/(motion74[id]?.speed||1),label]),total=scenes.reduce((n,s)=>n+s[1],0);
    const shipTypes=[["cruise","Paquebot",".cruise30",1.3446,115,122,1],["cargo","Cargo","[data-boat=\"cargo\"]",0.88,110,84,1],["ferry","Ferry","[data-boat=\"ferry\"]",0.93,113,65,1],["steamer","Bateau à vapeur","[data-boat=\"steamer\"]",0.88,117,48,1],["battleship","Cuirassé","[data-boat=\"battleship\"]",0.82,112,89,1],["sail","Voilier",".sailboat38",0.5508,129,29,-1],["fishing","Bateau de pêche","[data-boat=\"fishing\"]",1.65,134,60,1],["yacht","Yacht","[data-boat=\"yacht\"]",0.95,130,37,1],["trawler","Chalutier","[data-boat=\"trawler\"]",0.86,131,42,1],["cutter","Cotre","[data-boat=\"cutter\"]",0.55,132,33,1],["catamaran","Catamaran","[data-boat=\"catamaran\"]",0.64,129,39,1],["ketch","Ketch","[data-boat=\"ketch\"]",0.58,131,43,1],["launch","Vedette","[data-boat=\"launch\"]",0.65,135,25,1],["regatta","Régate","[data-boat=\"regatta\"]",0.91,132,115,1]],shipMap=new Map(shipTypes.map(([id,label,selector,scale,y,half,facing])=>[id,{el:root.querySelector(selector),scale,y,half,facing}]));
    const world=setupWorld81(root,shipMap,units,scenes);const extras=setupExtra82(root,world);
    const jet=root.querySelector('.pigJet39'),jetParticles=root.querySelector('.jetParticles46'),birdLayer=root.querySelector('.birds20');
@@ -1335,17 +1338,17 @@ function startMarineEvents62(){
      for(const b of birdUnits){const i=b.i;if(i>2||gullTime<=0||gullTime>=32){b.el.style.display='none';continue}const entry=ease(gullTime/6),exit=ease((gullTime-23)/9),center=x+48,angle=gullTime*.82+i*2.1,dx=24*Math.cos(angle),dive=Math.max(0,Math.sin(angle))**5,approach=(i%2?1:-1)*150*(1-entry),bx=center+dx+approach+exit*260,by=120+10*dive-(1-entry)*42-exit*55;
        b.el.style.display='';b.el.setAttribute('transform',`translate(${bx.toFixed(2)} ${by.toFixed(2)}) scale(${Math.sin(angle)>0?-.44:.44} .44)`);b.body.setAttribute('transform',`rotate(${(dive*12-5).toFixed(2)})`);b.wings.forEach((w,j)=>{const p=gullWing63(j===0?-1:1,.12+.7*Math.sin(t*9+i),.19+.13*dive);w.shape.setAttribute('d',p.shape);w.primary.setAttribute('d',p.primary);if(w.feathers)w.feathers.setAttribute('d',p.feathers)})}
    }
-   function drawBoat74(kind,t,duration){const p=shipMap.get(kind);if(!p?.el)return;const motion=motion74[kind]||{speed:1},u=clamp(t/duration);
+   function drawBoat74(kind,t,duration){const p=shipMap.get(kind);if(!p?.el)return;const motion=motion74[kind]||{speed:1},u=clamp(t/duration),sailing=['sail','cutter','catamaran','ketch','regatta'].includes(kind),speedRatio=Math.max(.35,Math.min(1.7,(26/(motion.speed||1))/duration));
       // Soft acceleration/deceleration while outside the frame; constant cruise velocity in the visible region.
-      const edge=motion.roll!==undefined?.055:0,travel=edge?(u<edge?u*u/(2*edge):u>1-edge?1-edge-(1-u)*(1-u)/(2*edge):u-edge/2)/(1-edge):u;
+      const edge=motion.roll!==undefined?.055:sailing?.035:0,travel=edge?(u<edge?u*u/(2*edge):u>1-edge?1-edge-(1-u)*(1-u)/(2*edge):u-edge/2)/(1-edge):u;
       const x=-p.half-24+(480+2*p.half+48)*travel;
      p.el.style.display='';p.el.style.opacity='1';p.el.style.animation='none';p.el.style.transform=`translate(${x.toFixed(2)}px,${p.y}px) scale(${p.scale*p.facing},${p.scale})`;
      const bob=p.el.querySelector('.fleetBob50'),mass=motion.roll!==undefined;const [stormBob,stormRoll]=wxSeaMotion95(root,kind,x,p.y);if(wxRough95(root))p.el.style.transform=`translate(${x.toFixed(2)}px,${(p.y+stormBob).toFixed(2)}px) rotate(${stormRoll.toFixed(2)}deg) scale(${p.scale*p.facing},${p.scale})`;wxSplash95(root,kind,x,p.y,p.half);
-      const vertical=(motion.bob??.25)*Math.sin(t*(mass?.78:1.6)+p.half),roll=(motion.roll??0)*Math.sin(t*.56+p.half);
+      const vertical=(motion.bob??.25)*Math.sin(t*(mass?.78:1.6)+p.half),roll=(motion.roll??(sailing?1.1*speedRatio:.3))*Math.sin(t*.56+p.half)+(sailing?.8*speedRatio:0);
       if(bob)bob.setAttribute('transform',`translate(0 ${vertical.toFixed(2)}) rotate(${roll.toFixed(2)})`);
-      else if(mass)p.el.style.transform=`translate(${x.toFixed(2)}px,${(p.y+vertical+stormBob).toFixed(2)}px) rotate(${stormRoll.toFixed(2)}deg) scale(${p.scale*p.facing},${p.scale}) rotate(${roll.toFixed(2)}deg)`;
-      const wake=motion.wake??1,accel=edge?Math.min(1,u/edge,(1-u)/edge):1;
-      p.el.querySelectorAll('.paintFoam64').forEach(el=>{el.style.opacity=String(.67*wake*(.35+.65*accel))});
+      else if(mass||sailing)p.el.style.transform=`translate(${x.toFixed(2)}px,${(p.y+vertical+stormBob).toFixed(2)}px) rotate(${stormRoll.toFixed(2)}deg) scale(${p.scale*p.facing},${p.scale}) rotate(${roll.toFixed(2)}deg)`;
+      const wake=(motion.wake??1)*Math.min(1.1,.38+.62*speedRatio),accel=edge?Math.min(1,u/edge,(1-u)/edge):1;
+      p.el.querySelectorAll('.paintFoam64').forEach(el=>{el.style.opacity=String(.67*wake*(.35+.65*accel));el.style.transformBox='fill-box';el.style.transformOrigin='center';el.style.scale=Math.min(1.18,.58+.42*speedRatio)+' 1'});
       if(kind==='steamer'){p.el.querySelectorAll('[data-steam76]').forEach((el,i)=>{const u=(t*.22+i/13)%1;el.setAttribute('cx',(2.5-22*u+1.4*Math.sin(i+u*5)).toFixed(2));el.setAttribute('cy',(-27-17*u).toFixed(2));el.setAttribute('rx',(.65+u*4.4).toFixed(2));el.setAttribute('ry',(.55+u*2.5).toFixed(2));el.setAttribute('opacity',(.24*Math.sin(Math.PI*u)).toFixed(2))})}
      if(kind==='regatta'){const boats=[...p.el.querySelectorAll('[data-racer69]')],depth=[-4.5,-1.5,2.5,5.5],scales=[.73,.69,.76,.7];boats.forEach((el,i)=>{const phase=t*.075+i*Math.PI/2,offset=45*Math.sin(phase)+7*Math.sin(phase*.47+i*.7),heel=1.5*Math.sin(t*.64+i*.9);el.setAttribute('transform',`translate(${offset.toFixed(2)} ${depth[i]}) scale(${scales[i]}) rotate(${heel.toFixed(2)})`)})}
    }
@@ -1357,11 +1360,11 @@ function startMarineEvents62(){
      }
    }
    function drawTest70(t){
-     let kind,elapsed,duration,label;if(selection==='all'){let part=(t%total+total)%total,index=0;while(index<scenes.length-1&&part>=scenes[index][1]){part-=scenes[index][1];index++}[kind,duration,label]=scenes[index];elapsed=part}else{[kind,duration,label]=scenes.find(s=>s[0]===selection)||scenes[0];elapsed=t%duration}
+     let kind,elapsed,duration,label;if(selection==='all'){let part=(t%total+total)%total,index=0;while(index<scenes.length-1&&part>=scenes[index][1]){part-=scenes[index][1];index++}[kind,duration,label]=scenes[index];elapsed=part}else{[kind,duration,label]=scenes.find(s=>s[0]===selection)||scenes[0];duration=selectedDuration90||duration;elapsed=t%duration}
      if(currentKind!==kind){wxSplash95(root,'',0,0,0);world.reset(kind);currentKind=kind;root.dataset.testScene71=kind;sceneLabel.textContent=label+' · '+(scenes.findIndex(s=>s[0]===kind)+1)+'/'+scenes.length;hideAll();group.style.display='none';allObjects.forEach(el=>{el.classList.remove('testVisible74');el.style.display='none'});const objects=kind==='fishing'?[fish,birdLayer]:shipMap.has(kind)?[shipMap.get(kind).el]:['rescue','rescueNight'].includes(kind)?[rescue]:kind==='plane'?[plane]:kind==='jet'?[jet,jetParticles]:['gull','parakeet'].includes(kind)?[birdLayer]:[];objects.filter(Boolean).forEach(el=>{el.classList.add('testVisible74');el.style.display=''})}
      if(extras.draw(kind,elapsed,duration)){world.observe(kind,elapsed,duration);return}world.observe(kind,elapsed,duration);
-     if(kind==='fishing'){drawFishing71(elapsed);return}
-     if(kind==='rescue'||kind==='rescueNight'){drawRescue71(elapsed,kind==='rescueNight'||(!marineTestMode70&&root.dataset.phase==='night'));return}
+     if(kind==='fishing'){drawFishing71(elapsed*54/duration);return}
+     if(kind==='rescue'){drawRescue71(elapsed,root.dataset.phase==='night');return}
      if(shipMap.has(kind)){drawBoat74(kind,elapsed,duration);
        if(kind==='yacht'&&elapsed>duration*.13&&elapsed<duration*.87){const p=shipMap.get(kind),x=-p.half-24+(480+2*p.half+48)*elapsed/duration;group.style.display='';hideAll();for(const u of units.filter(u=>u.id.startsWith('dolphin')))drawUnit(u,'dolphins',x+55,1,elapsed*.85,elapsed/duration)}
        return}
@@ -1373,16 +1376,21 @@ function startMarineEvents62(){
      const x=kind==='duo'?-75+770*(elapsed/duration):kind==='whale'?-75+630*(elapsed/duration):550-700*(elapsed/duration);
      for(const u of units){const active=kind==='whale'?u.id==='whale1':kind==='duo'?u.id.startsWith('whale'):u.id.startsWith('dolphin');if(active)drawUnit(u,kind,x,dir,elapsed+(kind==='dolphins'?.38:2.4),elapsed/duration)}
    }
-   function choose74(id){selection=id;testTime=0;testLast=0;currentKind='';choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.animal70===id)));drawTest70(testTime)}
+   function choose74(id){world.fishExit?.();const variant=id;id=id==='rescueNight'?'rescue':id;selection=id;const scene=scenes.find(s=>s[0]===id);selectedDuration90=scene?duration90(id,scene[1]):0;testTime=0;testLast=0;currentKind='';choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.animal70===variant)));drawTest70(testTime)}
    for(const button of choices)button.onclick=()=>{const id=button.dataset.animal70;if(['rescueNight','ghost','ufo'].includes(id)){solarStop79();solarSet79(115)}else if(id==='rescue'){solarStop79(true);coastPreview='day';updateCoast()}choose74(id)};
    document.getElementById('testReplay74').onclick=()=>choose74(selection==='all'?currentKind:selection);for(const [id,result] of [['fishSmall82',0],['fishBig82',3],['fishLegend82',5],['fishBreak82','break']])$(id).onclick=()=>{choose74('angler');testTime=25;drawTest70(testTime);extras.forceFish(result)};
    document.getElementById('testNext74').onclick=()=>choose74(scenes[(scenes.findIndex(s=>s[0]===currentKind)+1)%scenes.length][0]);
    function clearScene76(){wxSplash95(root,'',0,0,0);world.reset('idle');currentKind='';root.dataset.testScene71='idle';hideAll();group.style.display='none';allObjects.forEach(el=>{el.classList.remove('testVisible74');el.style.display='none'});sceneLabel.textContent=''}
-   function pickNormal76(){const night=root.dataset.phase==='night',pool=scenes.filter(s=>s[0]!=='rescueNight'&&s[0]!==previousNormal&&(!night||!['plane','gull','parakeet'].includes(s[0]))&&(night||!['ghost','ufo'].includes(s[0]))),weights=pool.map(s=>({sail:8,catamaran:5,ketch:5,cutter:5,fishing:4,launch:4,trawler:4,yacht:4,cruise:3,cargo:3,ferry:3,steamer:2,battleship:1,regatta:2,dolphins:3,duo:2,whale:3,sub:1.2,rescue:.55,jet:.095,plane:1.5,gull:5,parakeet:1.3}[s[0]]||extras.weights[s[0]]||2));let n=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){n-=weights[i];if(n<=0)return pool[i]}return pool[0]}
+   const target90={sail:11,angler:14,dolphins:28,rescue:81,canadair:147,ghost:210,nessie:231,jet:848,ufo:976,kraken:2013};
+   const base90={catamaran:5,ketch:5,cutter:5,fishing:4,launch:4,trawler:4,yacht:4,cruise:3,cargo:3,ferry:3,steamer:2,battleship:1,regatta:2,duo:2,whale:3,sub:1.2,plane:1.5,gull:5,parakeet:1.3,...extras.weights};
+   function makePool90(night){const pool=scenes.filter(s=>(!night||!['plane','gull','parakeet'].includes(s[0]))&&(night||!['ghost','ufo'].includes(s[0])));const fixed=pool.reduce((a,[id])=>a+(target90[id]?1/target90[id]:0),0),rest=pool.reduce((a,[id])=>a+(target90[id]?0:base90[id]||2),0),p=pool.map(([id])=>target90[id]?1/target90[id]:(1-fixed)*(base90[id]||2)/rest);let lo=0,hi=1/(4*Math.max(...p));for(let i=0;i<60;i++){const m=(lo+hi)/2;if(p.reduce((a,v)=>a+(1-Math.sqrt(Math.max(0,1-4*m*v)))/2,0)>1)hi=m;else lo=m}const weights=p.map(v=>(1-Math.sqrt(Math.max(0,1-4*lo*v)))/2);return {pool,weights,p}}
+   const pools90=[makePool90(false),makePool90(true)];
+   function pickNormal76(){const {pool,weights}=pools90[root.dataset.phase==='night'?1:0];const eligible=pool.map((s,i)=>s[0]===previousNormal?0:weights[i]);let n=Math.random()*eligible.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){if(!eligible[i])continue;n-=eligible[i];if(n<=0){const scene=pool[i];return [scene[0],duration90(scene[0],scene[1]),scene[2]]}}return pool.find(s=>s[0]!==previousNormal)}
+   world.balance90=pools90.map(({pool,p})=>pool.map((s,i)=>({id:s[0],probability:p[i],meanSeconds:s[1]})));
    function testTick70(now){requestAnimationFrame(testTick70);if(document.hidden||root.hidden||root.classList.contains('paused')||!visible||reduce.matches||!$('journal81').hidden){testLast=0;return}if(!testLast){testLast=now;return}if(now-testLast<30)return;const dt=Math.min(.09,(now-testLast)/1000);testLast=now;world.tick(dt);wxSeaDraw95(root,dt);
      if(marineTestMode70){if(!extras.hold())testTime+=dt;drawTest70(testTime);return}
-     normalTime+=dt;if(!normalScene){if(normalTime<normalNext)return;normalScene=pickNormal76();selection=normalScene[0];previousNormal=selection;testTime=0;drawTest70(0);return}
-     if(!extras.hold())testTime+=dt;if(testTime>=normalScene[1]){clearScene76();normalScene=null;normalNext=normalTime+35+Math.random()*80;return}drawTest70(testTime)
+     normalTime+=dt;if(!normalScene){if(normalTime<normalNext)return;normalScene=pickNormal76();selection=normalScene[0];selectedDuration90=normalScene[1];previousNormal=selection;testTime=0;drawTest70(0);return}
+     if(!extras.hold())testTime+=dt;if(testTime>=normalScene[1]){clearScene76();normalScene=null;normalNext=normalTime+20+Math.random()*40;return}drawTest70(testTime)
    }
    if(marineTestMode70)drawTest70(testTime);else clearScene76();requestAnimationFrame(testTick70);return;
  }
@@ -1392,10 +1400,11 @@ function startMarineEvents62(){
 startMarineEvents62();
 function setupWorld81(root,shipMap,units,scenes){
  const svg=root.querySelector('.landscape svg'),ns='http://www.w3.org/2000/svg',test=marineTestMode70,key='livequest-world-journal-v1';
- const categories={cruise:'Navires',cargo:'Navires',ferry:'Navires',steamer:'Navires',battleship:'Navires',trawler:'Navires',sail:'Embarcations',cutter:'Embarcations',catamaran:'Embarcations',ketch:'Embarcations',launch:'Embarcations',yacht:'Embarcations',fishing:'Embarcations',regatta:'Embarcations',jet:'Embarcations',plane:'Aéronefs',rescue:'Événements légendaires',rescueNight:'Événements légendaires',gull:'Oiseaux',parakeet:'Oiseaux',whale:'Animaux marins',duo:'Animaux marins',dolphins:'Animaux marins',sub:'Navires'};
- const rare={rescue:'Rare',rescueNight:'Rare',jet:'Très rare',sub:'Peu commun',duo:'Peu commun',regatta:'Peu commun',battleship:'Peu commun'};
+ const categories={cruise:'Navires',cargo:'Navires',ferry:'Navires',steamer:'Navires',battleship:'Navires',trawler:'Navires',sail:'Embarcations',cutter:'Embarcations',catamaran:'Embarcations',ketch:'Embarcations',launch:'Embarcations',yacht:'Embarcations',fishing:'Embarcations',regatta:'Embarcations',jet:'Embarcations',plane:'Aéronefs',rescue:'Événements légendaires',gull:'Oiseaux',parakeet:'Oiseaux',whale:'Animaux marins',duo:'Animaux marins',dolphins:'Animaux marins',sub:'Navires'};
+ const rare={rescue:'Rare',jet:'Très rare',sub:'Peu commun',duo:'Peu commun',regatta:'Peu commun',battleship:'Peu commun'};
  let data={entries:{},audio:false,fish:{}};if(!test)try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved?.entries)data={...data,...saved}}catch{}
  const save=()=>{if(!test)try{localStorage.setItem(key,JSON.stringify(data))}catch{}};
+ if(data.entries.rescueNight){const old=data.entries.rescueNight,d=data.entries.rescue;if(d){d.count=(d.count||0)+(old.count||0);d.first=[d.first,old.first].filter(Boolean).sort()[0];d.variants=[...new Set([...(d.variants||[]),...(old.variants||[]),'Nuit'])];d.interactions=[...new Set([...(d.interactions||[]),...(old.interactions||[])])];d.image=d.image||old.image}else data.entries.rescue={...old,variants:[...new Set([...(old.variants||[]),'Nuit'])]};delete data.entries.rescueNight;save()}
  const node=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n};
  const fx=node('g',{'pointer-events':'none','clip-path':'url(#seaClip20)'});svg.append(fx);
  const w={kind:'',seen:false,gullAge:null,loopAge:null,dive:null,whalePuff:null,fx:[],data,save,category:categories,rare};root.world81=w;
@@ -1445,7 +1454,7 @@ function setupWorld81(root,shipMap,units,scenes){
  out.setAttribute('viewBox',[b.x-b.width*.045-2,b.y-b.height*.08-2,b.width*1.09+4,b.height*1.16+4].join(' '));out.removeAttribute('style');out.removeAttribute('aria-hidden');
  const text=new XMLSerializer().serializeToString(out);return text.length<120000?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(text):''}catch{return ''}finally{out?.remove();paletteProbe?.remove()}}
  function thumbnail83(id,d){if(thumbnailCache83.has(id))return thumbnailCache83.get(id);let el;
- try{el=w.extraPreview?.(id)||targets(id)[0];if(id==='whale'||id==='duo'||id==='dolphins'||id==='sub')el=el?.querySelector('.wildBody61')||el;const image=snapshot(el,true,['ghost','ufo','rescueNight'].includes(id)?'night':'day')||d?.image||'';if(image)thumbnailCache83.set(id,image);return image}catch{return d?.image||''}}
+ try{el=w.extraPreview?.(id)||targets(id)[0];if(id==='whale'||id==='duo'||id==='dolphins'||id==='sub')el=el?.querySelector('.wildBody61')||el;const image=snapshot(el,true,['ghost','ufo'].includes(id)?'night':'day')||d?.image||'';if(image)thumbnailCache83.set(id,image);return image}catch{return d?.image||''}}
 
  w.observe=(id,elapsed,duration)=>{if(w.seen||elapsed<1||document.hidden||!$('journal81').hidden)return;const vr=svg.getBoundingClientRect(),el=targets(id).find(el=>{const r=bounds(el);return r&&r.right>vr.left+8&&r.left<vr.right-8&&r.bottom>vr.top&&r.top<vr.bottom});if(!el)return;
  w.seen=true;const variant=root.dataset.phase==='night'?'Nuit':'Jour',d=data.entries[id];if(d){d.count++;if(!d.variants.includes(variant))d.variants.push(variant)}else{data.entries[id]={first:new Date().toISOString(),count:1,variants:[variant],interactions:[],image:snapshot(el)};const b=$('journalOpen81');b.classList.remove('pulse81');void b.offsetWidth;b.classList.add('pulse81')}save()};
@@ -1549,19 +1558,19 @@ function drawRescue71(t,night=false){
  function rescueNightSkin80(night){
    const g=$('rescue69');if(g.dataset.night80===String(night))return;g.dataset.night80=String(night);
    const heli=$('rescueHeli69'),values={'--rescueOrange69':'#253244','--rescueIvory69':'#42566A','--rescueGlass69':'#23394D','--rescueDark69':'#111D2A'};
-   for(const [k,v] of Object.entries(values)){if(night)heli.style.setProperty(k,v);else heli.style.removeProperty(k)}
+   for(const [k,v] of Object.entries(values)){heli.style.removeProperty(k)}
    if(!night){for(const id of ['rescueRaft69','rescueCrew69','rescueWash73','rescueCable69']){const el=$(id);for(const k of ['--rescueOrange69','--rescueIvory69','--rescueSkin69','--rescueDark69','--rescueRope69','--foamShade64','--foamPaint64'])el.style.removeProperty(k)}}
  }
  function rescueLight80(night,t,hx,hy,x,water,drift){
    const beam=$('rescueBeam80'),lights=$('rescueLights80');
-   if(!night||t<0){beam.setAttribute('opacity','0');lights.setAttribute('opacity','0');return}
+   const root=$('coastWidget'),mix=clamp25(Number(root.style.getPropertyValue('--marineNight57')||Number(night)));if(mix<.02||t<0){beam.setAttribute('opacity','0');lights.setAttribute('opacity','0');return}
    const ease=u=>{u=clamp25(u);return u*u*(3-2*u)};
-   lights.setAttribute('opacity','1');
+   lights.setAttribute('opacity',mix.toFixed(3));
    const blink=t%1.85,pulse=blink<.22?Math.sin(Math.PI*blink/.22)**.55:0;
    $('rescueBeacon80').setAttribute('opacity',String(.10+.9*pulse));
    const depart=ease((t-38)/6),strength=ease(t/1.2)*(1-depart);
    $('rescueLamp80').setAttribute('opacity',String(strength));
-   beam.setAttribute('opacity',strength.toFixed(3));
+   beam.setAttribute('opacity',(strength*mix).toFixed(3));
    // Projector is anchored under the mirrored helicopter fuselage.
    const sx=hx-5.49,sy=hy+4.88,lock=ease((t-4)/5.5);
    const search=(hx-x)*.47+22*Math.sin(t*.85)+9*Math.sin(t*1.6);
