@@ -1053,8 +1053,8 @@ body{background:#060B15}main{padding-top:calc(12px + env(safe-area-inset-top))}m
 #questCalendar96 .calDay96.hasEvents96>span{transform:translateY(-3px)}
 #questCalendar96 .calDay96.hasEvents96{padding-bottom:1px}
 #questCalendar96 .calDot96{pointer-events:none}
-#questCalendar96.calendarReveal97 .calDay96{animation:calendarCell97 480ms cubic-bezier(.22,.65,.2,1) both;animation-delay:calc(115ms + var(--cal-stagger97,0) * 16ms)}
-@keyframes calendarCell97{0%{opacity:0;transform:translateY(5px)}100%{opacity:1;transform:translateY(0)}}
+#questCalendar96.calendarReveal97 .calDay96{animation:calendarCell97 570ms cubic-bezier(.38,0,.26,1) both;animation-delay:calc(170ms + var(--cal-stagger97,0) * 20ms)}
+@keyframes calendarCell97{0%{opacity:0;transform:translateY(3px)}100%{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#questCalendar96.calendarReveal97 .calDay96{animation:none!important}}
 #questCalendar96 .calDot96{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#76a663}
 #questCalendar96 .selected96 .calDot96{background:#fff}
@@ -1298,7 +1298,8 @@ function headerSwitch96(v){
  if(!next||!old||old===next||!next.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  old.hidden=false;old.inert=true;old.classList.add('headerOutgoing96');shell.classList.add('calendarSliding96');
  const oldH=old.getBoundingClientRect().height,nextH=next.getBoundingClientRect().height,up=v==='agenda';
- const opts={duration:820,easing:'cubic-bezier(.25,.65,.18,1)',fill:'both'};
+ // Zero initial and final velocity: a gentle ease-in, then a long ease-out.
+ const opts={duration:1150,easing:'cubic-bezier(.42,0,.30,1)',fill:'both'};
  const move=(el,from,to)=>el.animate([{transform:'translateY('+from+'px)'},{transform:'translateY('+to+'px)'}],opts);
  const a=move(old,0,up?-oldH:nextH),b=move(next,up?oldH:-nextH,0);
  const h=shell.animate([{height:oldH+'px'},{height:nextH+'px'}],opts);
