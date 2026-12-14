@@ -1175,8 +1175,11 @@ body{background:#060B15}main{padding-top:calc(12px + env(safe-area-inset-top))}m
 #questHeader96.headerGoalSliding109>#coastWidget{z-index:3}
 #questHeader96.headerGoalSliding109>#questGoal109{z-index:2}
 #questHeader96.headerGoalSliding109>#questCalendar96{z-index:1}
-#questHeader96.headerGoalSliding109.headerAgendaGoal212>#questCalendar96{z-index:3;will-change:transform}
-#questHeader96.headerGoalSliding109.headerAgendaGoal212>#questGoal109{z-index:2;will-change:clip-path}
+/* Sequential card swap: hidden means hidden, including Safari's flex layout. */
+#questHeader96>[hidden]{display:none!important}
+#questHeader96.headerAgendaGoal213{overflow:hidden;border-radius:16px;isolation:isolate}
+#questHeader96.headerAgendaGoal213>#questCalendar96,#questHeader96.headerAgendaGoal213>#questGoal109{margin:0;will-change:transform,opacity}
+#questHeader96.headerAgendaGoal213 .goalHeroMain109{overflow:hidden}
 #goals{padding:16px}
 .goalListHead109{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .goalListHead109 h2{margin:0;font-size:19px}
@@ -1551,7 +1554,7 @@ function headerClear106(v){
  for(const a of goalHeaderAnimations109){a.onfinish=null;a.cancel()}goalHeaderAnimations109=[];
  for(const anim of headerAnimation96){anim.onfinish=null;anim.cancel()}
  headerAnimation96=[];
- shell.classList.remove('calendarSliding96','headerGoalSliding109','headerAgendaGoal212');shell.style.removeProperty('height');cal.classList.remove('calendarReveal97');
+ shell.classList.remove('calendarSliding96','headerGoalSliding109','headerAgendaGoal212','headerAgendaGoal213');shell.style.removeProperty('height');cal.classList.remove('calendarReveal97');
  for(const el of [coast,cal,goal]){el.classList.remove('headerOutgoing96');el.inert=false}
  shell.hidden=!['home','agenda','goals'].includes(v);coast.hidden=v!=='home';cal.hidden=v!=='agenda';goal.hidden=v!=='goals';
 }
@@ -1566,15 +1569,37 @@ function headerPlay106(v,position){
  master.onfinish=()=>{if(token!==headerToken96||headerView96!==v)return;agendaStatus98('terminée en '+((performance.now()-started)/1000).toFixed(2).replace('.',',')+' s');headerClear106(v);if(v==='agenda')calendarRender96()};
 }
 
+function headerAgendaGoalSwap213(prev,v){
+ const shell=$('questHeader96'),cal=$('questCalendar96'),goal=$('questGoal109'),old=prev==='agenda'?cal:goal,next=v==='agenda'?cal:goal;
+ shell.hidden=false;old.hidden=false;next.hidden=true;old.inert=true;next.inert=true;
+ const height=old.getBoundingClientRect().height,token=++headerToken96;
+ shell.style.height=height+'px';shell.classList.add('headerAgendaGoal213');
+ const active=()=>token===headerToken96&&headerView96===v;
+ const track=(el,frames,opts)=>{const a=el.animate(frames,{fill:'both',...opts});goalHeaderAnimations109.push(a);return a};
+ const out=track(old,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-9px)'}],{duration:220,easing:'cubic-bezier(.4,0,1,1)'});
+ out.onfinish=()=>{
+  if(!active())return;
+  // Do not display the second card until the first is completely gone.
+  old.hidden=true;out.cancel();next.hidden=false;
+  const nextH=next.getBoundingClientRect().height;
+  if(Math.abs(height-nextH)>1)track(shell,[{height:height+'px'},{height:nextH+'px'}],{duration:410,easing:'cubic-bezier(.2,.8,.2,1)'});
+  const ease='cubic-bezier(.2,.8,.2,1)';
+  const enter=track(next,[{opacity:0,transform:'translateY(8px) scale(.99)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:240,easing:ease});
+  const content=v==='goals'?[next.querySelector('.goalHeroHead109'),next.querySelector('.goalHeroTarget211'),next.querySelector('.goalHeroCopy211'),next.querySelector('.goalHeroFoot109')]:[next.querySelector('.calTop96'),next.querySelector('.calWeek96'),next.querySelector('.calGrid96')];
+  let last=enter;
+  content.filter(Boolean).forEach((el,i)=>{last=track(el,[{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:310,delay:55+i*45,easing:ease})});
+  last.onfinish=()=>{if(active())headerClear106(v)};
+ };
+}
 function headerGoalSwitch109(prev,v){
  const shell=$('questHeader96'),coast=$('coastWidget'),goal=$('questGoal109'),cal=$('questCalendar96'),map={home:coast,agenda:cal,goals:goal},old=map[prev],next=map[v];
  if(!old||!next||old===next||!next.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){headerClear106(v);return}
+ const betweenCards=(prev==='agenda'&&v==='goals')||(prev==='goals'&&v==='agenda');
+ if(betweenCards){headerAgendaGoalSwap213(prev,v);return}
  shell.hidden=false;old.hidden=false;next.hidden=false;
  const oldH=old.getBoundingClientRect().height,nextH=next.getBoundingClientRect().height;
  shell.style.height=oldH+'px';shell.classList.add('headerGoalSliding109');old.inert=true;next.inert=true;
- const betweenCards=(prev==='agenda'&&v==='goals')||(prev==='goals'&&v==='agenda');
- if(betweenCards)shell.classList.add('headerAgendaGoal212');
- const token=++headerToken96,opts={duration:betweenCards?850:headerDuration106,easing:betweenCards?'cubic-bezier(.45,0,.20,1)':'cubic-bezier(.42,0,.30,1)',fill:'both'};
+ const token=++headerToken96,opts={duration:headerDuration106,easing:'cubic-bezier(.42,0,.30,1)',fill:'both'};
  const track=(el,frames,options=opts)=>{const a=el.animate(frames,options);goalHeaderAnimations109.push(a);return a};
  let master;
  if(prev==='home'||v==='home'){
@@ -1585,13 +1610,6 @@ function headerGoalSwitch109(prev,v){
    if(el.hidden||getComputedStyle(el).display==='none')continue;const opacity=Number(getComputedStyle(el).opacity)||0;
    track(el,up?[{opacity},{opacity:0,offset:.33},{opacity:0}]:[{opacity:0},{opacity:0,offset:.67},{opacity}],{duration:headerDuration106,easing:'linear',fill:'both'})
   }
- }else if(betweenCards){
-  // The calendar is a single opaque sliding layer, with the goal card revealed beneath.
-  // Reversing the direction gives the same continuous transition without cross-fading text.
-  const up=prev==='agenda',calH=up?oldH:nextH,mask=px=>'inset('+px+'px 0px 0px 0px)';
-  const closed={transform:'translateY(-'+calH+'px)'},open={transform:'translateY(0px)'};
-  master=track(cal,up?[open,closed]:[closed,open]);
-  track(goal,up?[{clipPath:mask(calH)},{clipPath:mask(0)}]:[{clipPath:mask(0)},{clipPath:mask(calH)}]);
  }else{
   master=track(old,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-10px)'}]);
   track(next,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}])
