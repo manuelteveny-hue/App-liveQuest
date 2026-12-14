@@ -823,6 +823,27 @@ body{background:#060B15}main{padding-top:calc(12px + env(safe-area-inset-top))}m
 #coastWidget[data-phase="night"] .wxShowersCumulus201{opacity:.25;--wx91-fair-0:#253b59;--wx91-fair-1:#425d7e;--wx91-fair-2:#68829d;--wx91-fair-3:#a1b5cb}
 @media(prefers-reduced-motion:reduce){#coastWidget .wxShowersCumulus201{transition:none}}
 
+
+/* V2.03 — low-key nocturnal weather lighting, independently graded cloud and landscape assets. */
+#coastWidget{--nightCloud203:1;--nightTexture203:1;--nightStorm203:1;--nightMist203:1;--nightLand203:1;--nightWater203:1;--nightPrecip203:1}
+#coastWidget #wxSky88 > .wxLayer88:not(.wxStormFX88){filter:brightness(var(--nightCloud203));}
+#coastWidget #wxSky88 > :is(.wxRainSky88,.wxHeavySky95,.wxOvercast92,.wxSnowSky96,.wxFreezeSky96,.wxShowers93){filter:brightness(var(--nightTexture203));}
+#coastWidget #wxSky88 > .wxStormSky88{filter:brightness(var(--nightStorm203));}
+#coastWidget :is(.wxMistFront95,.wxColdFront95,.wxHeavyFront99,.wxFogSea93,.wxColdSea95){filter:brightness(var(--nightMist203));}
+#coastWidget:is([data-wx88="snow"],[data-wx88="freezing"],[data-wx88="hail"]) .wxColdFront95{filter:url(#wx98MistBlur) brightness(var(--nightMist203))}
+#coastWidget .wxSeaAtmos92{filter:brightness(var(--nightWater203))}
+#coastWidget .island45 > :is(path,g[clip-path]):not(.islandSunwash59):not(.sunsetRidge77){filter:brightness(var(--nightLand203))}
+#coastWidget .island45 .townBuilding42{filter:brightness(var(--nightLand203))}
+#coastWidget #wxForeground88 :is(.wxRain88,.wxStormRain88,.wxDrizzle93,.wxSnow93,.wxHail93,.wxWet88){filter:brightness(var(--nightPrecip203))}
+#coastWidget[data-phase="night"] :is([id="wxCinemaSunPos97"],[id="wxShowersSun99"]){opacity:0!important}
+#coastWidget[data-phase="night"][data-wx88="showers"] .wxShowersCumulus201{opacity:.22}
+#coastWidget[data-phase="night"] .wxCoveredClouds200{opacity:.58}
+#coastWidget[data-phase="night"]:is([data-wx88="rain"],[data-wx88="heavy"],[data-wx88="drizzle"],[data-wx88="overcast"]){--wxCinemaHorizon97:#172a42;--wx98-haze:#30465e;--wxCinemaTint97:#13263e;--wxCinemaTintAlpha97:.32}
+#coastWidget[data-phase="night"]:is([data-wx88="snow"],[data-wx88="freezing"]){--wxCinemaHorizon97:#20364f;--wx98-haze:#3a5672;--wxCinemaTint97:#29435d;--wxColdColor95:#496987;--wxSeaTint92:#243e58}
+#coastWidget[data-phase="night"][data-wx88="hail"]{--wx98-haze:#264364;--wxColdColor95:#4a7196}
+#coastWidget[data-phase="night"][data-wx88="heavy"]{--wxSeaTint92:#1b2f45}
+#coastWidget[data-phase="night"][data-wx88="showers"]{--wxCinemaHorizon97:#152940}
+
 </style><main><div class="coastWidget" id="coastWidget" data-phase="day"><div class="coastFrame90"><button type="button" class="landscape" id="landscapeToggle" aria-label="Changer l'heure du paysage"><svg viewBox="0 -40 480 196" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paysage méditerranéen animé"><defs>
 <linearGradient id="sky20" gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2="83"><stop class="skyTop"/><stop offset=".38" class="skyMid38"/><stop offset=".73" class="skyLower38"/><stop offset="1" class="skyBottom"/></linearGradient>
 <linearGradient id="sea20" gradientUnits="userSpaceOnUse" x1="0" y1="83" x2="0" y2="190"><stop class="seaTop"/><stop offset=".26" class="seaMid38"/><stop offset="1" class="seaBottom"/></linearGradient>
@@ -1112,7 +1133,20 @@ function coastPaint53(widget,from,to,mix){
  }
  const marine={};for(const k of Object.keys(a)){if(!b[k])continue;const rgb=a[k].map((x,i)=>lerp25(x,b[k][i],mix));if(marineKey57(k)){marine[k]=rgb;continue}const val='#'+rgb.map(x=>Math.round(x).toString(16).padStart(2,'0')).join('');if(widget.style.getPropertyValue(k)!==val)widget.style.setProperty(k,val)}
  const blend=values=>lerp25(values[from],values[to],mix);
- const night=blend([0,0,0,.12,.95,1,1,.85]);paintMarine57(widget,marine,night);
+ const night=blend([0,0,0,.12,.95,1,1,.85]);
+ const grades203={
+ '--nightCloud203':[1,1,1,1,.73,.47,.52,.76],
+ '--nightTexture203':[1,1,1,1,.80,.58,.63,.83],
+ '--nightStorm203':[1,1,1,1,.86,.72,.76,.88],
+ '--nightMist203':[1,1,1,1,.76,.48,.54,.79],
+ '--nightLand203':[1,1,1,1,.88,.72,.76,.90],
+ '--nightWater203':[1,1,1,1,.79,.55,.60,.85],
+ '--nightPrecip203':[1,1,1,1,.85,.67,.72,.88]};
+ for(const [key,values] of Object.entries(grades203))widget.style.setProperty(key,blend(values).toFixed(3));
+ // Only solid marine paint: preserve navigation, windows, emitted light, foam and rescue lights.
+ const bodyGrade203=blend([1,1,1,1,.96,.83,.86,.96]);
+ for(const [key,rgb] of Object.entries(marine))if(/^--(?:ship|fleet|sail|cargo[A-G]76|steam76|naval|plane|race|jet)/.test(key)&&/(?:hull|deck|body|shade|roof|base|skin|wing|funnel|bridge|cloth|cabin|metal|paint)/i.test(key)&&!/(?:light|lamp|glow|nav|window|beam|neon|flare|spark|shine|trim)/i.test(key))marine[key]=rgb.map(v=>v*bodyGrade203);
+ paintMarine57(widget,marine,night);
  widget.style.setProperty('--cycleNight53',night.toFixed(3));
  widget.style.setProperty('--cycleStars53',blend([.03,0,0,.06,.75,1,1,.35]).toFixed(3));
  widget.style.setProperty('--cycleAurora53',blend([0,0,0,0,0,0,.94,0]).toFixed(3));
