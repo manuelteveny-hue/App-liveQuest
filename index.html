@@ -2995,10 +2995,31 @@ function setupExtra82(root,w){
   night4:{mul:[.26,.34,.50],lift:[7,12,22],sun:[12,11,25],night:.82,warm:.86}
  };
  const lightCache208=new Map(),sourceCache208=new Map();
+ // V2.94: preserve alpha and color, sharpen at the original resolution before resampling.
+ function sharpenFishing294(pixels,w,h){
+   const d=pixels.data,src=new Uint8ClampedArray(d);
+   const lum=i=>.2126*src[i]+.7152*src[i+1]+.0722*src[i+2];
+   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+     const i=4*(y*w+x);if(src[i+3]<210)continue;
+     const neighbors=[i-4,i+4,i-4*w,i+4*w];let sum=0,n=0;
+     for(const j of neighbors){if(src[j+3]<210)continue;sum+=lum(j);n++}
+     if(n<2)continue;
+     const delta=Math.max(-17,Math.min(17,(lum(i)-sum/n)*.65));
+     if(Math.abs(delta)<1.2)continue;
+     for(let k=0;k<3;k++)d[i+k]=src[i+k]+delta;
+   }
+   return pixels;
+ }
+ function encodeFishing294(cv,name){
+   const out=document.createElement('canvas');out.width=cv.width*2;out.height=cv.height*2;
+   try{const ctx=out.getContext('2d');if(!ctx)return cv.toDataURL('image/webp',.98);
+     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(cv,0,0,out.width,out.height);
+     return name==='boat'?out.toDataURL('image/webp',.98):out.toDataURL('image/png');
+   }finally{out.width=out.height=1}
+ }
  const fishMobile240=matchMedia('(pointer:coarse)').matches;
  function sourceImage208(name){if(!sourceCache208.has(name))sourceCache208.set(name,new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=art93[name].src}));return sourceCache208.get(name)}
  function lightArtwork208(phase){const paintKey=ad250.boat.paint,cacheKey=phase+'|'+paintKey;if(lightCache208.has(cacheKey))return lightCache208.get(cacheKey);const palette=lightPalettes208[phase]||lightPalettes208.day,paint=paintKey,job=Promise.all(Object.entries(art93).map(async([name,a])=>{
-  if(phase==='day'&&(name!=='boat'||paint==='original'))return [name,a.src];
   const im=await sourceImage208(name),cv=document.createElement('canvas');cv.width=a.w;cv.height=a.h;const ctx=cv.getContext('2d',{willReadFrequently:true});if(!ctx){cv.width=0;cv.height=0;return [name,a.src]}ctx.drawImage(im,0,0,a.w,a.h);const pixels=ctx.getImageData(0,0,a.w,a.h),d=pixels.data,boat=name==='boat',P=palette,gauss=(x,y,cx,cy,sx,sy)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2)),limit=v=>Math.max(0,Math.min(255,v));
   for(let y=0;y<a.h;y++)for(let x=0;x<a.w;x++){const i=4*(y*a.w+x);if(!d[i+3])continue;const X=x/(a.w-1),Y=y/(a.h-1);let R=d[i],G=d[i+1],B=d[i+2];
    if(boat&&paint!=='original'&&Y>.62){const target={red:[181,69,55],green:[100,144,111],cream:[230,210,164],blue:[39,70,111]}[paint];if(target){const weight=Math.max(0,Math.min(1,(B-G*1.16)/24))*Math.max(0,Math.min(1,(B-R*1.5)/35));const fac=Math.max(.5,Math.min(1.38,(.25*R+.55*G+.2*B)/80));R=L(R,target[0]*fac,weight);G=L(G,target[1]*fac,weight);B=L(B,target[2]*fac,weight)}}
@@ -3013,7 +3034,7 @@ function setupExtra82(root,w){
    // Keep nautical paint readable in blue moonlight, especially the dark hull.
    if(boat&&P.night>0&&B>R*1.15&&Y>.68){bb+=P.night*(5+7*hi);gg+=P.night*3}
    d[i]=limit(rr);d[i+1]=limit(gg);d[i+2]=limit(bb)
-  }try{ctx.putImageData(pixels,0,0);return [name,cv.toDataURL('image/webp',.94)]}finally{cv.width=0;cv.height=0}
+  }try{ctx.putImageData(sharpenFishing294(pixels,a.w,a.h),0,0);return [name,encodeFishing294(cv,name)]}finally{cv.width=0;cv.height=0}
  })).then(entries=>Object.fromEntries(entries));lightCache208.set(cacheKey,job);job.catch(()=>lightCache208.delete(cacheKey));return job}
  let lastLight208='',readyLight209=null,lightLayers209=null;
  function applyFishingLight208(p){
@@ -3854,6 +3875,9 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  // Keep every sprite fully inside that frame, immediately left of the fisherman at x=21.
  const catMin291=-2,catMax291=8;
  const catRailY289=x=>-16.5-(x-8)*.08;
+ // V2.94 — actual cabin roof and the already validated gunwale position.
+ const catSurface294=(x,level)=>level===1?-31.4:catRailY289(x)+5.2;
+ const catRoofMin294=1,catRoofMax294=6;
  const catPoseScale289=[1,1,1,.99,1,1.02,1.02,1,1.04,1.06,1.04,1.03,1.02,1,1.02,.97];
  function deckCat287(a,tm,night,enabled){
   const visible=enabled&&focused90&&portScene251==='sea'&&!sceneBusy251&&!document.hidden;
@@ -3864,14 +3888,14 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
   if(!c||tm<c.last)c=a.catLife287={last:tm,age:0,duration:rand(3,6),mode:'idle',x:3,from:3,to:3,dir:1,phase,frame:-1,level:0,fromLevel:0,toLevel:0,railSteps:0};
   const dt=clamp(tm-c.last,0,.12);c.last=tm;c.age+=dt;
   const begin=(mode,duration,target=c.x,level=c.level)=>{
-    c.mode=mode;c.age=0;c.duration=duration;c.from=c.x;c.to=clamp(target,catMin291,catMax291);c.fromLevel=c.level;c.toLevel=level;
+    c.mode=mode;c.age=0;c.duration=duration;c.from=c.x;c.to=clamp(target,level===1?catRoofMin294:catMin291,level===1?catRoofMax294:catMax291);c.fromLevel=c.level;c.toLevel=level;
     if(Math.abs(c.to-c.x)>.1)c.dir=c.to>c.x?1:-1;
   };
   const walk=(fast=false)=>{
-    const target=c.x<1?rand(5,catMax291):c.x>5?rand(catMin291,1):Math.random()<.5?rand(catMin291,1):rand(5,catMax291);
-    begin(fast?'run':'walk',Math.abs(target-c.x)/(fast?7:3.1)+.3,target);
+    const target=c.level===1?(c.x<3.5?rand(4,catRoofMax294):rand(catRoofMin294,2.5)):(c.x<1?rand(5,catMax291):c.x>5?rand(catMin291,1):Math.random()<.5?rand(catMin291,1):rand(5,catMax291));
+    begin(fast&&!c.level?'run':'walk',Math.abs(target-c.x)/(fast&&!c.level?7:3.1)+.3,target);
   };
-  const climb=(up)=>begin(up?'climb':'descend',.82,clamp(c.x+c.dir*rand(1.3,2.4),catMin291,catMax291),up?1:0);
+  const climb=(up)=>begin(up?'climb':'descend',up?1.05:.92,up?rand(catRoofMin294,catRoofMax294):rand(catMin291,catMax291),up?1:0);
   const reaction=phase!==c.phase,airborne=['climb','descend','jump'].includes(c.mode);
   if(!airborne&&reaction&&phase==='bite'){
     if(c.mode==='sleep')begin('yawn',.85);
@@ -3885,7 +3909,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
   if(c.age>=c.duration){
     c.x=c.to;c.level=c.toLevel;
     switch(c.mode){
-      case 'climb':c.railSteps=0;begin('watch',rand(2,4));break;
+      case 'climb':c.railSteps=0;begin('watch',rand(3,6));break;
       case 'descend':c.railSteps=0;begin('idle',rand(1.5,3));break;
       case 'sleep':begin('yawn',1.2);break;
       case 'yawn':begin('stretch',1.35);break;
@@ -3898,11 +3922,11 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
       case 'fish':if(c.level)climb(false);else begin('groom',rand(2,4));break;
       case 'sniff':begin('curious',rand(1.2,2.2));break;
       case 'watch':if(c.level){if(c.railSteps>=2||Math.random()<.42)climb(false);else walk();}else begin('idle',rand(2,5));break;
-      case 'play':begin('jump',.65,clamp(c.x+c.dir*3,catMin291,catMax291));break;
+      case 'play':climb(c.level===0);break;
       case 'groom':begin('idle',rand(2,5));break;
       default:{
         const n=Math.random();
-        if(c.level){if(c.railSteps>=2||n<.35)climb(false);else if(n<.7)walk();else begin('watch',rand(2,4));}
+        if(c.level){if(c.railSteps>=2||n<.29)climb(false);else if(n<.56)walk();else if(n<.72)begin('groom',rand(2,4));else if(n<.84)begin('sleep',rand(5,9));else begin('watch',rand(2,4));}
         else if(phase==='bite'||phase==='fight'){c.dir=1;begin('watch',rand(2,4));}
         else if(n<.27)walk();
         else if(n<.43)climb(true);
@@ -3916,7 +3940,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
   }
   const u=clamp(c.age/Math.max(.01,c.duration),0,1),smooth=u*u*(3-2*u);
   const move=['walk','run','jump','climb','descend'].includes(c.mode),air=['jump','climb','descend'].includes(c.mode),pace=c.mode==='run'?11:6;
-  if(move){c.x=c.from+(c.to-c.from)*smooth;c.level=c.fromLevel+(c.toLevel-c.fromLevel)*smooth;}
+  if(move)c.x=c.from+(c.to-c.from)*smooth;
   const frameByMode={idle:0,happy:1,curious:2,sniff:3,stretch:4,yawn:5,groom:6,sleep:7,walk:8,run:9,jump:10,climb:10,descend:10,play:11,fish:12,watch:14,surprised:15};
   const frame=frameByMode[c.mode]??0;
   if(c.mode==='watch')c.dir=1;
@@ -3926,10 +3950,11 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
     else {a.catRaster290.setAttribute('display','none');a.catViewport.setAttribute('display','inline');}
     c.frame=frame;c.raster290=!!catFrames290;
   }
-  const step=Math.sin(c.age*pace*Math.PI),bob=air?Math.sin(Math.PI*u)*(c.mode==='jump'?2.8:1.55):move?Math.abs(step)*(c.level>.5?.19:.35):0;
+  const step=Math.sin(c.age*pace*Math.PI),bob=air?Math.sin(Math.PI*u)*(c.mode==='climb'?4.8:c.mode==='descend'?3.6:2.8):move?Math.abs(step)*(c.level===1?.19:.28):0;
   const breath=move?0:Math.sin(c.age*2.25)*.008,tilt=move&&!air?step*1.1:0,k=catPoseScale289[frame];
   // The actual rail slopes along the front of the boat. Feet stay locked to its geometry.
-  tr(a.cat,c.x,catRailY289(c.x)+2.2+3.0*(1-c.level)-bob,1,0);
+  const surface=air?L(catSurface294(c.from,c.fromLevel),catSurface294(c.to,c.toLevel),smooth):catSurface294(c.x,c.level);
+  tr(a.cat,c.x,surface-bob,1,0);
   a.catFacing.setAttribute('transform',`scale(${c.dir*k} ${k*(1+breath)}) rotate(${tilt.toFixed(2)})`);
   // Night is a color change, not transparency. The same alpha is used day and night.
   const light=Number(root.style.getPropertyValue('--cycleNight53'))||Number(night)||0,grade=Math.round((1-.34*clamp(light,0,1))*100)/100;
