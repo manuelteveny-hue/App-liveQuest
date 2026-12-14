@@ -762,15 +762,19 @@ body{background:#0C1B29}main{padding-top:calc(12px + env(safe-area-inset-top))}m
 @keyframes fishPhoneBuzz236{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 @media(prefers-reduced-motion:reduce){#coastWidget .fishPhoneToggle236 svg{animation:none!important}}
 #coastWidget .fishPhoneDialog236{pointer-events:auto;width:min(276px,calc(100vw - 56px));padding:12px;background:#18263bf7;color:#f4f7fc;border:2px solid #a47760;border-radius:4px;box-shadow:3px 3px 0 #080f2080}
-#coastWidget .fishPhonePortrait237{display:block;width:48px;height:48px;flex:none;border:2px solid #b78a70;background:#6c5250;image-rendering:pixelated}
+#coastWidget .fishPhonePortrait237{display:block;width:60px;height:60px;flex:none;border:1px solid #b78a70;border-radius:4px;overflow:hidden;background:#6c5250;image-rendering:auto}
 #coastWidget .fishPhonePortrait237[hidden],#coastWidget .fishPhoneEffect237[hidden]{display:none!important}
-#coastWidget .fishPhonePortrait237 svg{position:static;inset:auto;width:100%;height:100%;transform:none;display:block;image-rendering:pixelated}
+#coastWidget .fishPhonePortrait237 svg{position:static;inset:auto;width:100%;height:100%;transform:none;display:block;image-rendering:auto}
 #coastWidget .fishPhoneEffect237{display:block;margin:0 0 9px;color:#ed9d83;font-size:12px;font-weight:700}
 #coastWidget .fishPhoneEffect237[data-gain="true"]{color:#b6d69d}
 #coastWidget .fishPhoneDialog236 header{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #coastWidget .fishPhoneDialog236 header strong{flex:1;font:700 11px ui-monospace,monospace;letter-spacing:.4px;color:#f0c3a7}
 #coastWidget .fishPhoneDialog236 header button{background:transparent;color:#a8bed1;border:0;padding:2px 6px;font-size:19px;line-height:1;min-width:32px;min-height:32px}
-#coastWidget .fishPhoneDialog236 p{margin:8px 0 11px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#coastWidget .fishPhoneDialog236 p{position:relative;margin:8px 0 11px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+#coastWidget .fishPhoneTextSpace238{display:block;visibility:hidden;white-space:pre-wrap}
+#coastWidget .fishPhoneTextLive238{position:absolute;inset:0;white-space:pre-wrap}
+#coastWidget .fishPhoneDialog236[data-speaking="true"] .fishPhoneChoices236 button{color:#e4b79b}
+#coastWidget .fishPhoneDialog236[data-speaking="true"]{cursor:pointer}
 #coastWidget .fishPhoneChoices236{display:grid;gap:5px}
 #coastWidget .fishPhoneChoices236 button{font-size:12px;font-weight:600;text-align:left;line-height:1.3;min-height:36px;padding:8px 9px;background:#283a51;color:#f5e1d4;border:1px solid #526178;border-radius:3px}
 #coastWidget .fishPhoneChoices236 button[data-cost]{color:#eac35d}
@@ -2831,7 +2835,7 @@ function setupExtra82(root,w){
  function finish92(result){if(game92.phase==='result')return;game92.phase='result';fish.press=false;fish.ready=false;fish.result=result;fish.finish=3.8;game92.recastAt=(result==='boot'||(result&&typeof result==='object'))?0:2.9;const reward=award92(result);result90(result,reward)}
  function catch92(){if(game92.boot){finish92('boot');return}const sp=species[game92.index];finish92({index:game92.index,kg:object94(game92.index)?null:+L(sp[1],sp[2],Math.random()).toFixed(2)})}
  function selectCatch92(){let r=Math.random()*total94;game92.boot=r<5;if(game92.boot){game92.index=0;return}r-=5;for(let i=0;i<species.length;i++){r-=species[i][6];if(r<=0){game92.index=i;return}}game92.index=species.length-1}
- function tap92(){if(!focused90)return false;if(!phoneDialog236.hidden)return true;if(focusResolved90){if(fish.finish<=game92.recastAt)resetCast90();else{recastQueued94=true;say90('Encore un instant… la ligne repart après la pose.')}return true}if(game92.phase==='cast'||game92.phase==='wait'){game92.emptyClock=focusClock90;finish92('empty');return true}if(game92.phase==='bite'){if(game92.bite>game92.window){finish92('escape');return true}const rank=rank94(game92.index);if(game92.boot||rank===0){catch92();return true}game92.phase='fight';game92.target=[0,3,7,16,34,52][rank];game92.deadline=[0,7,10,15,25,36][rank];game92.elapsed=0;game92.progress=0;game92.taps=0;game92.lastTap=-1;say90('Ça résiste ! Appuie rapidement pour remplir la jauge.');return true}if(game92.phase==='fight'){if(game92.elapsed-game92.lastTap<.075)return true;game92.lastTap=game92.elapsed;game92.taps++;game92.progress+=1+gearBonus92('rod');if(game92.progress>=game92.target)catch92();return true}return true}
+ function tap92(){if(!focused90)return false;if(!phoneDialog236.hidden){phoneAdvance238();return true}if(phoneIncoming236){phoneAnswer236(phoneIncoming236);return true;}if(focusResolved90){if(fish.finish<=game92.recastAt)resetCast90();else{recastQueued94=true;say90('Encore un instant… la ligne repart après la pose.')}return true}if(game92.phase==='cast'||game92.phase==='wait'){game92.emptyClock=focusClock90;finish92('empty');return true}if(game92.phase==='bite'){if(game92.bite>game92.window){finish92('escape');return true}const rank=rank94(game92.index);if(game92.boot||rank===0){catch92();return true}game92.phase='fight';game92.target=[0,3,7,16,34,52][rank];game92.deadline=[0,7,10,15,25,36][rank];game92.elapsed=0;game92.progress=0;game92.taps=0;game92.lastTap=-1;say90('Ça résiste ! Appuie rapidement pour remplir la jauge.');return true}if(game92.phase==='fight'){if(game92.elapsed-game92.lastTap<.075)return true;game92.lastTap=game92.elapsed;game92.taps++;game92.progress+=1+gearBonus92('rod');if(game92.progress>=game92.target)catch92();return true}return true}
 
  function settle(cancel=false){if(fish.press){fish.press=false;if(!cancel&&focused90)finish92('escape')}}
  const land=$('landscapeToggle'),frame=root.querySelector('.coastFrame90'),originalView=svg.getAttribute('viewBox');let focused90=false,focusClock90=0,focusMotion90=0,biteAt90=6,focusX90=270,focusResolved90=false,viewAnim90=0,heightAnim90=null,focusStatus90='';
@@ -2843,16 +2847,75 @@ function setupExtra82(root,w){
  phone236.innerHTML='<button type="button" class="fishPhoneToggle236" aria-label="Téléphone de Théo" aria-expanded="false"><svg viewBox="0 0 20 30" shape-rendering="crispEdges" aria-hidden="true"><path d="M14 1h3v7h-3z" fill="#61312e"/><path d="M5 4h11v2h2v21h-2v2H4v-2H2V7h3z" fill="#55252b"/><path d="M5 6h11v2h1v18h-2v1H5v-2H4V8h1z" fill="#bd5247"/><path d="M5 8h2v15H5z" fill="#ec8a64"/><path d="M8 7h6v1H8z" fill="#71302f"/><path d="M6 10h10v9H6z" fill="#542e2d"/><path d="M7 11h8v7H7z" fill="#e4d59e"/><path d="M8 12h1v4H8zm2 1h1v3h-1zm2 2h2v1h-2z" fill="#64734a"/><path d="M9 20h4v2H9z" fill="#f3a681"/><path d="M6 23h2v1H6zm4 0h2v1h-2zm4 0h2v1h-2zM6 25h2v1H6zm4 0h2v1h-2zm4 0h2v1h-2z" fill="#f5c2a0"/></svg><span class="fishPhoneRing236" aria-live="polite" hidden></span></button><section class="fishPhoneDialog236" aria-label="Téléphone de Théo" hidden><header><span class="fishPhonePortrait237" aria-hidden="true"></span><strong></strong><button type="button" aria-label="Raccrocher">×</button></header><p aria-live="polite"></p><small class="fishPhoneEffect237" hidden></small><div class="fishPhoneChoices236"></div></section>';
  frame.append(phone236);
  const phoneButton236=phone236.querySelector('.fishPhoneToggle236'),phoneRing236=phone236.querySelector('.fishPhoneRing236'),phoneDialog236=phone236.querySelector('.fishPhoneDialog236'),phoneTitle236=phoneDialog236.querySelector('strong'),phoneText236=phoneDialog236.querySelector('p'),phoneChoices236=phone236.querySelector('.fishPhoneChoices236'),phonePortrait237=phone236.querySelector('.fishPhonePortrait237'),phoneEffect237=phone236.querySelector('.fishPhoneEffect237');
+ 
  const contacts237={
- wife:{name:'Chérie',bg:'#a96362',hair:'#503333',skin:'#e6ae87',shirt:'#d78375',art:'<path d="M3 3h10v10h-2V5H5v8H3z" fill="#503333"/><path d="M5 4h6v2H5z" fill="#865044"/><path d="M6 10h1v1H6zm4 0h1v1h-1z" fill="#b65c57"/>'},
- mum:{name:'Maman',bg:'#8c8069',hair:'#b8b2a1',skin:'#e3b18a',shirt:'#758e82',art:'<path d="M3 4h2v7H3zm8 0h2v7h-2zM5 3h6v2H5z" fill="#d2c9b5"/><path d="M4 7h4v3H4zm5 0h4v3H9z" fill="none" stroke="#525651" stroke-width=".6"/><path d="M8 8h1" stroke="#525651"/>'},
- gerard:{name:'Gérard',bg:'#657d72',hair:'#634936',skin:'#c58b65',shirt:'#b3a16f',art:'<path d="M4 2h8v2h2v2H2V4h2z" fill="#526c55"/><path d="M4 10h2v2h4v-2h2v3H4z" fill="#6a4934"/>'},
- banker:{name:'Le banquier',bg:'#62718c',hair:'#3b353d',skin:'#d5a48b',shirt:'#34435e',art:'<path d="M4 7h4v3H4zm5 0h4v3H9z" fill="none" stroke="#283342" stroke-width=".7"/><path d="M8 8h1" stroke="#283342"/><path d="M7 13h2v3H7z" fill="#c47660"/>'},
- neighbour:{name:'Le voisin',bg:'#82756d',hair:'#544039',skin:'#c9926e',shirt:'#9b644d',art:'<path d="M5 7h2v1H5zm4 0h2v1H9zM6 11h4v1H6z" fill="#684636"/>'},
- unknown:{name:'Numéro inconnu',bg:'#313e50',hair:'#1c2633',skin:'#4d5966',shirt:'#1c2633',art:'<path d="M3 2h10v11H3z" fill="#202c39"/><path d="M6 5h4v1h1v2H9v2H7V8h2V6H6zM7 11h2v2H7z" fill="#a2c2a8"/>'},
- mechanic:{name:'Le mécanicien',bg:'#887361',hair:'#694b3b',skin:'#bd8663',shirt:'#697f91',art:'<path d="M3 3h9v2h2v1H2V5h1z" fill="#4a6277"/><path d="M5 10h6v1H5z" fill="#654735"/><path d="M10 12h1v1h-1z" fill="#55483c"/>'}
+ wife:{name:'Chérie',bg:'#d5b9a2',skin:'#e8ab7d',shade:'#c77d58',hair:'#59382f',shirt:'#c66b55',kind:'wife'},
+ mum:{name:'Maman',bg:'#b9c3aa',skin:'#e7b28b',shade:'#bd886b',hair:'#d8d0bb',shirt:'#758d72',kind:'mum'},
+ gerard:{name:'Gérard',bg:'#a5b6b3',skin:'#cf9367',shade:'#a96547',hair:'#72503a',shirt:'#c6a45e',kind:'gerard'},
+ banker:{name:'Le banquier',bg:'#aab9c5',skin:'#ddb092',shade:'#b77e67',hair:'#44352f',shirt:'#3e5267',kind:'banker'},
+ neighbour:{name:'Le voisin',bg:'#c3ae99',skin:'#d3a17c',shade:'#b27755',hair:'#61493c',shirt:'#9b694e',kind:'neighbour'},
+ unknown:{name:'Numéro inconnu',bg:'#53616a',skin:'#26333f',shade:'#1d2933',hair:'#253541',shirt:'#26333d',kind:'unknown'},
+ mechanic:{name:'Le mécanicien',bg:'#c2b5a1',skin:'#c89269',shade:'#a86d4e',hair:'#664832',shirt:'#627e90',kind:'mechanic'}
  };
- function portrait237(id){const c=contacts237[id];if(!c)return '';return '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="'+c.bg+'" d="M0 0h16v16H0z"/><path d="M3 14h2v-2h6v2h2v2H3z" fill="'+c.shirt+'"/><path d="M4 3h8v8h-2v2H6v-2H4z" fill="'+c.skin+'"/><path d="M4 3h8v3H4z" fill="'+c.hair+'"/><path d="M6 7h1v1H6zm3 0h1v1H9zM7 10h2v1H7z" fill="#483c39"/>'+c.art+'</svg>'}
+ // Hand-drawn, warm flat-colour busts echo the original angler artwork.
+ function portrait237(id){
+   const c=contacts237[id];if(!c)return '';
+   const ink='#493b36',eye='#3c342f',p=(d,fill,stroke=ink,sw=1.5)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"/>',ln=(d,col=ink,sw=1.5)=>p(d,'none',col,sw),el=(x,y,rx,ry,fill)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'"/>',k=c.kind;
+   let art='<svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" fill="'+c.bg+'"/>'+el(48,49,35,39,'#ffffff14');
+   if(k==='unknown')return art+p('M10 96Q13 75 29 69Q18 60 20 39Q22 12 48 9Q75 12 77 39Q79 60 66 69Q83 77 87 96Z','#2e424e','#26333d',2)+p('M31 29Q48 17 65 29L69 51Q65 67 48 73Q31 67 27 51Z','#1e2b35','#354957',1.8)+ln('M33 78L48 88L64 78','#50616b',2)+el(41,43,2.1,1.3,'#9ba9a6')+el(55,43,2.1,1.3,'#9ba9a6')+'</svg>';
+   if(k==='wife')art+=p('M21 39Q16 15 36 11Q55 3 70 17Q80 28 75 51L78 78Q63 86 55 74L28 80Q16 69 21 39Z',c.hair);
+   if(k==='mum')art+=el(72,20,11,12,c.hair);
+   art+=p('M7 96Q10 79 25 75L38 69L58 69L71 75Q86 80 89 96Z',c.shirt,ink,1.8);
+   art+=p('M38 60L37 72Q48 83 59 72L57 60Z',c.skin);
+   art+=p('M38 60L38 68Q47 75 58 68L57 60Z',c.shade,'none');
+   art+=p('M27 42Q21 39 21 46Q21 55 29 55M67 42Q75 38 75 47Q73 55 67 55',c.skin);
+   const face=k==='mum'?'M28 31Q30 19 48 19Q66 19 69 32L67 51Q65 62 57 67Q48 72 39 67Q29 62 27 50Z':'M28 30Q31 18 48 18Q65 18 69 31L68 49Q66 61 57 66Q48 72 39 66Q29 62 27 49Z';
+   art+=p(face,c.skin,ink,1.8);
+   art+=p('M62 30Q70 37 67 50Q65 61 57 66Q51 69 47 68Q60 61 61 50Z',c.shade,'none');
+   if(k==='wife'){
+     art+=p('M25 42Q17 24 32 14Q46 4 63 13Q75 20 71 39Q63 35 58 22Q47 34 31 35L29 48Z',c.hair);
+     art+=p('M30 19Q42 10 54 15Q43 18 33 29Z','#8a5843','none');
+     art+=ln('M24 39Q22 56 26 67','#9d694f',1.7);
+     art+=el(34,53,4,2.1,'#d58b75')+el(62,53,3.8,2,'#d58b75');
+     art+=el(26,56,1.8,2.3,'#edc16e')+el(70,56,1.8,2.3,'#edc16e');
+   }else if(k==='mum'){
+     art+=p('M25 41Q19 27 29 17Q43 5 61 14Q77 20 72 40L67 43Q62 34 62 25Q49 36 32 31L29 43Z',c.hair);
+     art+=ln('M30 23Q44 13 57 19','#f0e5d1',2)+ln('M35 55l-2 3M61 55l2 3','#ad7d68',1);
+   }else if(k==='gerard'||k==='mechanic'){
+     art+=p('M27 39L25 30Q27 18 49 18Q68 18 70 34L67 43L63 36L31 36L29 44Z',c.hair);
+     const cap=k==='gerard'?'#6c795b':'#516e82';
+     art+=p('M23 31Q20 9 44 8Q62 6 69 22L72 30Z',cap);
+     art+=p('M22 30Q48 24 69 28L81 33Q66 36 25 35Z',k==='gerard'?'#4b624d':'#3e586c');
+     art+=ln('M34 14Q43 10 53 13',k==='gerard'?'#9ca184':'#8ca1ac',1.8);
+   }else{
+     art+=p(k==='banker'?'M26 40L24 27Q25 12 48 12Q72 12 72 29L67 42L63 30Q51 31 42 21Q36 32 30 32L29 42Z':'M26 40Q20 25 31 16Q38 11 47 15L54 11L66 18Q75 25 69 43L63 31L54 27L44 30L34 27L30 42Z',c.hair);
+     art+=ln('M34 20Q44 14 55 19','#8a6652',1.5);
+   }
+   const brows=k==='neighbour'?'M34 39L43 42M53 42L62 39':'M34 39Q38 37 43 39M53 39Q58 37 62 39';
+   art+=ln(brows,k==='mum'?'#837d70':ink,1.9);
+   art+=el(39,44,2.1,2.7,eye)+el(57,44,2.1,2.7,eye);
+   art+=ln('M48 43L45 51Q48 53 51 51','#a56e50',1.3);
+   if(k==='gerard'){
+     art+=p('M28 51Q34 61 40 56Q48 53 55 56Q61 61 68 51L65 62Q58 72 48 72Q36 70 31 62Z','#624a37');
+     art+=p('M41 57Q48 60 55 57L53 62Q48 64 43 62Z',c.skin,'none');
+     art+=ln('M43 58Q48 61 53 58',ink,1.3);
+   }else if(k==='mechanic'){
+     art+=p('M36 55Q42 51 48 54Q54 51 60 55L57 59Q52 56 48 57Q43 56 39 59Z','#674934','none');
+     art+=ln('M44 62Q48 64 53 61',ink,1.3);
+   }else{
+     art+=ln(k==='neighbour'?'M42 60Q48 56 54 59':k==='wife'?'M40 57Q48 65 56 57':'M41 58Q48 63 55 58',k==='wife'?'#98544d':ink,1.6);
+   }
+   if(k==='banker'||k==='mum'){
+     const glasses=k==='banker'?'#34414a':'#77675e';
+     art+='<rect x="30" y="39" width="17" height="11" rx="4" fill="none" stroke="'+glasses+'" stroke-width="1.7"/><rect x="49" y="39" width="17" height="11" rx="4" fill="none" stroke="'+glasses+'" stroke-width="1.7"/>'+ln('M47 43H49M30 42L26 40M66 42L70 40',glasses,1.3);
+   }
+   if(k==='banker')art+=p('M36 72L48 92L60 72L54 73L48 80L42 73Z','#eee5d7')+p('M46 80L50 80L53 94H43Z','#a85a4e',ink,1);
+   else if(k==='mechanic')art+=ln('M25 80L31 95M71 80L66 95','#d0b38b',4)+p('M68 85h10v7H68Z','#415768',ink,1);
+   else if(k==='gerard')art+=ln('M33 74L48 87L63 74','#756342',2)+ln('M16 87H27M69 87H80','#e1bf80',2);
+   else if(k==='wife')art+=ln('M38 75Q48 83 58 75','#8c4840',1.5)+el(48,82,2.4,2.8,'#dfba79');
+   else art+=ln('M36 74Q48 84 60 74','#f2d6b2',1.5);
+   return art+'</svg>';
+ }
  const calls237=[
  {id:'keys',who:'wife',text:'Allô Théo ? Tu sais où tu as mis mes clés ? … Ah non, elles étaient dans ma main. Bon, bisous !'},
  {id:'sofa',who:'wife',text:'Coucou mon amour ! J’ai trouvé le canapé de mes rêves. Je t’ai pris 2 000 pièces. Il était en promotion ! Bisous.',delta:-2000},
@@ -2879,16 +2942,22 @@ function setupExtra82(root,w){
  ];
  stats.phone237=stats.phone237&&typeof stats.phone237==='object'?stats.phone237:{};
  const phoneData237=stats.phone237;phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneData237.queue)?phoneData237.queue.filter(c=>c&&c.who==='banker'&&typeof c.text==='string'):[];phoneData237.tip=!!phoneData237.tip;
- let phoneIncoming236=null,phoneRingLeft237=0,phoneBag236=[],phoneLast236='',phoneActive237=false,phoneLoss237=false,phoneSkipRoll237=false;
+ let phoneIncoming236=null,phoneRingLeft237=0,phoneBag236=[],phoneLast236='',phoneActive237=false,phoneLoss237=false,phoneSkipRoll237=false,phoneSpeech238=null;
  function phoneClearRing236(){phoneIncoming236=null;phoneRingLeft237=0;phone236.dataset.ringing='false';phoneRing236.hidden=true;phoneRing236.textContent='';phoneButton236.setAttribute('aria-label','Téléphone de Théo'+(phoneData237.muted?' · silencieux':''))}
- function phoneClose236(resume=true){const lost=phoneLoss237;phoneLoss237=false;phoneActive237=false;phoneDialog236.hidden=true;phoneButton236.setAttribute('aria-expanded','false');phoneChoices236.replaceChildren();if(resume&&lost&&focused90&&!focusResolved90){finish92('escape');say90('Oh non ! Le poisson s’est échappé pendant l’appel.');} }
- function phoneShow236(title,message,choices,who='',effect=''){phoneTitle236.textContent=title;phoneText236.textContent=message;phonePortrait237.innerHTML=portrait237(who);phonePortrait237.hidden=!who;phoneEffect237.textContent=effect;phoneEffect237.hidden=!effect;phoneEffect237.dataset.gain=String(effect.startsWith('+'));phoneChoices236.replaceChildren();for(const choice of choices){const btn=document.createElement('button');btn.type='button';btn.textContent=choice.label;btn.onclick=choice.run;phoneChoices236.append(btn)}phoneDialog236.hidden=false;phoneButton236.setAttribute('aria-expanded','true')}
+ function phoneClose236(resume=true){const lost=phoneLoss237;phoneSpeech238=null;phoneDialog236.dataset.speaking='false';phoneLoss237=false;phoneActive237=false;phoneDialog236.hidden=true;phoneButton236.setAttribute('aria-expanded','false');phoneChoices236.replaceChildren();if(resume&&lost&&focused90&&!focusResolved90){finish92('escape');say90('Oh non ! Le poisson s’est échappé pendant l’appel.');} }
+ function phoneActions238(choices){phoneChoices236.replaceChildren();for(const choice of choices){const btn=document.createElement('button');btn.type='button';btn.textContent=choice.label;btn.onclick=choice.run;phoneChoices236.append(btn)}}
+ function phoneFinishSpeech238(){const line=phoneSpeech238;if(!line)return false;line.live.textContent=line.message;phoneSpeech238=null;phoneDialog236.dataset.speaking='false';phoneEffect237.hidden=!line.effect;phoneActions238(line.choices);return true}
+ function phoneAdvance238(){if(phoneFinishSpeech238())return;if(phoneActive237&&phoneChoices236.children.length===1){phoneChoices236.firstElementChild.click();return}if(!phoneActive237)phoneClose236()}
+ function phoneSpeechTick238(dt){const line=phoneSpeech238;if(!line)return;line.wait-=dt;let changed=false;while(line.wait<=0&&line.index<line.chars.length){const char=line.chars[line.index++];line.wait+=char==='…'?.24:/[.!?]/.test(char)?.19:/[,;:]/.test(char)?.10:.026;changed=true}if(line.index>=line.chars.length){phoneFinishSpeech238();return}if(changed)line.live.textContent=line.chars.slice(0,line.index).join('')}
+ function phoneShow236(title,message,choices,who='',effect=''){phoneSpeech238=null;phoneTitle236.textContent=title;phonePortrait237.innerHTML=portrait237(who);phonePortrait237.hidden=!who;phoneEffect237.textContent=effect;phoneEffect237.dataset.gain=String(effect.startsWith('+'));phoneDialog236.hidden=false;phoneButton236.setAttribute('aria-expanded','true');phoneDialog236.dataset.speaking='false';phoneText236.replaceChildren();
+ if(who&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const space=document.createElement('span'),live=document.createElement('span');space.className='fishPhoneTextSpace238';space.textContent=message;space.setAttribute('aria-hidden','true');live.className='fishPhoneTextLive238';live.setAttribute('aria-hidden','true');phoneText236.setAttribute('aria-live','off');phoneText236.setAttribute('aria-label',message);phoneText236.append(space,live);phoneSpeech238={message,chars:Array.from(message),index:0,wait:0,live,choices,effect};phoneDialog236.dataset.speaking='true';phoneEffect237.hidden=true;phoneActions238([{label:'Toucher pour passer le texte',run:phoneFinishSpeech238}]);}
+ else{phoneText236.removeAttribute('aria-label');phoneText236.setAttribute('aria-live','polite');phoneText236.textContent=message;phoneEffect237.hidden=!effect;phoneActions238(choices)}}
  function phoneStart236(){phoneLast236=phoneData237.last||'';phoneClearRing236();phoneClose236(false);phone236.hidden=false;phone236.dataset.muted=String(phoneData237.muted);phoneSkipRoll237=false}
  function phoneStop236(){if(phoneIncoming236?.who==='banker'){phoneData237.queue.unshift(phoneIncoming236);w.saveFish()}phoneClearRing236();phoneClose236(false);phone236.hidden=true}
  function phonePick236(){if(!phoneBag236.length)phoneBag236=calls237.slice();const eligible=phoneBag236.filter(c=>c.who!=='unknown'||Math.random()<.30);if(!eligible.length){phoneBag236=calls237.slice();return phonePick236()}const call=eligible[Math.floor(Math.random()*eligible.length)];phoneBag236.splice(phoneBag236.indexOf(call),1);return call}
  function phoneRingCall237(call){if(!call||phoneData237.muted||phoneIncoming236||!phoneDialog236.hidden)return false;phoneIncoming236=call;phoneRingLeft237=.85;phone236.dataset.ringing='true';phoneRing236.textContent=contacts237[call.who].name+' appelle…';phoneRing236.hidden=false;return true}
  function phoneRoll237(event){if(!focused90||phoneData237.muted||phoneIncoming236||!phoneDialog236.hidden)return;if(phoneSkipRoll237){if(event==='cast')phoneSkipRoll237=false;return}const chance=event==='cast'?.16:event==='bite'?.09:0;if(Math.random()<chance)phoneRingCall237(phonePick236())}
- function phoneTick236(dt){if(phoneIncoming236){phoneRingLeft237-=dt;if(phoneRingLeft237<=0&&phoneDialog236.hidden)phoneAnswer236(phoneIncoming236);return}if(!phoneData237.muted&&phoneDialog236.hidden&&phoneData237.queue.length){const call=phoneData237.queue.shift();if(phoneRingCall237(call))w.saveFish();else phoneData237.queue.unshift(call)}}
+ function phoneTick236(dt){if(phoneSpeech238){phoneSpeechTick238(dt);return}if(phoneIncoming236){phoneRingLeft237-=dt;if(phoneRingLeft237<=0&&phoneDialog236.hidden)phoneAnswer236(phoneIncoming236);return}if(!phoneData237.muted&&phoneDialog236.hidden&&phoneData237.queue.length){const call=phoneData237.queue.shift();if(phoneRingCall237(call))w.saveFish();else phoneData237.queue.unshift(call)}}
  function phoneAnswer236(call){phoneClearRing236();phoneActive237=true;phoneSkipRoll237=true;const c=contacts237[call.who];phoneLast236='Dernier appel : '+c.name;phoneData237.last=phoneLast236;
  const atRisk=['bite','fight'].includes(game92.phase);phoneLoss237=!focusResolved90&&call.who!=='banker'&&((atRisk&&Math.random()<.45)||(!atRisk&&game92.phase==='wait'&&Math.random()<.12));
  let effect='';if(Number.isFinite(call.delta)&&call.delta!==0){stats.coins+=call.delta;effect=(call.delta>0?'+':'−')+Math.abs(call.delta).toLocaleString('fr-FR')+' pièces · Solde : '+stats.coins.toLocaleString('fr-FR');}
@@ -2899,8 +2968,9 @@ function setupExtra82(root,w){
  }
  function phoneBank237(name,cost,balance){const text='Monsieur Théo, vous venez d’acheter « '+name+' » pour '+cost.toLocaleString('fr-FR')+' pièces. Votre solde est de '+balance.toLocaleString('fr-FR')+' pièces. La gestion de votre patrimoine est… fascinante. Vous savez qu’une canne à pêche n’est pas un plan d’épargne ?';phoneData237.queue.push({who:'banker',text});w.saveFish();}
  function phoneIdle236(){phoneShow236('THÉO · TÉLÉPHONE',(phoneLast236||'Aucun appel récent.')+' '+(phoneData237.muted?'Mode Ne pas déranger activé.':'Mode normal · appels autorisés.'),[{label:phoneData237.muted?'Mode normal':'Ne pas déranger',run:()=>{phoneData237.muted=!phoneData237.muted;phone236.dataset.muted=String(phoneData237.muted);phoneButton236.setAttribute('aria-label','Téléphone de Théo'+(phoneData237.muted?' · silencieux':''));w.saveFish();phoneIdle236()}},{label:'Fermer',run:()=>phoneClose236()}])}
- phoneButton236.onclick=()=>{if(!focused90)return;if(!phoneDialog236.hidden){phoneClose236();return}if(phoneIncoming236)phoneAnswer236(phoneIncoming236);else phoneIdle236()};
- phoneDialog236.querySelector('header button').onclick=()=>phoneClose236();
+ phoneButton236.onclick=()=>{if(!focused90)return;if(!phoneDialog236.hidden){phoneAdvance238();return}if(phoneIncoming236)phoneAnswer236(phoneIncoming236);else phoneIdle236()};
+ phoneDialog236.querySelector('header button').onclick=()=>{if(!phoneFinishSpeech238())phoneClose236()};
+ phoneDialog236.addEventListener('click',e=>{if(!e.target.closest('button'))phoneAdvance238()});
  phone236.addEventListener('pointerdown',e=>e.stopPropagation());phone236.addEventListener('click',e=>e.stopPropagation());
  const hud92=document.createElement('div');hud92.className='fishProgress92';hud92.innerHTML='<div class="fishLevel92"><b></b><small><span class="fishCoins233"></span> · <span class="fishExperience233"></span></small></div><div class="fishXP92"><i></i></div><small class="fishSave210" role="status"></small><div class="fishFight92" hidden><div><span>Résistance</span><b></b></div><div class="fishFightBar92"><i></i></div><small></small></div>';panel90.querySelector('.fishHead90').after(hud92);
  const collection92=document.createElement('section');collection92.className='fishCollection92';collection92.innerHTML='<div class="fishTabs92"><button type="button" data-fish-tab="inventory">Inventaire</button><button type="button" data-fish-tab="shop">Magasin</button></div><div class="fishContents92"></div>';panel90.append(collection92);
