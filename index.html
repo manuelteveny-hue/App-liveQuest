@@ -480,6 +480,28 @@ body{background:#060B15}main{padding-top:calc(12px + env(safe-area-inset-top))}m
 #journal81 .journalDiscovery83::before{content:"";width:5px;height:5px;border-radius:50%;background:#A5E1F1;box-shadow:0 0 5px #93DDF188}
 /* V1.84 — rapid landscape taps without Safari double-tap zoom. */
 #coastWidget #landscapeToggle{touch-action:manipulation}
+/* V1.86 — matte maritime atlas, high-contrast collection states */
+#journal81{background:#101E30;color:#F1F5F9;background-attachment:initial}
+#journal81 .journalHeader81{color:#A5BBD0}
+#journal81 h2{color:#F1F5F9}
+#journal81 h3{color:#A5BBD0}
+#journal81 .journalStats81{background:#172739;color:#C1D5E4;box-shadow:none;border:1px solid #2D4056}
+#journal81 .journalProgress83{background:#2D4056}
+#journal81 .journalProgress83 i{background:#90D1EA}
+#journal81 .journalRow81:not(.locked83){background:#253D50;border:1px solid #9BDDF2;box-shadow:none}
+#journal81 .journalRow81:not(.locked83) .journalThumb83{background:#36596D;border:1px solid #527C90;box-shadow:none}
+#journal81 .journalRow81:not(.locked83) b{color:#F1F5F9}
+#journal81 .journalRow81:not(.locked83) small{color:#B9D2E0}
+#journal81 .journalRow81:not(.locked83) .journalThumb83 img,#journal81 .journalRow81:not(.locked83) .journalThumb83 svg{opacity:1;filter:drop-shadow(0 2px 2px #101E3044)}
+#journal81 .journalRow81.locked83{background:#172739;border:1px solid #2A3A4B;box-shadow:none}
+#journal81 .journalRow81.locked83 .journalThumb83{background:#1D2D40;border:1px solid #2A3A4B;box-shadow:none}
+#journal81 .journalRow81.locked83 .journalThumb83 img,#journal81 .journalRow81.locked83 .journalThumb83 svg{filter:grayscale(1) brightness(.93);opacity:.38}
+#journal81 .journalRow81.locked83 b{color:#A1B2C4}
+#journal81 .journalRow81.locked83 small{color:#91A5B9}
+#journal81 .journalDiscovery83{color:#9DDEED}
+#journal81 .journalDiscovery83::before{background:none;box-shadow:none;border-radius:0;width:8px;height:4px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);margin:0 2px 2px 0}
+#journal81 button{background:#172739;color:#D0E8F2;border:1px solid #40576B}
+#journal81 .fishStats83{color:#B9D2E0}
 </style><main><div class="coastWidget" id="coastWidget" data-phase="day"><button type="button" class="landscape" id="landscapeToggle" aria-label="Changer l'heure du paysage"><svg viewBox="0 -40 480 196" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paysage méditerranéen animé"><defs>
 <linearGradient id="sky20" gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2="83"><stop class="skyTop"/><stop offset=".38" class="skyMid38"/><stop offset=".73" class="skyLower38"/><stop offset="1" class="skyBottom"/></linearGradient>
 <linearGradient id="sea20" gradientUnits="userSpaceOnUse" x1="0" y1="83" x2="0" y2="190"><stop class="seaTop"/><stop offset=".26" class="seaMid38"/><stop offset="1" class="seaBottom"/></linearGradient>
