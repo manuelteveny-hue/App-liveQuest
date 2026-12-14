@@ -775,6 +775,8 @@ body{background:#0C1B29}main{padding-top:calc(12px + env(safe-area-inset-top))}m
 #coastWidget .fishPhoneTextLive238{position:absolute;inset:0;white-space:pre-wrap}
 #coastWidget .fishPhoneDialog236[data-speaking="true"] .fishPhoneChoices236 button{color:#e4b79b}
 #coastWidget .fishPhoneDialog236[data-speaking="true"]{cursor:default}
+#coastWidget .fishPhoneDialog236[data-call-ready="true"]{cursor:pointer}
+#coastWidget .fishPhoneDialog236[data-call-ready="true"]::after{content:'Toucher pour raccrocher';display:block;text-align:right;font-size:10px;color:#b9c9c4;padding-top:4px;pointer-events:none}
 #coastWidget .fishPhoneDialog236 header button[hidden],#coastWidget .fishPhoneReply241[hidden]{display:none!important}
 #coastWidget .fishPhoneReply241{margin:7px 0 2px;padding:7px 8px;border-left:2px solid #8eac98;background:#263b48;border-radius:2px;font-size:12px;line-height:1.4;color:#e4ebdf;overflow-wrap:anywhere}
 #coastWidget .fishPhoneReply241 strong{font:700 10px ui-monospace,monospace;letter-spacing:.3px;color:#b8d5b9;margin-right:6px}
@@ -2879,7 +2881,13 @@ function setupExtra82(root,w){
  hippie:{name:'Luna',bg:'#b3bc99',skin:'#dfab86',shade:'#bf8165',hair:'#826047',shirt:'#7c9a83',kind:'hippie'},
  detective:{name:'Inspecteur Morel',bg:'#9ba7ae',skin:'#c99876',shade:'#a66e56',hair:'#4e4b45',shirt:'#4d5967',kind:'detective'},
  charity:{name:'Les Amis de la Planète',bg:'#b9c9a5',skin:'#d6a17f',shade:'#ac7656',hair:'#665042',shirt:'#71975b',kind:'charity'},
- port:{name:'Capitainerie',bg:'#a8b8ba',skin:'#cc9874',shade:'#a66d54',hair:'#65615b',shirt:'#527489',kind:'port'}
+ port:{name:'Capitainerie',bg:'#a8b8ba',skin:'#cc9874',shade:'#a66d54',hair:'#65615b',shirt:'#527489',kind:'port'},
+ brother:{name:'Max · Ton frère',bg:'#a8b9b1',skin:'#d8a17e',shade:'#b67a5e',hair:'#573e31',shirt:'#657c69',kind:'brother'},
+ retired:{name:'Marcel',bg:'#c1b6a4',skin:'#cfaa86',shade:'#ac8063',hair:'#d2c9bb',shirt:'#7b8490',kind:'retired'},
+ boss:{name:'Ancien patron',bg:'#b6b9b9',skin:'#d8a788',shade:'#ad7658',hair:'#454746',shirt:'#536070',kind:'boss'},
+ medium:{name:'Madame Astrale',bg:'#b2a1c0',skin:'#d5a28a',shade:'#ae7968',hair:'#55435c',shirt:'#836b9b',kind:'medium'},
+ cousin:{name:'Romain · Ton cousin',bg:'#c3b9a2',skin:'#d9a782',shade:'#b87a58',hair:'#66503a',shirt:'#a5845a',kind:'cousin'},
+ market:{name:'René · Le poissonnier',bg:'#a7bcc1',skin:'#d2a27b',shade:'#a97758',hair:'#6b5843',shirt:'#5a8695',kind:'market'}
  };
  // Hand-drawn, warm flat-colour busts echo the original angler artwork.
  function portrait237(id){
@@ -2887,7 +2895,7 @@ function setupExtra82(root,w){
    const ink='#493b36',eye='#3c342f',p=(d,fill,stroke=ink,sw=1.5)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"/>',ln=(d,col=ink,sw=1.5)=>p(d,'none',col,sw),el=(x,y,rx,ry,fill)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'"/>',k=c.kind;
    let art='<svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" fill="'+c.bg+'"/>'+el(48,49,35,39,'#ffffff14');
    if(k==='unknown')return art+p('M10 96Q13 75 29 69Q18 60 20 39Q22 12 48 9Q75 12 77 39Q79 60 66 69Q83 77 87 96Z','#2e424e','#26333d',2)+p('M31 29Q48 17 65 29L69 51Q65 67 48 73Q31 67 27 51Z','#1e2b35','#354957',1.8)+ln('M33 78L48 88L64 78','#50616b',2)+el(41,43,2.1,1.3,'#9ba9a6')+el(55,43,2.1,1.3,'#9ba9a6')+'</svg>';
-   if(k==='wife'||k==='hippie')art+=p('M21 39Q16 15 36 11Q55 3 70 17Q80 28 75 51L78 78Q63 86 55 74L28 80Q16 69 21 39Z',c.hair);
+   if(k==='wife'||k==='hippie'||k==='medium')art+=p('M21 39Q16 15 36 11Q55 3 70 17Q80 28 75 51L78 78Q63 86 55 74L28 80Q16 69 21 39Z',c.hair);
    if(k==='mum')art+=el(72,20,11,12,c.hair);
    art+=p('M7 96Q10 79 25 75L38 69L58 69L71 75Q86 80 89 96Z',c.shirt,ink,1.8);
    art+=p('M38 60L37 72Q48 83 59 72L57 60Z',c.skin);
@@ -2896,7 +2904,7 @@ function setupExtra82(root,w){
    const face=k==='mum'?'M28 31Q30 19 48 19Q66 19 69 32L67 51Q65 62 57 67Q48 72 39 67Q29 62 27 50Z':'M28 30Q31 18 48 18Q65 18 69 31L68 49Q66 61 57 66Q48 72 39 66Q29 62 27 49Z';
    art+=p(face,c.skin,ink,1.8);
    art+=p('M62 30Q70 37 67 50Q65 61 57 66Q51 69 47 68Q60 61 61 50Z',c.shade,'none');
-   if(k==='wife'||k==='hippie'){
+   if(k==='wife'||k==='hippie'||k==='medium'){
      art+=p('M25 42Q17 24 32 14Q46 4 63 13Q75 20 71 39Q63 35 58 22Q47 34 31 35L29 48Z',c.hair);
      art+=p('M30 19Q42 10 54 15Q43 18 33 29Z','#8a5843','none');
      art+=ln('M24 39Q22 56 26 67','#9d694f',1.7);
@@ -2929,7 +2937,7 @@ function setupExtra82(root,w){
    }else{
      art+=ln(k==='neighbour'?'M42 60Q48 56 54 59':k==='wife'?'M40 57Q48 65 56 57':'M41 58Q48 63 55 58',k==='wife'?'#98544d':ink,1.6);
    }
-   if(k==='banker'||k==='mum'||k==='detective'||k==='hippie'){
+   if(k==='banker'||k==='mum'||k==='detective'||k==='hippie'||k==='boss'||k==='retired'){
      const glasses=k==='banker'?'#34414a':'#77675e';
      art+='<rect x="30" y="39" width="17" height="11" rx="4" fill="none" stroke="'+glasses+'" stroke-width="1.7"/><rect x="49" y="39" width="17" height="11" rx="4" fill="none" stroke="'+glasses+'" stroke-width="1.7"/>'+ln('M47 43H49M30 42L26 40M66 42L70 40',glasses,1.3);
    }
@@ -2943,6 +2951,12 @@ function setupExtra82(root,w){
    if(k==='detective')art+=p('M34 73L48 92L62 73L55 72L48 79L41 72Z','#b7b7ab')+p('M46 80L50 80L53 94H43Z','#394656',ink,1);
    if(k==='charity')art+=el(68,84,7,7,'#e1e9b9')+ln('M66 88Q60 78 73 79Q73 85 66 88','#4d7447',2);
    if(k==='port')art+=p('M25 30Q24 10 49 10Q70 10 71 30Z','#4a6074')+p('M23 29Q49 24 72 29L79 33H24Z','#314558');
+   if(k==='brother')art+=p('M24 28Q24 10 46 8Q62 8 71 25L71 32L25 32Z','#65776c')+ln('M30 17L58 17','#a4b09b',2);
+   if(k==='retired')art+=ln('M32 51L35 53M63 51L60 53M34 59L39 61M62 59L57 61','#9d7866',1.5)+p('M30 73L48 88L66 73L61 94H35Z','#c6bdab');
+   if(k==='boss')art+=p('M36 72L48 92L60 72L54 73L48 80L42 73Z','#eee5d7')+p('M46 80L50 80L53 94H43Z','#557687',ink,1);
+   if(k==='medium')art+=p('M23 27Q48 20 73 27L72 31Q48 25 24 31Z','#9878a8')+el(48,85,4,5,'#e1c383')+el(48,29,2.4,2.4,'#e1c383');
+   if(k==='cousin')art+=ln('M38 75Q48 87 58 75','#ecd49c',2)+el(48,85,2.5,3,'#e4be6c');
+   if(k==='market')art+=p('M25 30Q24 10 49 10Q70 10 71 30Z','#e4dfce')+p('M23 29Q49 24 72 29L79 33H24Z','#668693')+p('M33 76L36 96H60L63 76L57 76L55 82H41L39 76Z','#d4e0dc');
    return art+'</svg>';
  }
  const calls237=[
@@ -3048,6 +3062,37 @@ function setupExtra82(root,w){
  {"id":"port_2","who":"port","text":"On a trouvé trois bottes gauches dans les objets perdus. Je commence à avoir des questions.","reply":"Moi aussi."},
  {"id":"port_3","who":"port","text":"Le concours de pêche du village commence bientôt. Gérard s’est déjà proclamé vainqueur.","reply":"Ça ne m’étonne pas."},
  {"id":"port_4","who":"port","text":"La machine à café fonctionne enfin. Elle n’accepte que les pièces de vingt, allez comprendre.","reply":"J’arrive au port !"}
+,
+ {"id":"brother_243_0","who":"brother","text":"Les mouettes se regroupent toujours près des ports. Tu trouves ça normal, toi ? Elles surveillent quelque chose.","reply":"Ou elles ont faim."},
+ {"id":"brother_243_1","who":"brother","text":"J’ai mis du papier aluminium sur le routeur. Depuis, Internet marche moins bien. C’est la preuve.","reply":"La preuve de quoi ?"},
+ {"id":"brother_243_2","who":"brother","text":"Un pigeon m’a suivi pendant trois rues. Je change d’itinéraire demain.","reply":"C’est un pigeon, Max."},
+ {"id":"brother_243_3","who":"brother","text":"Toutes les sardines d’une boîte regardent dans le même sens. Coïncidence ?","reply":"Oui, Max."},
+ {"id":"brother_243_4","who":"brother","text":"N’utilise plus le mot mouette au téléphone. Dis plutôt le personnel aérien.","reply":"D’accord, le personnel…"},
+ {"id":"retired_243_5","who":"retired","text":"En 1978, j’ai sorti un thon de 80 kilos. À mains nues, mon petit.","reply":"Sacré Marcel."},
+ {"id":"retired_243_6","who":"retired","text":"En 1978, mon thon faisait 120 kilos. On avait dû appeler deux voisins.","reply":"Ça grandit, les souvenirs."},
+ {"id":"retired_243_7","who":"retired","text":"Je t’ai déjà raconté 1978 ? Le thon faisait 200 kilos, et il pleuvait horizontalement.","reply":"Oui, un peu."},
+ {"id":"retired_243_8","who":"retired","text":"En 1978, ce thon était presque aussi grand que le bateau. Enfin, c’était un petit bateau.","reply":"Évidemment."},
+ {"id":"retired_243_9","who":"retired","text":"Le secret de la pêche, c’est la patience. Et une bonne chaise. Surtout la chaise.","reply":"Je note, Marcel."},
+ {"id":"boss_243_10","who":"boss","text":"Théo ! Il reste un poste au bureau. On a remplacé la machine à café, tu vas adorer.","reply":"Je suis très bien en mer."},
+ {"id":"boss_243_11","who":"boss","text":"Tu peux revenir juste pour une petite réunion ? Elle devrait durer trois heures.","reply":"Non merci."},
+ {"id":"boss_243_12","who":"boss","text":"Tu avais un potentiel énorme en tableur. Ça me fait mal de te savoir sur un bateau.","reply":"Je m’en remettrai."},
+ {"id":"boss_243_13","who":"boss","text":"Nous avons instauré le vendredi décontracté. Tu pourrais venir avec ton pull de marin.","reply":"Je préfère le bateau."},
+ {"id":"boss_243_14","who":"boss","text":"On pourrait te proposer un poste de responsable des responsables.","reply":"C’est gentil, mais non."},
+ {"id":"medium_243_15","who":"medium","text":"Je ressens une grande étendue d’eau autour de vous. Vous êtes peut-être près de la mer ?","reply":"Impressionnant."},
+ {"id":"medium_243_16","who":"medium","text":"Je prédis que vous avez déjà perdu un poisson. Mes cartes sont très formelles.","reply":"Ah, quelle surprise."},
+ {"id":"medium_243_17","who":"medium","text":"Je vois un objet ancien au fond de l’eau. Quelque chose qui ressemble à une chaussure.","reply":"Une botte, peut-être ?"},
+ {"id":"medium_243_18","who":"medium","text":"Les astres indiquent une nuit après le coucher du soleil. Soyez prêt.","reply":"Je m’organise."},
+ {"id":"medium_243_19","who":"medium","text":"Je viens de prédire notre conversation. Elle devait commencer par allô.","reply":"Incroyable."},
+ {"id":"cousin_243_20","who":"cousin","text":"J’ai une idée de génie : des sardines en abonnement mensuel. Aucun poisson frais, juste des promesses.","reply":"Je vais passer."},
+ {"id":"cousin_243_21","who":"cousin","text":"J’ai investi dans un parking pour bateaux volants. Le marché est encore vierge.","reply":"Je comprends pourquoi."},
+ {"id":"cousin_243_22","who":"cousin","text":"On pourrait lancer une monnaie basée sur la valeur des bottes gauches. Je t’explique le modèle ?","reply":"Non, merci."},
+ {"id":"cousin_243_23","who":"cousin","text":"J’ai acheté une formation pour apprendre à vendre des formations. Je suis presque rentable.","reply":"Presque, alors."},
+ {"id":"cousin_243_24","who":"cousin","text":"Tu fournis les poissons, je fournis le logo. On partage à 80-20, évidemment pour moi.","reply":"À bientôt, Romain."},
+ {"id":"market_243_25","who":"market","text":"Le cours de la sardine est nerveux ce matin. Les acheteurs paniquent. Moi, je bois mon café.","reply":"Garde ton calme, René."},
+ {"id":"market_243_26","who":"market","text":"Le homard, c’est le pétrole de la mer. Enfin, avec des pinces.","reply":"Ah, d’accord."},
+ {"id":"market_243_27","who":"market","text":"Un client m’a demandé si mes poissons étaient élevés en plein air. J’ai dit en pleine eau.","reply":"Bien joué."},
+ {"id":"market_243_28","who":"market","text":"Le marché ouvre dans une heure. J’ai déjà trois restaurateurs qui se disputent une dorade.","reply":"Ça promet."},
+ {"id":"market_243_29","who":"market","text":"Ne brade jamais tes belles prises, Théo. Un bon poissonnier connaît la valeur d’un poisson.","reply":"Je retiens."}
  ];
  const phoneArcs242={"inquiry":{"gap":10,"start":5,"who":"detective","parts":[["Bonjour, inspecteur Morel. Un cargo nommé L’Étoile du Nord a disparu des registres. Vous l’avez aperçu au large ?","Non, rien vu."],["Le cargo a envoyé un dernier message radio : « Nous sommes arrivés hier. » Pourtant il était encore au port. Étrange, non ?","Très étrange, oui."],["J’ai retrouvé une photo du navire prise il y a trente ans. Même nom, même capitaine. Je vérifie les archives.","Tenez-moi au courant."],["Un veilleur du port a vu une coque sans lumière traverser la brume. Si vous voyez quelque chose, ne vous approchez pas.","D’accord, inspecteur."],["Le dossier vient d’être classé. Ordre de la direction. Officieusement, je continue. Gardez les yeux ouverts.","Je resterai prudent."]]},"neighbour":{"gap":17,"start":9,"who":"neighbour","parts":[["Dis, Théo, ma femme t’a prêté un pull ? J’ai trouvé un de tes vieux trucs dans notre entrée. Enfin, c’est sûrement le vent.","Ah… possible."],["Tu connais bien le parfum de ma femme ? Elle dit que tu lui as conseillé le même. C’est drôle, non ?","Euh… oui."],["Elle est rentrée du marché avec du poisson. Elle assure que c’est toi qui le lui as donné. Tu es bien serviable.","Entre voisins, hein."],["J’ai retrouvé un message qui disait « à demain, capitaine ». Elle m’a dit que c’était pour le club de voile. Elle ne fait pas de voile.","Ah… d’accord."],["Théo, on prendra un café au port un de ces jours. J’ai quelques questions. Rien de grave. Enfin, je crois.","Je te rappelle."],["Finalement, je ne veux pas savoir. Mais si tu retrouves mon pull bleu, j’aimerais bien le récupérer.","Entendu."]]},"hippie":{"gap":9,"start":7,"who":"hippie","parts":[["Théo, les anciens du port parlent d’un navire qui apparaît la nuit, sans équipage. Tu devrais regarder au loin.","Oui, bien sûr…"],["J’ai recoupé les témoignages. Les mêmes lumières reviennent toujours près des bateaux fantômes. Les aliens, je te dis !","Luna, sérieusement…"],["Un marin m’a juré qu’une soucoupe avait survolé son bateau. Il a arrêté de boire depuis. C’est dire.","Ou justement…"],["Si tu aperçois quelque chose d’étrange cette nuit, ne te moque plus de moi. Promis ?","Promis, Luna."]]}};
  const phoneChains239={"keys":[["wife","Au fait, les clés que je cherchais étaient les tiennes."],["wife","Et je viens de les laisser à l’intérieur. On en reparle quand tu rentres."]],"wife_dog":[["wife","Petit détail : Capitaine est en fait le chien du voisin."],["wife","Le voisin est venu le récupérer. Je garde son panier, au cas où."]],"wife_remote":[["wife","J’ai retrouvé la télécommande. Dans le frigo. Ne pose pas de questions."]],"mum_phone":[["mum","Ah, c’était la mémoire du téléphone. J’ai effacé une photo de ton père, il ne saura jamais."],["mum","Attends, comment on récupère une photo effacée ?"]],"mum_soup":[["mum","Prends aussi une louche. Et ton pull. Surtout ton pull."]],"gerard_gull":[["gerard","Je l’ai retrouvée ! Elle a ramené des copines."],["gerard","Je négocie avec elles. Je crois que je vais perdre le deuxième sandwich."]],"gerard_secret":[["gerard","J’ai retrouvé le lieu sur la carte !"],["gerard","Ah non, c’est le parking du supermarché."]],"neighbour_delivery":[["neighbour","Le colis miaule. C’est ton chat qui est assis sur le carton."],["neighbour","Je vais lui facturer un loyer."]],"neighbour_garden":[["neighbour","Le tunnel débouche sous mon barbecue. Je demande une expertise."]],"mechanic_manual":[["mechanic","Ne touche finalement pas au bouton rouge. Je lis la page suivante."],["mechanic","C’est le klaxon. Désolé du dérangement."]],"unknown_future":[["unknown","Pardon, j’ai oublié de préciser : l’inscription devrait être sur la botte gauche."],["unknown","Je viens de retrouver le registre. Il date de 1972. Je vous rappellerai si j’en sais plus."]],"unknownwrong":[["unknown","Pardon, c’est encore moi. Le bateau que je cherchais n’a finalement jamais quitté le port."]]};
@@ -3064,7 +3109,7 @@ function setupExtra82(root,w){
  const phoneRange239=(min,max)=>min+Math.random()*(max-min);
  function phoneSchedule239(){phoneDelay239=phoneBurst239.length?phoneRange239(4,7):phoneRange239(20,36);phoneGap239=phoneBurst239.length?phoneDelay239:12;}
  function phoneClearRing236(){phoneIncoming236=null;phoneRingLeft237=0;phone236.dataset.ringing='false';phoneRing236.hidden=true;phoneRing236.textContent='';phoneButton236.setAttribute('aria-label','Téléphone de Théo'+(phoneData237.muted?' · silencieux':''))}
- function phoneClose236(resume=true,automatic=false){if(resume&&phoneActive237&&!automatic)return;phoneConversation241=null;phoneReplyBox241.hidden=true;phoneReplyText241.textContent='';phoneCloseButton241.hidden=false;phoneCloseButton241.disabled=false;phoneDialog236.dataset.callActive='false';const wasActive=phoneActive237,lost=phoneLoss237;if(resume&&wasActive)phoneSchedule239();phoneSpeech238=null;phoneDialog236.dataset.speaking='false';phoneLoss237=false;phoneActive237=false;phoneDialog236.hidden=true;phoneButton236.setAttribute('aria-expanded','false');phoneChoices236.replaceChildren();if(resume&&lost&&focused90&&!focusResolved90){finish92('escape');say90('Oh non ! Le poisson s’est échappé pendant l’appel.');} }
+ function phoneClose236(resume=true,automatic=false){if(resume&&phoneActive237&&!automatic)return;phoneConversation241=null;phoneReplyBox241.hidden=true;phoneReplyText241.textContent='';phoneCloseButton241.hidden=false;phoneCloseButton241.disabled=false;phoneDialog236.dataset.callActive='false';phoneDialog236.dataset.callReady='false';const wasActive=phoneActive237,lost=phoneLoss237;if(resume&&wasActive)phoneSchedule239();phoneSpeech238=null;phoneDialog236.dataset.speaking='false';phoneLoss237=false;phoneActive237=false;phoneDialog236.hidden=true;phoneButton236.setAttribute('aria-expanded','false');phoneChoices236.replaceChildren();if(resume&&lost&&focused90&&!focusResolved90){finish92('escape');say90('Oh non ! Le poisson s’est échappé pendant l’appel.');} }
  function phoneActions238(choices){phoneChoices236.replaceChildren();for(const choice of choices){const btn=document.createElement('button');btn.type='button';btn.textContent=choice.label;btn.onclick=choice.run;phoneChoices236.append(btn)}}
  function phoneReply241(call){
  if(call.reply)return call.reply;
@@ -3077,14 +3122,14 @@ function setupExtra82(root,w){
  const fallback={wife:['Oui, je te rappelle.','Ah d’accord, bisous.','Tu abuses un peu.'],mum:['Oui maman.','D’accord, promis.'],gerard:['Ah bon ?','Sacré Gérard.','N’importe quoi…'],neighbour:['Ah, désolé.','Je vois ça en rentrant.'],mechanic:['Ok, bien reçu.','Merci, je te rappelle.'],banker:['Oui, je suis au courant.','Bon, d’accord.'],unknown:['Euh… allô ?','Très bien…']};
  const pool=fallback[call.who]||['D’accord.'];return pool[Math.floor(Math.random()*pool.length)];
  }
- function phoneFinishSpeech238(){const line=phoneSpeech238;if(!line)return false;line.live.textContent=line.message;phoneScrollBottom242();phoneSpeech238=null;phoneDialog236.dataset.speaking='false';if(phoneConversation241){const c=phoneConversation241;if(c.stage==='caller'){phoneEffect237.hidden=!line.effect;phoneScrollBottom242();c.stage='pause';c.wait=.75}else if(c.stage==='reply'){c.stage='hangup';c.wait=1.05}return true}phoneEffect237.hidden=!line.effect;phoneActions238(line.choices);return true}
- function phoneAdvance238(){if(phoneActive237||phoneSpeech238)return;if(!phoneDialog236.hidden)phoneClose236()}
+ function phoneFinishSpeech238(){const line=phoneSpeech238;if(!line)return false;line.live.textContent=line.message;phoneScrollBottom242();phoneSpeech238=null;phoneDialog236.dataset.speaking='false';if(phoneConversation241){const c=phoneConversation241;if(c.stage==='caller'){phoneEffect237.hidden=!line.effect;phoneScrollBottom242();c.stage='pause';c.wait=.75}else if(c.stage==='reply'){c.stage='ready';c.wait=0;phoneDialog236.dataset.callReady='true';phoneCloseButton241.hidden=false;phoneCloseButton241.disabled=false;if(c.tip){phoneData237.tip=true;w.saveFish()}}return true}phoneEffect237.hidden=!line.effect;phoneActions238(line.choices);return true}
+ function phoneAdvance238(){if(phoneSpeech238)return;if(phoneActive237){if(phoneConversation241?.stage==='ready')phoneClose236(true,true);return}if(!phoneDialog236.hidden)phoneClose236()}
  function phoneSpeechTick238(dt){const line=phoneSpeech238;if(!line)return;line.wait-=dt;let changed=false;while(line.wait<=0&&line.index<line.chars.length){const char=line.chars[line.index++];line.wait+=char==='…'?.24:/[.!?]/.test(char)?.19:/[,;:]/.test(char)?.10:.026;changed=true}if(line.index>=line.chars.length){phoneFinishSpeech238();return}if(changed){line.live.textContent=line.chars.slice(0,line.index).join('');phoneScrollBottom242()}}
  function phoneWrite241(message,live,choices=[],effect=''){phoneSpeech238={message,chars:Array.from(message),index:0,wait:0,live,choices,effect};phoneDialog236.dataset.speaking='true';if(matchMedia('(prefers-reduced-motion: reduce)').matches)phoneFinishSpeech238()}
- function phoneShow236(title,message,choices,who='',effect=''){phoneSpeech238=null;phoneTitle236.textContent=title;phonePortrait237.innerHTML=portrait237(who);phonePortrait237.hidden=!who;phoneEffect237.textContent=effect;phoneEffect237.dataset.gain=String(effect.startsWith('+'));phoneDialog236.hidden=false;phoneButton236.setAttribute('aria-expanded','true');phoneDialog236.dataset.speaking='false';phoneDialog236.dataset.callActive=String(phoneActive237);phoneCloseButton241.hidden=phoneActive237;phoneCloseButton241.disabled=phoneActive237;phoneReplyBox241.hidden=true;phoneReplyText241.textContent='';phoneText236.replaceChildren();phoneScroll242.scrollTop=0;
+ function phoneShow236(title,message,choices,who='',effect=''){phoneSpeech238=null;phoneTitle236.textContent=title;phonePortrait237.innerHTML=portrait237(who);phonePortrait237.hidden=!who;phoneEffect237.textContent=effect;phoneEffect237.dataset.gain=String(effect.startsWith('+'));phoneDialog236.hidden=false;phoneButton236.setAttribute('aria-expanded','true');phoneDialog236.dataset.speaking='false';phoneDialog236.dataset.callActive=String(phoneActive237);phoneDialog236.dataset.callReady='false';phoneCloseButton241.hidden=phoneActive237;phoneCloseButton241.disabled=phoneActive237;phoneReplyBox241.hidden=true;phoneReplyText241.textContent='';phoneText236.replaceChildren();phoneScroll242.scrollTop=0;
  if(who&&phoneActive237){const space=document.createElement('span'),live=document.createElement('span');space.className='fishPhoneTextSpace238';space.textContent=message;space.setAttribute('aria-hidden','true');live.className='fishPhoneTextLive238';live.setAttribute('aria-hidden','true');phoneText236.setAttribute('aria-live','off');phoneText236.setAttribute('aria-label',message);phoneText236.append(space,live);phoneEffect237.hidden=true;phoneChoices236.replaceChildren();phoneWrite241(message,live,[],effect)}
  else{phoneText236.removeAttribute('aria-label');phoneText236.setAttribute('aria-live','polite');phoneText236.textContent=message;phoneEffect237.hidden=!effect;phoneActions238(choices)}}
- function phoneConversationTick241(dt){const c=phoneConversation241;if(!c)return false;if(phoneSpeech238){phoneSpeechTick238(dt);return true}c.wait-=dt;if(c.wait>0)return true;if(c.stage==='pause'){c.stage='reply';phoneReplyBox241.hidden=false;phoneReplyText241.textContent='';phoneScrollBottom242();phoneWrite241(c.reply,phoneReplyText241)}else if(c.stage==='hangup'){if(c.tip){phoneData237.tip=true;w.saveFish()}phoneClose236(true,true)}return true}
+ function phoneConversationTick241(dt){const c=phoneConversation241;if(!c)return false;if(phoneSpeech238){phoneSpeechTick238(dt);return true}if(c.stage==='ready')return true;c.wait-=dt;if(c.wait>0)return true;if(c.stage==='pause'){c.stage='reply';phoneReplyBox241.hidden=false;phoneReplyText241.textContent='';phoneScrollBottom242();phoneWrite241(c.reply,phoneReplyText241)}return true}
  function phoneStart236(){phoneLast236=phoneData237.last||'';phoneClearRing236();phoneClose236(false);phone236.hidden=false;phone236.dataset.muted=String(phoneData237.muted);phoneSkipRoll237=false;phoneBurst239=[];phoneDelay239=phoneRange239(9,15);phoneGap239=8}
  function phoneStop236(){if(phoneIncoming236?.who==='banker'){phoneData237.queue.unshift(phoneIncoming236);w.saveFish()}phoneClearRing236();phoneClose236(false);phoneBurst239=[];phone236.hidden=true}
  function phoneAffordable240(call){return !!call&&(!Number.isFinite(call.delta)||call.delta>=0||stats.coins>=-call.delta)}
@@ -3104,7 +3149,7 @@ function setupExtra82(root,w){
  function phonePraise242(name,amount,kind){if(phoneStory242.count<phoneStory242.nextBank||phoneData237.queue.some(c=>c.praise)||phoneData237.queue.length>2)return;if(kind==='sale'&&amount<40)return;const value=amount.toLocaleString('fr-FR'),messages=kind==='sale'?['Monsieur Théo ! Une vente à '+value+' pièces. Quel flair ! Nous sommes très fiers de vous compter parmi nos meilleurs clients.','Cher monsieur, '+value+' pièces de rentrée ! Vous avez un talent remarquable pour faire fructifier vos sardines.']:['Monsieur Théo ! On m’a parlé de votre prise : '+name+'. Un véritable entrepreneur des mers !','Quelle pêche, monsieur Théo ! '+name+' ! Je savais que nous avions misé sur le bon capitaine.'];phoneData237.queue.push({who:'banker',text:messages[Math.floor(Math.random()*messages.length)],reply:'Merci, c’est gentil.',praise:true});phoneStory242.nextBank=phoneStory242.count+5;w.saveFish()}
  function phoneIdle236(){phoneShow236('THÉO · TÉLÉPHONE',(phoneLast236||'Aucun appel récent.')+' '+(phoneData237.muted?'Mode Ne pas déranger activé.':'Mode normal · appels autorisés.'),[{label:phoneData237.muted?'Mode normal':'Ne pas déranger',run:()=>{phoneData237.muted=!phoneData237.muted;if(phoneData237.muted){phoneBurst239=[];phoneSchedule239()}else{phoneDelay239=phoneRange239(9,15);phoneGap239=8}phone236.dataset.muted=String(phoneData237.muted);phoneButton236.setAttribute('aria-label','Téléphone de Théo'+(phoneData237.muted?' · silencieux':''));w.saveFish();phoneIdle236()}},{label:'Fermer',run:()=>phoneClose236()}])}
  phoneButton236.onclick=()=>{if(!focused90)return;if(!phoneDialog236.hidden){phoneAdvance238();return}if(phoneIncoming236)phoneAnswer236(phoneIncoming236);else phoneIdle236()};
- phoneCloseButton241.onclick=()=>{if(!phoneActive237&&!phoneSpeech238)phoneClose236()};
+ phoneCloseButton241.onclick=()=>phoneAdvance238();
  phoneDialog236.addEventListener('click',e=>{if(!e.target.closest('button'))phoneAdvance238()});
  phone236.addEventListener('pointerdown',e=>e.stopPropagation());phone236.addEventListener('click',e=>e.stopPropagation());
  const hud92=document.createElement('div');hud92.className='fishProgress92';hud92.innerHTML='<div class="fishLevel92"><b></b><small><span class="fishCoins233"></span> · <span class="fishExperience233"></span></small></div><div class="fishXP92"><i></i></div><small class="fishSave210" role="status"></small><div class="fishFight92" hidden><div><span>Résistance</span><b></b></div><div class="fishFightBar92"><i></i></div><small></small></div>';panel90.querySelector('.fishHead90').after(hud92);
