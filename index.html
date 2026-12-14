@@ -3506,7 +3506,19 @@ function setupExtra82(root,w){
   const ns264='http://www.w3.org/2000/svg',g264=document.createElementNS(ns264,'g');g264.setAttribute('class','shopGesture264');
   const patch264=document.createElementNS(ns264,'image'),arm264=document.createElementNS(ns264,'image');
   for(const el of [patch264,arm264]){el.setAttribute('x','415');el.setAttribute('y','245');el.setAttribute('width','105');el.setAttribute('height','94')}
-  patch264.setAttribute('href',gestureAsset264.patch);arm264.setAttribute('href',gestureAsset264.arm);arm264.setAttribute('class','shopArm264');g264.append(patch264,arm264);speech256.insertBefore(g264,speech256.lastElementChild);
+  patch264.setAttribute('href',gestureAsset264.patch);arm264.setAttribute('href',gestureAsset264.arm);arm264.setAttribute('class','shopArm264');
+  // The sleeve is behind the original coat: keep the pivot covered at every angle.
+  const svgEl265=(tag,attrs)=>{const el=document.createElementNS(ns264,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
+  const defs265=speech256.querySelector('defs');
+  const coatClip265=svgEl265('clipPath',{id:'shopCoatFront265',clipPathUnits:'userSpaceOnUse'});
+  coatClip265.append(svgEl265('path',{d:'M389 258H409Q406 268 414 279Q423 290 428 306Q434 320 439 338L448 388H389Z'}));
+  const armClip265=svgEl265('clipPath',{id:'shopArmBehind265',clipPathUnits:'userSpaceOnUse'});
+  armClip265.append(svgEl265('path',{d:'M411 215H610V450H439L434 342Q429 322 424 305Q420 291 413 280L410 265Z'}));
+  defs265.append(coatClip265,armClip265);
+  const joint265=svgEl265('path',{d:'M416 284Q425 286 432 293Q442 299 443 307Q443 317 433 326L423 318Z',fill:'#f9ba0b'});
+  const armLayer265=svgEl265('g',{'clip-path':'url(#shopArmBehind265)'});armLayer265.append(arm264);
+  const coat265=svgEl265('g',{'clip-path':'url(#shopCoatFront265)'});coat265.append(svgEl265('use',{href:'#shopSource257'}));
+  g264.append(patch264,joint265,armLayer265,coat265);speech256.insertBefore(g264,speech256.lastElementChild);
  }
  portVisual251.append(speech256);
 
