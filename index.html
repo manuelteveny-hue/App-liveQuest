@@ -438,6 +438,10 @@ body{background:#060B15}main{padding-top:calc(12px + env(safe-area-inset-top))}m
 #journal81 .journalRow81{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #d8c49b22}#journal81 .journalRow81 img{width:58px;height:44px;object-fit:contain}#journal81 .journalRow81 small{display:block;color:#9daac0;font-size:11px}
 #journal81 button{background:transparent;color:#D8C49B;border:1px solid #d8c49b44}#journal81 .journalHeader81{display:flex;align-items:center;justify-content:space-between;gap:10px}#journal81 .journalHeader81 button{min-height:44px}#journal81 .journalStats81{font-size:13px;color:#c5cfdb;border-bottom:1px solid #d8c49b33;padding:12px 0}
 @media(prefers-reduced-motion:reduce){#journalOpen81 svg{animation:none!important;transition:none}}
+/* V1.80 — keep the landscape visually unchanged during touch interaction */
+#coastWidget #landscapeToggle{-webkit-tap-highlight-color:transparent;appearance:none;-webkit-appearance:none}
+#coastWidget #landscapeToggle:active{opacity:1!important;filter:none!important;box-shadow:none!important}
+#coastWidget #landscapeToggle:focus:not(:focus-visible){outline:none}
 </style><main><div class="coastWidget" id="coastWidget" data-phase="day"><button type="button" class="landscape" id="landscapeToggle" aria-label="Changer l'heure du paysage"><svg viewBox="0 -40 480 196" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paysage méditerranéen animé"><defs>
 <linearGradient id="sky20" gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2="83"><stop class="skyTop"/><stop offset=".38" class="skyMid38"/><stop offset=".73" class="skyLower38"/><stop offset="1" class="skyBottom"/></linearGradient>
 <linearGradient id="sea20" gradientUnits="userSpaceOnUse" x1="0" y1="83" x2="0" y2="190"><stop class="seaTop"/><stop offset=".26" class="seaMid38"/><stop offset="1" class="seaBottom"/></linearGradient>
