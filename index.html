@@ -1254,6 +1254,11 @@ button.del,#quests button.del,#tasks button.del{background:transparent;color:var
 .ring{background:conic-gradient(var(--lq-accent) var(--pct),var(--lq-divider) 0)}
 .ring>div{background:var(--lq-surface)}
 #refreshDash,.notification-card button#notify,.coastMeta button,.marineTest70 button,.marineTest70 a,.reminderPeek,.agendaStorageActions110 button{background:var(--lq-raised);color:var(--lq-active);border:1px solid var(--lq-border)}
+/* Quiet secondary landscape controls; retain their original hit areas. */
+#coastWidget .coastMeta :is(#coastAuto,#coastPause){background:#ffffff06;color:var(--lq-muted);border:1px solid #ffffff0d;box-shadow:none}
+#coastWidget .coastMeta :is(#coastAuto,#coastPause)[aria-pressed="true"]{background:#ffffff09;color:var(--lq-active);border-color:#ffffff20}
+#coastWidget .coastMeta :is(#coastAuto,#coastPause):active{background:#ffffff12}
+#coastWidget .coastMeta :is(#coastAuto,#coastPause):focus-visible{outline:2px solid var(--lq-accent);outline-offset:2px}
 .notification-icon{background:var(--lq-raised)}
 #homeReminder102 #reminderPeek{background:transparent;border:0}
 #reminderArchive105,#reminderArchiveList105 .agendaLine102{background:var(--lq-inset);border-color:var(--lq-border)}
