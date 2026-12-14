@@ -2389,4 +2389,19 @@ function startRescue69(){
  setInterval(()=>{const now=performance.now();if(mode!=='cycle'||document.hidden||root.hidden||root.classList.contains('paused')||!visible){last=0;return}if(last)elapsed+=Math.min(2,(now-last)/1000);last=now;if(elapsed>=stages[stage][1]){elapsed=0;stage=(stage+1)%stages.length;layout=1-layout;setLayout();paint()}},1000);
  paint();
 })();
+
+/* Private agenda links: fragment payload stays on the user's device. */
+(function agendaImport100(){
+ function readImport(){
+  const raw=new URLSearchParams(location.hash.slice(1)).get('agendaImport');if(!raw)return;
+  let items;try{items=JSON.parse(raw)}catch{return}if(!Array.isArray(items)||!items.length||items.length>20)return;
+  const valid=items.every(x=>x&&typeof x.t==='string'&&x.t.trim().length>0&&x.t.length<=180&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x.date)&&Number.isFinite(new Date(x.date).getTime())&&Number.isInteger(x.before)&&x.before>=0&&x.before<=1440);if(!valid)return;
+  const clear=()=>history.replaceState(null,'',location.pathname+location.search);
+  const label=items.map(x=>new Date(x.date).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+' · '+x.t+' · rappel '+x.before+' min avant').join('\n');
+  if(!confirm('Ajouter ces rendez-vous et rappels à LiveQuest ?\n\n'+label)){clear();return}
+  for(const x of items){const t=x.t.trim(),date=x.date,at=new Date(date).getTime()-x.before*60000,body=t+' · rendez-vous dans '+x.before+' min';if(!s.events.some(e=>e.t===t&&e.date===date))s.events.push({t,date});if(!s.reminders.some(e=>e.at===at&&e.body===body))s.reminders.push({id:'agenda-'+at+'-'+Math.random().toString(36).slice(2),body,at,sent:false})}
+  save();clear();reminderList();calendarSelect96(items[0].date.slice(0,10));view('agenda');catchup();
+ }
+ window.addEventListener('hashchange',readImport);setTimeout(readImport,0);
+})();
 </script></html>
