@@ -1232,7 +1232,6 @@ body.fishingOnly207 main{padding-bottom:20px}
 /* V2.33 — shared travel-journal palette. Chrome only; no storage or artwork changes. */
 :root{--lq-bg:#080F20;--lq-dashboard:#0C1B29;--lq-surface:#142440;--lq-inset:#0C172B;--lq-raised:#1B3155;--lq-border:#304A75;--lq-divider:#293B59;--lq-text:#F4F7FC;--lq-muted:#91A4C3;--lq-accent:#6099EE;--lq-active:#DCE7FA;--lq-selected:#233C61}
 body{background:var(--lq-bg);color:var(--lq-text)}
-html body.professional{background:var(--lq-bg)!important}
 .card,.metrics button,.focusCard,.hero,#quests,#tasks,#agenda,#goals,#notes{background:var(--lq-surface);border:1px solid var(--lq-border);color:var(--lq-text);box-shadow:none}
 small,.metrics span,#quests small,#tasks small,.focusText p{color:var(--lq-muted)}
 strong,h1,h2{color:var(--lq-text)}
@@ -1272,16 +1271,8 @@ button.del,#quests button.del,#tasks button.del{background:transparent;color:var
 #coastWidget .fishXP92,#coastWidget .fishFightBar92{background:var(--lq-divider)}
 #coastWidget .fishXP92 i{background:var(--lq-accent)}
 #coastWidget .fishHint90,#coastWidget .fishContents92 h4{color:var(--lq-muted)}
-/* Workspace injects its own CSS later; scope the overrides to its UI. */
-#ologram{--og-bg:var(--lq-surface)!important;--og-border:var(--lq-border)!important;--og-text:var(--lq-text)!important;color:var(--lq-text)!important}
-#ologram :is(.og-card,.og-metric,.og-dashboard-summary button,.og-priority-project,.og-quick-grid button,.rec-entry,.rec-kpi){background:var(--lq-surface)!important;border-color:var(--lq-border)!important;color:var(--lq-text)!important}
-#ologram .og-brand{background:var(--lq-inset)!important;border-color:var(--lq-border)!important;color:var(--lq-text)!important}
-#ologram :is(.og-nav button,.og-dash-tabs button,.og-primary,.og-active){background:var(--lq-raised)!important;color:var(--lq-active)!important;border-color:var(--lq-border)!important}
-#ologram :is(.og-nav button.og-active,.og-dash-tabs button.og-active,.og-primary){border-color:var(--lq-accent)!important;color:var(--lq-text)!important}
-#ologram :is(input,textarea,select){background:var(--lq-inset)!important;color:var(--lq-text)!important;border-color:var(--lq-border)!important;color-scheme:dark}
-#ologram .og-row{border-color:var(--lq-divider)!important}
-#ologram .og-progress-track{background:var(--lq-divider)!important}
-
+/* Ologram is a separate monochrome workspace. Let its own original styles win. */
+html body.professional{background:#000!important;color:#fff;--lq-bg:#000;--lq-dashboard:#080808;--lq-surface:#101010;--lq-inset:#080808;--lq-raised:#181818;--lq-border:#333333;--lq-divider:#282828;--lq-text:#FFFFFF;--lq-muted:#A1A1A1;--lq-accent:#EEEEEE;--lq-active:#EFEFEF;--lq-selected:#303030}
 
 /* V2.34 — journal base, separate cockpit, original calendar and pinned-goal designs. */
 #homeView .cockpit234{background:var(--lq-dashboard);border:1px solid #293B59;border-radius:20px;margin:16px -4px;padding:12px;min-width:0}
