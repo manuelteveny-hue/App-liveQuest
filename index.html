@@ -4451,12 +4451,12 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    // Refer to the live coastal scene, not a second copy of the sun, weather or sea.
    // Source elements stay in their original SVG, so updateCoast keeps driving them.
    const direct=(selector)=>Array.from(svg.children).find(e=>e.matches(selector)),use=(selector,key)=>harborUse283(direct(selector),key),light=harborLighting285();
-   const sky=use('.horizonAtmos38','horizon')+use('rect.earlyLight28[y="-40"]','early-sky')+use('.stars20','stars')+use('#auroraSource206','aurora')+use('g[clip-path="url(#solarHorizon79)"]','sun')+use('#moon25','moon')+use('.postcardClouds54','postcard-clouds')+use('.clouds20','clouds')+use('#sunsetWisps78','sunset-clouds')+use('#wxSky88','weather-sky')+use('#wxMoon206','weather-moon');
+   const sky=use('.horizonAtmos38','horizon')+use('rect.earlyLight28[y="-40"]','early-sky')+use('.stars20','stars')+use('#auroraSource206','aurora')+use('.postcardClouds54','postcard-clouds')+use('.clouds20','clouds')+use('#sunsetWisps78','sunset-clouds')+use('#wxSky88','weather-sky');
    const sea=use('rect.earlyLight28[y="83"]','early-sea')+harborUse283(svg.querySelector('#lightReflection24')?.parentElement,'sun-moon-reflection')+use('.wxFogSea93','fog-sea')+use('.wxSeaAtmos92','sea-atmosphere')+use('.wxColdSea95','cold-sea')+use('#wxWaves95','weather-waves');
    // Same original gradient coordinates: the horizon is y=83 in Life Quest.
    // A deeper vertical mapping provides the foreground water below the stone quay.
-   return '<defs><clipPath id="harborSkyClip283"><rect data-sky-clip289 x="-1600" y="-2000" width="4000" height="2178"/></clipPath><clipPath id="harborSeaClip283"><rect data-sea-clip289 x="-1600" y="178" width="4000" height="2000"/></clipPath><radialGradient id="harborLamp283"><stop stop-color="#fff5c3" stop-opacity=".85"/><stop offset="1" stop-color="#ffdc83" stop-opacity="0"/></radialGradient>'+light.defs+'</defs>'+
-    '<g data-shared-sky283 clip-path="url(#harborSkyClip283)"><g data-sky-map289 transform="translate(0 28.6) scale(1.6666667 1.8)"><rect x="0" y="-2000" width="480" height="2400" fill="url(#sky20)"/>'+sky+'</g></g>'+
+   return '<defs><clipPath id="harborSkyClip283"><rect data-sky-clip289 x="-1600" y="-2000" width="4000" height="2178"/></clipPath><clipPath id="harborSeaClip283"><rect data-sea-clip289 x="-1600" y="178" width="4000" height="2000"/></clipPath><radialGradient id="harborLamp283"><stop stop-color="#fff5c3" stop-opacity=".85"/><stop offset="1" stop-color="#ffdc83" stop-opacity="0"/></radialGradient>'+light.defs+'<radialGradient id="contestSunHalo297"><stop stop-color="#fff5c3" stop-opacity=".45"/><stop offset="1" stop-color="#ffe4a0" stop-opacity="0"/></radialGradient><linearGradient id="contestSunFace297" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--sun,#fff1ba)"/><stop offset="1" stop-color="var(--sunBase54,#ffe7ae)"/></linearGradient><radialGradient id="contestMoonHalo297"><stop stop-color="#c9d8f5" stop-opacity=".28"/><stop offset="1" stop-color="#c9d8f5" stop-opacity="0"/></radialGradient><linearGradient id="contestMoonFace297" x2="1" y2="1"><stop stop-color="var(--moonHigh56,#fff8e3)"/><stop offset="1" stop-color="var(--moonLow56,#cad7e8)"/></linearGradient><mask id="contestMoonMask297"><rect x="-24" y="-24" width="48" height="48" fill="white"/><circle cx="7" cy="-6" r="15" fill="black"/></mask></defs>'+
+    '<g data-shared-sky283 clip-path="url(#harborSkyClip283)"><g data-sky-map289 transform="translate(0 28.6) scale(1.6666667 1.8)"><rect x="0" y="-2000" width="480" height="2400" fill="url(#sky20)"/>'+sky+'</g><g data-contest-celestial297 pointer-events="none" visibility="visible"><g data-contest-sun297 opacity="0"><circle r="48" fill="url(#contestSunHalo297)"/><ellipse rx="16.5" ry="15.3" fill="url(#contestSunFace297)"/></g><g data-contest-moon297 opacity="0"><circle r="43" fill="url(#contestMoonHalo297)"/><circle r="16" fill="url(#contestMoonFace297)" mask="url(#contestMoonMask297)"/><g mask="url(#contestMoonMask297)" fill="#9baac1" opacity=".17"><circle cx="-10" cy="3" r="3"/><circle cx="-5" cy="10" r="2"/><circle cx="-11" cy="-5" r="1.5"/></g></g></g></g>'+
     '<g data-shared-sea283 clip-path="url(#harborSeaClip283)"><g data-sea-map289 transform="translate(0 -87.6) scale(1.6666667 3.2)"><rect x="0" y="83" width="480" height="2000" fill="url(#sea20)"/>'+sea+'</g></g>'+
     '<g data-harbor-islands283>'+harborImage283('village')+'<g transform="translate(0 14.35)">'+harborImage283('island')+harborImage283('lighthouse')+'</g>'+'</g><g data-town-lights285 opacity="0" pointer-events="none">'+'<g transform="translate(0 48.62) scale(1 .8)">'+light.town+'</g><g transform="translate(0 14.35)">'+light.lighthouse+'</g></g>'+
     '<g data-traffic277></g><g data-harbor-moored283>'+svgBoat251(-19,89,237,199)+'</g>'+
@@ -4529,7 +4529,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    portVector251.append(foreground);
    const qte=contestSvg277('g',{'pointer-events':'none',opacity:0});qte.innerHTML='<circle cx="244" cy="65" r="22" fill="#102c47" fill-opacity=".72" stroke="#f1f8fb" stroke-width="2.5"/><circle data-ring cx="244" cy="65" r="62" fill="none" stroke="#fff1ba" stroke-width="3"/><text data-step x="244" y="69" text-anchor="middle" fill="#fff" font-size="11" font-weight="800"></text>';portVector251.append(qte);
    const count=contestSvg277('g',{'pointer-events':'none',opacity:0});count.innerHTML='<rect x="277" y="-25" width="246" height="91" rx="18" fill="#091a2b" fill-opacity=".25" transform="translate(0 4)"/><rect x="277" y="-25" width="246" height="91" rx="18" fill="#142a3e" fill-opacity=".96" stroke="#dfc18b" stroke-width="1.6"/><path d="M390 66L400 75 410 66" fill="#142a3e" stroke="#dfc18b" stroke-width="1.3"/><text x="400" y="-5" text-anchor="middle" font-family="sans-serif" font-size="10.5" letter-spacing="2.1" font-weight="700" fill="#dfc18b">CONCOURS DU PORT</text><text data-count x="400" y="36" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="43" fill="#fff3d3"></text><text data-count-caption289 x="400" y="54" text-anchor="middle" font-size="12" fill="#e1d4bb">Préparez vos cannes !</text>';portVector251.append(count);
-   contestScene277={people,qte,ring:qte.querySelector('[data-ring]'),step:qte.querySelector('[data-step]'),count,countText:count.querySelector('[data-count]'),countCaption:count.querySelector('[data-count-caption289]'),night:portVector251.querySelector('[data-night277]'),lights:portVector251.querySelector('[data-lights277]'),townLights:portVector251.querySelector('[data-town-lights285]'),traffic:portVector251.querySelector('[data-traffic277]'),shipType:-1,ship:null};contestFrame280();
+   contestScene277={people,qte,ring:qte.querySelector('[data-ring]'),step:qte.querySelector('[data-step]'),count,countText:count.querySelector('[data-count]'),countCaption:count.querySelector('[data-count-caption289]'),night:portVector251.querySelector('[data-night277]'),lights:portVector251.querySelector('[data-lights277]'),townLights:portVector251.querySelector('[data-town-lights285]'),traffic:portVector251.querySelector('[data-traffic277]'),shipType:-1,ship:null,sun297:portVector251.querySelector('[data-contest-sun297]'),moon297:portVector251.querySelector('[data-contest-moon297]')};contestFrame280();
  }
 
  function contestBoatDepth289(id,base,half){
@@ -4575,6 +4575,17 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    contestScene277.count.setAttribute('transform','translate(0 '+(y+hei*.15-20)+')');
    contestScene277.qteY289=y+hei*.28;
  }
+ function contestCelestial297(s){
+   const f=lastCoastFrame25,rect=portVisual251.getBoundingClientRect();if(!f||!rect.width||!rect.height)return;
+   const c=contestCamera289(rect.width,rect.height),scale=Math.max(1.1,Math.min(1.85,c.wid/480));
+   const key=[f.sun,f.moon,f.moonAlpha,c.x,c.y,c.wid,c.hei].join('|');if(s.celestialKey297===key)return;s.celestialKey297=key;
+   for(const [kind,node,p] of [['sun',s.sun297,f.sun],['moon',s.moon297,f.moon]]){
+     if(!node)continue;if(p===null||p===undefined){node.setAttribute('opacity','0');continue}
+     const [ox,oy,rotation]=orbit27(kind,p),x=c.x+c.wid*ox/480,y=178+(oy-83)*c.skyScale;
+     const alpha=kind==='moon'?(f.moonAlpha??1):1-clamp25((oy-98.3)/24);
+     node.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+rotation.toFixed(2)+') scale('+scale.toFixed(3)+')');node.setAttribute('opacity',Math.max(0,Math.min(1,alpha)).toFixed(3));
+   }
+ }
  function contestMooredLight295(s){
    const state=root.fishLight209||{from:coastPhases.indexOf(root.dataset.scene),to:coastPhases.indexOf(root.dataset.scene),mix:0};
    const from=coastPhases[state.from]||'day',to=coastPhases[state.to]||from,key=from+'>'+to+'|'+ad250.boat.paint;
@@ -4595,7 +4606,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    if(s.shipType!==kind){s.shipType=kind;s.ship=contestShip277(kind);s.traffic.replaceChildren();if(s.ship)s.traffic.append(s.ship.group)}
    if(s.ship){const boat=s.ship,margin=boat.half,progress=Math.min(1,shipT/18),dir=m.trafficDir[cycle%m.trafficDir.length]?-1:1,shipX=-margin+(800+2*margin)*(dir<0?1-progress:progress);
      s.traffic.setAttribute('transform','translate('+shipX.toFixed(1)+' '+(boat.lane+.5*Math.sin(shipT*1.1)).toFixed(2)+') scale('+(boat.scale*boat.facing*dir)+' '+boat.scale+')');s.traffic.setAttribute('opacity',shipT<18?'1':'0')}
-   if(force||m.elapsed-contestPaint277>=.16)contestFrame280();
+   if(force||m.elapsed-contestPaint277>=.16)contestFrame280();contestCelestial297(s);
    for(const p of m.people){
      const a=s.people[p.id],f=p.phase,age=p.age,effort=f==='qte'||f==='windup'||f==='aiFight',fishing=['cast','wait','bite','windup','qte','aiFight'].includes(f),success=f==='success',lose=f==='fail'||f==='disappointed',joy=f==='celebrate'||success;
      const key=contestPose279(p),set=pack[contestSpriteKeys279[p.id]],sprite=set[key]||set.wait,scale=contestSpriteScale282[p.id][key]||contestSpriteScale282[p.id].wait,angle=f==='cast'?-3*(1-Math.min(1,age/.55)):effort?1.6*Math.sin(age*12):0;
