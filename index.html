@@ -4133,13 +4133,14 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    fishSolar209.last=performance.now();fishSolar209.paint=-1;
    updateCoast();paintCycle209();
  }
+ function contestSolarStep287(elapsed){return ((elapsed+30)%300+300)%300}
  function contestLightJump285(){
-   if(!contest277||!fishSolar209)return;
-   const now=new Date(),{rise,set}=parisSolar(now),b=coastSchedule53(rise,set);
-   const toDay=root.dataset.phase==='night'||root.dataset.phase==='sunset',i=toDay?1:5,m=lerp25(b[i],b[i+1],.35);
-   fishSolar209.elapsed=m<b[4]?150*(m-b[0])/(b[4]-b[0]):150+150*(m-b[4])/(b[8]-b[4]);
-   fishSolar209.last=performance.now();fishSolar209.paint=-1;updateCoast();paintCycle209();contestRender277(true);
+   if(!contest277||!fishSolar209||!contest277.solarStarted286)return;
+   fishSolar209.elapsed=contestSolarStep287(fishSolar209.elapsed);
+   fishSolar209.last=performance.now();fishSolar209.paint=-1;
+   updateCoast();paintCycle209();contestRender277(true);
  }
+ const contestSolarNames287={dawn:'Aube',day:'Jour',golden:'Heure dorée',sunset:'Coucher',night1:'Début de nuit',night2:'Nuit',night3:'Nuit profonde',night4:'Fin de nuit'};
 
  function contestHarbor277(){
    // Refer to the live coastal scene, not a second copy of the sun, weather or sea.
@@ -4289,11 +4290,11 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  }
 
  const contestHUD280=document.createElement('div');contestHUD280.className='contestHUD280';contestHUD280.hidden=true;
- contestHUD280.innerHTML='<div class="contestTimeHead280"><b data-remaining280>1:30</b><span>Concours du port</span><button type="button" class="contestLightJump285" aria-label="Changer le moment de la journée">Voir de jour</button></div><div class="contestTimeBar280" role="progressbar" aria-label="Temps restant" aria-valuemin="0"><i></i></div>';
+ contestHUD280.innerHTML='<div class="contestTimeHead280"><b data-remaining280>1:30</b><span>Concours du port</span><button type="button" class="contestLightJump285" aria-label="Test du cycle : avancer de 30 secondes">☀ Test +30 s</button></div><div class="contestTimeBar280" role="progressbar" aria-label="Temps restant" aria-valuemin="0"><i></i></div>';
  hud92.prepend(contestHUD280);const contestTime280=contestHUD280.querySelector('[data-remaining280]'),contestBar280=contestHUD280.querySelector('.contestTimeBar280'),contestFill280=contestBar280.firstElementChild;const contestLightButton285=contestHUD280.querySelector('.contestLightJump285');contestLightButton285.onclick=e=>{e.stopPropagation();contestLightJump285()};
  function contestHud277(){
    const m=contest277,live=!!m&&m.state!=='finished';root.dataset.contestActive256=String(live);root.dataset.contestSession280=String(!!m);portTitle251.textContent='CONCOURS DU PORT';portCast251.hidden=true;portBack251.hidden=false;portBack251.textContent=live?'Quitter':'Retour en mer';portPlay251.hidden=!!m&&!!contestSprites279();portOverlay251.dataset.gameplay280=String(portPlay251.hidden);
-   contestHUD280.hidden=!m;contestLightButton285.textContent=root.dataset.phase==='night'||root.dataset.phase==='sunset'?'Voir de jour':'Voir de nuit';contestLightButton285.disabled=!fishSolar209||!contestSprites279();
+   contestHUD280.hidden=!m;const lightLabel287=(root.dataset.phase==='night'?'☾':'☀')+' Test +30 s';if(contestLightButton285.textContent!==lightLabel287)contestLightButton285.textContent=lightLabel287;contestLightButton285.title=(contestSolarNames287[root.dataset.scene]||'Jour')+' · Avancer le cycle lumineux';contestLightButton285.disabled=!fishSolar209||!contestSprites279()||!m?.solarStarted286;
    if(!m){portStatus251.textContent='3 pêcheurs · 90 s · poissons conservés';portPlay251.textContent='Participer';portPlay251.disabled=sceneBusy251;return}
    const p=m.people[0],remaining=Math.max(0,contest277Config.duration-m.elapsed),left=Math.ceil(remaining),time=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
    if(contestTime280.textContent!==time)contestTime280.textContent=time;contestFill280.style.width=(100*remaining/contest277Config.duration).toFixed(2)+'%';contestBar280.setAttribute('aria-valuemax',contest277Config.duration);contestBar280.setAttribute('aria-valuenow',left);contestBar280.setAttribute('aria-valuetext',left+' secondes restantes');
