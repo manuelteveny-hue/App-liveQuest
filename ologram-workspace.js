@@ -160,7 +160,7 @@ function inbox261(parent){
  }catch(err){msg.textContent=err.message;msg.classList.add('og-error')}finally{inboxBusy261=false;b.disabled=false;b.textContent='Ajouter le projet';if(inboxDone261())renderOG()}};
 }
 function dueSort261(a,b){return (a.date||'9999').localeCompare(b.date||'9999')||Number(b.priority==='Haute')-Number(a.priority==='Haute')||a.title.localeCompare(b.title,'fr')}
-function projectsSorted261(items){return items.slice().sort((a,b)=>Number(isClosed(a))-Number(isClosed(b))||Number(!!b.homePriority||b.priority==='Haute')-Number(!!a.homePriority||a.priority==='Haute')||a.title.localeCompare(b.title,'fr'))}
+function projectsSorted261(items){const featured=[novyProject262(),chessProject271()];const rank=p=>{const i=featured.indexOf(p);return !isClosed(p)&&i>=0?i:2};return items.slice().sort((a,b)=>Number(isClosed(a))-Number(isClosed(b))||rank(a)-rank(b)||Number(!!b.homePriority||b.priority==='Haute')-Number(!!a.homePriority||a.priority==='Haute')||a.title.localeCompare(b.title,'fr'))}
 function projectCard261(parent,p,edit=false){
  const wrap=el('div','og-project261'),open=btn('',()=>openProject223(p),'og-project-open');open.append(el('b','',p.title),el('span','','›'));wrap.append(open);
  const ts=data.tasks.filter(t=>t.project===p.id),stat=dashStats222(ts),meta=el('div','og-project-meta');
@@ -201,7 +201,7 @@ function dashboard222(){
  const urgent=pending.filter(t=>t.homePriority||t.priority==='Haute'||(t.date&&t.date<=today)).sort(dueSort261);
  const scroll=el('div','og-scroll261');scroll.tabIndex=0;focus.append(el('small','og-count261',urgent.length+' tâche(s) prioritaire(s)'),scroll);
  for(const t of urgent){const block=el('div','og-section261');if(t.project)block.append(el('small','',projectName(t.project)));dashTask222(block,t);scroll.append(block)}if(!urgent.length)empty(scroll,'Aucune urgence identifiée.');
- chessShortcut271();novyShortcut262();privateProjectInbox270();
+ novyShortcut262();chessShortcut271();privateProjectInbox270();
  const next=card('');dashHeading222(next,'Rappels & agenda','Agenda',()=>setTab('agenda'));
  const events=s.events.filter(e=>String(e.date).slice(0,10)>=today).map(e=>({title:e.t,at:+new Date(e.date),type:+new Date(e.date)<Date.now()?'Rendez-vous passé aujourd’hui':'Rendez-vous'}));
  const reminders=s.reminders.filter(r=>Number.isFinite(Number(r.at))&&(!r.sent||calendarDate96(new Date(Number(r.at)))===today)).map(r=>({title:r.body,at:Number(r.at),type:r.sent?'Notification envoyée':r.at<Date.now()?'Rappel passé / non envoyé':'Rappel'}));
