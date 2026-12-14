@@ -160,7 +160,18 @@ function projectCard261(parent,p,edit=false){
  if(edit){wrap.append(btn('Modifier',()=>{editing={k:'projects',id:p.id};renderOG()}));if(editing?.k==='projects'&&editing.id===p.id){formRecord(wrap,'projects',p);wrap.append(btn('Supprimer',()=>{if(confirm('Supprimer ce projet ? Ses autres données sont conservées.')){data.projects=data.projects.filter(x=>x.id!==p.id);persist();editing=null;renderOG()}}))}}
  parent.append(wrap)
 }
+function privateProjectInbox270(){
+ const marker='project-inbox-02';if(data.receivedPackages?.includes(marker))return;
+ const c=card('Nouveau projet privé disponible');c.classList.add('og-inbox261');c.append(el('p','','Colle la clé privée reçue avec ton projet. Les informations seront enregistrées uniquement sur cet appareil.'));
+ const f=el('form','og-form'),i=field(f,'Clé privée du projet','key','password');i.required=true;i.autocomplete='off';i.autocapitalize='none';i.spellcheck=false;const b=el('button','og-primary','Ajouter le projet');b.type='submit';const msg=el('small','og-status');f.append(b,msg);c.append(f);
+ f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;const value=i.value.trim().replace(/[\s-]/g,'');if(!/^[a-f0-9]{64}$/i.test(value)){msg.textContent='Clé incorrecte : 64 caractères.';return}b.disabled=true;try{
+ const hex=x=>Uint8Array.from(x.match(/../g).map(v=>parseInt(v,16)));if(!globalThis.crypto?.subtle||!globalThis.DecompressionStream)throw Error('Navigateur incompatible : importe le fichier JSON privé.');
+ const k=await crypto.subtle.importKey('raw',hex(value),'AES-GCM',false,['decrypt']);const response=await fetch('./og-project-inbox-02.enc.json',{cache:'no-store'});if(!response.ok)throw Error('Dossier indisponible : actualise LifeQuest.');const packet=await response.json();if(packet.version!==1||packet.algorithm!=='AES-256-GCM'||packet.compression!=='gzip'||!/^[a-f0-9]{24}$/i.test(packet.nonce)||typeof packet.ciphertext!=='string')throw Error('Dossier invalide.');let plain;try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:hex(packet.nonce)},k,Uint8Array.from(atob(packet.ciphertext),ch=>ch.charCodeAt(0)))}catch{throw Error('Clé incorrecte ou dossier altéré.')}
+ const incoming=JSON.parse(await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text());if(incoming.version!==1||incoming.projects?.length!==1||!Array.isArray(incoming.tasks))throw Error('Format du projet invalide.');mergePrivate(incoming);data.receivedPackages=[...new Set([...(Array.isArray(data.receivedPackages)?data.receivedPackages:[]),marker])];if(!persist())throw Error(storageError);const p=data.projects.find(x=>x.id===incoming.projects[0].id||agendaNorm220(x.title)===agendaNorm220(incoming.projects[0].title));if(p)openProject223(p);else renderOG()
+ }catch(err){msg.textContent=err.message;msg.classList.add('og-error')}finally{b.disabled=false}};
+}
 function projectList261(){
+ privateProjectInbox270();
  const c=card('Projets');
  dashTabs222(c,[['active','Actifs'],['priority','Prioritaires'],['closed','Terminés'],['all','Tous']],projectView261,v=>{projectView261=v;editing=null;renderOG()});
  const q=el('input','og-search261');q.type='search';q.placeholder='Rechercher un projet';q.value=projectSearch261;q.setAttribute('aria-label','Rechercher un projet');c.append(q);
@@ -174,6 +185,7 @@ function taskList261(){
  for(const [id,items] of groups){const d=el('details','og-collapse261');d.open=taskView261==='open'||items.some(t=>editing?.k==='tasks'&&editing.id===t.id);d.append(el('summary','',(projectName(id)||'Sans projet')+' · '+items.length));const sc=el('div','og-scroll261');sc.tabIndex=0;for(const t of items){dashTask222(sc,t);const edit=btn('Modifier',()=>{editing={k:'tasks',id:t.id};renderOG()});edit.style.cssText='font-size:11px;min-height:28px;margin:2px 0 5px';sc.append(edit);if(editing?.k==='tasks'&&editing.id===t.id){formRecord(sc,'tasks',t);sc.append(btn('Supprimer',()=>{if(confirm('Supprimer cette tâche ?')){data.tasks=data.tasks.filter(x=>x.id!==t.id);persist();editing=null;renderOG()}}))}}d.append(sc);c.append(d)}if(!list.length)empty(c,'Aucune tâche dans cette vue.');
 }
 function dashboard222(){
+ privateProjectInbox270();
  const stats=dashStats222(data.tasks),hist=dashHistory222(),active=projectsSorted261(data.projects.filter(p=>!isClosed(p))),pending=data.tasks.filter(t=>!isClosed(t)),today=day();
  const overview=card('');dashHeading222(overview,'Centre de pilotage');
  const sum=el('div','og-dashboard-summary');for(const [label,value,go] of [['Projets actifs',active.length,'projects'],['Tâches à faire',stats.open,'tasks'],['Terminées',stats.done,'tasks']]){const b=btn('',()=>{projectFilter='';setTab(go)});b.append(el('b','',String(value)),el('small','',label));sum.append(b)}overview.append(sum);dashBar222(overview,stats);
