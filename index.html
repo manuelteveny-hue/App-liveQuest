@@ -1336,7 +1336,17 @@ html body.professional{background:#000!important;color:#fff;--lq-bg:#000;--lq-da
 #homeView .cockpit234{background:var(--lq-dashboard);border:1px solid #293B59;border-radius:20px;margin:16px -4px;padding:12px;min-width:0}
 #homeView .cockpit234 .dashhead{margin:0 0 12px}
 #homeView .cockpit234 .analytics{margin-bottom:0}
-#homeView :is(#quests,#tasks){background:var(--lq-surface);border-color:var(--lq-border)}
+/* Restore the original light personal task and daily quest cards; keep the rest of the theme. */
+#homeView :is(#quests,#tasks){background:#fff;color:#080F20;border:0;color-scheme:light}
+#homeView :is(#quests,#tasks) h2{color:#080F20}
+#homeView :is(#quests,#tasks) small{color:#53627a}
+#homeView :is(#quests,#tasks) li{border-color:#e4e8ef}
+#homeView :is(#quests,#tasks) input{background:#f1f4f8;color:#080F20;border-color:#dbe1ea;color-scheme:light}
+#homeView :is(#quests,#tasks) input::placeholder{color:revert}
+#homeView :is(#quests,#tasks) form>button{background:#0055FF;color:#fff;border:0}
+#homeView :is(#quests,#tasks) li button:not(.del){background:#eef2f8;color:#080F20;border:0;min-width:44px}
+#homeView :is(#quests,#tasks) li button.done{background:#0055ff;color:white;border:0}
+#homeView :is(#quests,#tasks) button.del{background:transparent;color:#aaa;border:0}
 #homeView .cockpit234 .ringLegend i:first-child{background:var(--lq-accent)!important}
 #homeView .cockpit234 .ringLegend>div:nth-child(2) i{background:var(--lq-divider)!important}
 </style><main><div id="questHeader96"><div class="coastWidget" id="coastWidget" data-phase="day"><div class="coastFrame90"><button type="button" class="landscape" id="landscapeToggle" aria-label="Changer l'heure du paysage"><svg viewBox="0 -40 480 196" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paysage méditerranéen animé"><defs>
