@@ -4333,10 +4333,14 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  function contestParticipant277(id){return {id,name:contestNames277[id],score:0,weight:0,catches:[],phase:'idle',age:0,span:0,fish:null,qte:0,need:0,lastAt:Infinity,flash:'',flashAge:0,pose:'idle'}}
  function contestRank277(m){return [...m.people].sort((a,b)=>b.score-a.score||b.weight-a.weight||a.lastAt-b.lastAt||a.id-b.id)}
  function contestPhase277(p,phase,span=0){p.phase=phase;p.age=0;p.span=span}
- function contestCast277(p){p.fish=null;p.qte=0;p.need=0;p.flash='';contestPhase277(p,'cast',.55)}
+ function contestCast277(p){p.fish=null;p.qte=0;p.need=0;p.flash='';p.ringFeedback299='';p.resistance299=0;contestPhase277(p,'cast',.55)}
  function contestWait277(p){const ranges=p.id===1?[2.9,5.9]:p.id===2?[1.6,5.7]:[2.2,5.2];contestPhase277(p,'wait',contestRand277(...ranges)*(p.id===0?1-gearBonus92('lure'):1))}
- function contestQte277(p){const rank=rank94(p.fish.index);p.need=rank>=3?(Math.random()<.55?4:3):(Math.random()<.44?2:3);p.qte=0;contestPhase277(p,'windup',contestRand277(.18,.48))}
- function contestRing277(p){contestPhase277(p,'qte',contestRand277(.68,1.05));p.ideal=p.span*.79;p.tolerance=Math.min(.23,.135*(1+gearBonus92('hook')+gearBonus92('rod')*.25));p.radius=62;p.ringX=contestRand277(-32,32);p.ringY=contestRand277(-28,24)}
+ function contestQte277(p){p.need=Math.random()<.6?2:3;p.qte=0;p.resistance299=0;p.resistanceNeed299=6;p.ringFeedback299='';p.flash='Résistance !';p.flashAge=.7;contestPhase277(p,'resistance',5)}
+ function contestRing277(p){
+   p.ringFeedback299='';p.ideal=contestRand277(1.05,1.35);p.tolerance=Math.min(.32,.23*(1+gearBonus92('hook')+gearBonus92('rod')*.25));contestPhase277(p,'qte',p.ideal+p.tolerance);
+   const old=p.ringX;let x=contestRand277(.12,.88);if(Number.isFinite(old)&&Math.abs(x-old)<.28)x=old<.5?contestRand277(.63,.9):contestRand277(.1,.37);p.ringX=x;p.ringY=contestRand277(.15,.85);
+ }
+ function contestQteFeedback299(p,ok,age){p.ringFeedback299=ok?'green':'red';p.ringAge299=ok?p.ideal:age;p.flash=ok?'Parfait !':age<p.ideal?'Trop tôt !':'Trop tard !';p.flashAge=.75;if(ok)p.qte++;contestPhase277(p,'qteFeedback',.48);contestPaint277=0;}
  function contestResult277(p,ok){
    const m=contest277;if(!m||m.state!=='running')return;
    if(ok&&p.fish){
@@ -4350,11 +4354,15 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    const m=contest277;if(!m||m.state!=='running'||document.hidden)return;
    const p=m.people[0];
    if(p.phase==='idle'){contestCast277(p);return}
-   if(p.phase==='bite'){contestQte277(p);return}
+   if(p.phase==='bite'){contestQte277(p);contestRender277(true);return}
+   if(p.phase==='resistance'){
+     p.resistance299=Math.min(p.resistanceNeed299,p.resistance299+1);
+     if(p.resistance299>=p.resistanceNeed299){p.flash='Bien joué !';p.flashAge=.5;contestPhase277(p,'windup',.65)}
+     contestRender277(true);return;
+   }
    if(p.phase==='qte'){
-     const age=p.age+Math.min(.06,Math.max(0,(performance.now()-m.lastTick)/1000));
-     if(Math.abs(age-p.ideal)<=p.tolerance){p.qte++;p.flash='Parfait !';p.flashAge=.35;if(p.qte>=p.need)contestResult277(p,true);else contestPhase277(p,'windup',contestRand277(.28,.65))}
-     else contestResult277(p,false);
+     // Use the very same age as the last painted ring: input matches the visible green window.
+     const age=p.age;contestQteFeedback299(p,Math.abs(age-p.ideal)<=p.tolerance,age);contestRender277(true);
    }
  }
  function contestFinish277(){
@@ -4376,10 +4384,12 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
      p.age+=dt;p.flashAge=Math.max(0,p.flashAge-dt);
      if(p.phase==='idle'){if(p.id!==0&&p.age>=p.span)contestCast277(p)}
      else if(p.phase==='cast'&&p.age>=p.span)contestWait277(p);
-     else if(p.phase==='wait'&&p.age>=p.span){p.fish=contestFish277();contestPhase277(p,'bite',p.id===0?1.65*(1+gearBonus92('hook')):contestRand277(.3,.75))}
-     else if(p.phase==='bite'&&p.age>=p.span){if(p.id===0)contestResult277(p,false);else if(Math.random()<(p.id===1?.92:.82))contestPhase277(p,'aiFight',contestRand277(p.id===1?1.9:1.0,p.id===1?3.3:3.0)+rank94(p.fish.index)*.25);else contestResult277(p,false)}
+     else if(p.phase==='wait'&&p.age>=p.span){p.fish=contestFish277();contestPhase277(p,'bite',p.id===0?2.45*(1+gearBonus92('hook')):contestRand277(.3,.75))}
+     else if(p.phase==='bite'&&p.age>=p.span){if(p.id===0)contestResult277(p,false);else if(Math.random()<(p.id===1?.92:.82))contestPhase277(p,'aiFight',contestRand277(p.id===1?3.8:3.0,p.id===1?5.5:5.7)+rank94(p.fish.index)*.25);else contestResult277(p,false)}
+     else if(p.phase==='resistance'&&p.age>=p.span)contestResult277(p,false);
      else if(p.phase==='windup'&&p.age>=p.span)contestRing277(p);
-     else if(p.phase==='qte'&&p.age>p.ideal+p.tolerance)contestResult277(p,false);
+     else if(p.phase==='qte'&&p.age>p.ideal+p.tolerance)contestQteFeedback299(p,false,p.age);
+     else if(p.phase==='qteFeedback'&&p.age>=p.span){if(p.ringFeedback299==='red')contestResult277(p,false);else if(p.qte>=p.need)contestResult277(p,true);else{p.ringFeedback299='';contestPhase277(p,'windup',.30)}}
      else if(p.phase==='aiFight'&&p.age>=p.span)contestResult277(p,Math.random()<Math.max(.35,(p.id===1?.86:.72)-rank94(p.fish.index)*.07));
      else if((p.phase==='success'||p.phase==='fail')&&p.age>=p.span){if(p.id===0)contestCast277(p);else contestPhase277(p,'idle',contestRand277(.25,.85))}
    }
@@ -4544,7 +4554,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    }
    if(f==='bite')return 'bite';
    if(f==='windup')return 'hook';
-   if(f==='qte'||f==='aiFight')return 'fight';
+   if(['qte','qteFeedback','resistance','aiFight'].includes(f))return 'fight';
    if(f==='success')return 'success';
    if(f==='celebrate')return player?'celebrate':'success';
    if(f==='fail'||f==='disappointed')return 'fail';
@@ -4569,9 +4579,10 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    const foreground=contestSvg277('g',{'pointer-events':'none','data-foreground280':'true'});
    for(const a of people){const layer=contestSvg277('g',{transform:a.g.getAttribute('transform')});layer.append(a.ripple,a.line,a.float,a.caught);foreground.append(layer)}
    portVector251.append(foreground);
-   const qte=contestSvg277('g',{'pointer-events':'none',opacity:0});qte.innerHTML='<circle cx="244" cy="65" r="22" fill="#102c47" fill-opacity=".72" stroke="#f1f8fb" stroke-width="2.5"/><circle data-ring cx="244" cy="65" r="62" fill="none" stroke="#fff1ba" stroke-width="3"/><text data-step x="244" y="69" text-anchor="middle" fill="#fff" font-size="11" font-weight="800"></text>';portVector251.append(qte);
+   const qte=contestSvg277('g',{'pointer-events':'none',opacity:0});qte.innerHTML='<circle data-qteback299 r="62" fill="#074579" fill-opacity=".88"/><circle r="30" fill="#192b37" stroke="#fff" stroke-width="2.4"/><circle data-glow299 r="62" fill="none" stroke="#78ff82" stroke-width="12" opacity="0"/><circle data-ring r="62" fill="none" stroke="#fff" stroke-width="5"/><text data-step y="5" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="15" font-weight="900"></text><text data-qtehint299 y="81" text-anchor="middle" fill="#fff" stroke="#10334c" stroke-width="3" paint-order="stroke" font-family="sans-serif" font-size="13" font-weight="900"></text>';portVector251.append(qte);
+   const resistance=contestSvg277('g',{'pointer-events':'none',opacity:0});resistance.innerHTML='<rect x="-88" y="-35" width="176" height="70" rx="14" fill="#102e4c" stroke="#f1f8ff" stroke-width="2"/><text y="-14" fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="900">TIRE VITE !</text><rect x="-72" y="-3" width="144" height="13" rx="6.5" fill="#071d32"/><rect data-resfill299 x="-72" y="-3" width="0" height="13" rx="6.5" fill="#6df584"/><text data-restext299 y="26" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="800" fill="#fff"></text>';portVector251.append(resistance);
    const count=contestSvg277('g',{'pointer-events':'none',opacity:0});count.innerHTML='<rect x="277" y="-25" width="246" height="91" rx="18" fill="#091a2b" fill-opacity=".25" transform="translate(0 4)"/><rect x="277" y="-25" width="246" height="91" rx="18" fill="#142a3e" fill-opacity=".96" stroke="#dfc18b" stroke-width="1.6"/><path d="M390 66L400 75 410 66" fill="#142a3e" stroke="#dfc18b" stroke-width="1.3"/><text x="400" y="-5" text-anchor="middle" font-family="sans-serif" font-size="10.5" letter-spacing="2.1" font-weight="700" fill="#dfc18b">CONCOURS DU PORT</text><text data-count x="400" y="36" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="43" fill="#fff3d3"></text><text data-count-caption289 x="400" y="54" text-anchor="middle" font-size="12" fill="#e1d4bb">Préparez vos cannes !</text>';portVector251.append(count);
-   contestScene277={people,qte,ring:qte.querySelector('[data-ring]'),step:qte.querySelector('[data-step]'),count,countText:count.querySelector('[data-count]'),countCaption:count.querySelector('[data-count-caption289]'),night:portVector251.querySelector('[data-night277]'),lights:portVector251.querySelector('[data-lights277]'),townLights:portVector251.querySelector('[data-town-lights285]'),traffic:portVector251.querySelector('[data-traffic277]'),shipType:-1,ship:null,sun297:portVector251.querySelector('[data-contest-sun297]'),moon297:portVector251.querySelector('[data-contest-moon297]')};contestFrame280();
+   contestScene277={people,qte,resistance,ring:qte.querySelector('[data-ring]'),step:qte.querySelector('[data-step]'),count,countText:count.querySelector('[data-count]'),countCaption:count.querySelector('[data-count-caption289]'),night:portVector251.querySelector('[data-night277]'),lights:portVector251.querySelector('[data-lights277]'),townLights:portVector251.querySelector('[data-town-lights285]'),traffic:portVector251.querySelector('[data-traffic277]'),shipType:-1,ship:null,sun297:portVector251.querySelector('[data-contest-sun297]'),moon297:portVector251.querySelector('[data-contest-moon297]')};contestFrame280();
  }
 
  function contestBoatDepth289(id,base,half){
@@ -4615,7 +4626,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    portVector251.querySelector('[data-sky-map289]').setAttribute('transform','translate('+x+' '+(178-83*skyScale)+') scale('+(wid/480)+' '+skyScale+')');
    portVector251.querySelector('[data-sea-map289]').setAttribute('transform','translate('+x+' '+(178-83*seaScale)+') scale('+(wid/480)+' '+seaScale+')');
    contestScene277.count.setAttribute('transform','translate(0 '+(y+hei*.15-20)+')');
-   contestScene277.qteY289=y+hei*.28;
+   contestScene277.qteY289=y+hei*.28;contestScene277.camera299=c;
  }
  function contestCelestial297(s){
    const f=lastCoastFrame25,rect=portVisual251.getBoundingClientRect();if(!f||!rect.width||!rect.height)return;
@@ -4650,7 +4661,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
      s.traffic.setAttribute('transform','translate('+shipX.toFixed(1)+' '+(boat.lane+.5*Math.sin(shipT*1.1)).toFixed(2)+') scale('+(boat.scale*boat.facing*dir)+' '+boat.scale+')');s.traffic.setAttribute('opacity',shipT<18?'1':'0')}
    if(force||m.elapsed-contestPaint277>=.16)contestFrame280();contestCelestial297(s);
    for(const p of m.people){
-     const a=s.people[p.id],f=p.phase,age=p.age,effort=f==='qte'||f==='windup'||f==='aiFight',fishing=['cast','wait','bite','windup','qte','aiFight'].includes(f),success=f==='success',lose=f==='fail'||f==='disappointed',joy=f==='celebrate'||success;
+     const a=s.people[p.id],f=p.phase,age=p.age,effort=['qte','qteFeedback','resistance','windup','aiFight'].includes(f),fishing=['cast','wait','bite','resistance','windup','qte','qteFeedback','aiFight'].includes(f),success=f==='success',lose=f==='fail'||f==='disappointed',joy=f==='celebrate'||success;
      const key=contestPose279(p),set=pack[contestSpriteKeys279[p.id]],sprite=set[key]||set.wait,scale=contestSpriteScale282[p.id][key]||contestSpriteScale282[p.id].wait,angle=f==='cast'?-3*(1-Math.min(1,age/.55)):effort?1.6*Math.sin(age*12):0;
      if(a.pose!==key){a.sprite.setAttribute('href',sprite.src);a.sprite.setAttribute('x',(-sprite.foot[0]*scale).toFixed(2));a.sprite.setAttribute('y',(-sprite.foot[1]*scale).toFixed(2));a.sprite.setAttribute('width',(sprite.w*scale).toFixed(2));a.sprite.setAttribute('height',(sprite.h*scale).toFixed(2));a.pose=key}
      a.sprite.setAttribute('transform','rotate('+angle.toFixed(2)+')');const tone='brightness(calc(1 - .16 * var(--harborSunset288,0) - .48 * var(--harborNight288,0))) contrast(calc(1 + .16 * var(--harborNight288,0))) saturate(calc(1 - .30 * var(--harborNight288,0))) sepia(calc(.26 * var(--harborSunset288,0) + .16 * var(--harborNight288,0))) hue-rotate(calc(-9deg * var(--harborSunset288,0) + 17deg * var(--harborNight288,0)))';if(a.sprite.style.filter!==tone)a.sprite.style.filter=tone;
@@ -4659,17 +4670,30 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
      const [catchX,catchY]=contestSpriteAnchor279(sprite,sprite.catch,scale,angle,[gx+18,gy-15]);
      // The rods are in the original sprite poses. Animate the independent line and float, never draw a second rod.
      a.rod.setAttribute('opacity','0');a.rodlight.setAttribute('opacity','0');
-     const cast=f==='cast'?Math.min(1,age/.55):1,bobX=3+Math.sin(age*1.7+p.id)*2,bobY=69+(f==='bite'?9:effort?4*Math.sin(age*12):Math.sin(age*2.2)*1.3);
+     const cast=f==='cast'?Math.min(1,age/.55):1,bobX=3+Math.sin(age*1.7+p.id)*2,bobY=69+(f==='bite'?17:effort?4*Math.sin(age*12):Math.sin(age*2.2)*1.3);
      const fx=f==='cast'?tipX+(bobX-tipX)*cast:bobX,fy=f==='cast'?tipY+(bobY-tipY)*cast-Math.sin(cast*Math.PI)*22:bobY;
      const landed=success&&p.fish,q=landed?Math.min(1,age/.45):0,fishX=landed?bobX+(catchX+7-bobX)*q:fx,fishY=landed?bobY+(catchY+19-bobY)*q-Math.sin(q*Math.PI)*18:fy;
      a.line.setAttribute('d','M'+tipX.toFixed(2)+' '+tipY.toFixed(2)+' Q'+(tipX+8).toFixed(2)+' '+((tipY+fishY)/2).toFixed(2)+' '+fishX.toFixed(2)+' '+fishY.toFixed(2));a.line.setAttribute('opacity',(fishing&&sprite.tip)||(landed&&q<.95)?'1':'0');
-     a.float.setAttribute('transform','translate('+fx.toFixed(2)+' '+fy.toFixed(2)+')');a.float.setAttribute('opacity',fishing&&f!=='bite'?'1':f==='bite'?'.4':'0');a.ripple.setAttribute('cx',bobX);a.ripple.setAttribute('cy',bobY+3);a.ripple.setAttribute('rx',18+Math.sin(age*5)*3);a.ripple.setAttribute('opacity',fishing&&f!=='cast'?'.65':'0');
+     a.float.setAttribute('transform','translate('+fx.toFixed(2)+' '+fy.toFixed(2)+')');a.float.setAttribute('opacity',fishing&&f!=='bite'?'1':'0');a.ripple.setAttribute('cx',bobX);a.ripple.setAttribute('cy',bobY+3);a.ripple.setAttribute('rx',18+Math.sin(age*5)*3);a.ripple.setAttribute('opacity',fishing&&f!=='cast'?'.65':'0');
      if(landed){if(a.fishIndex!==p.fish.index){a.caught.innerHTML=fishArt93(p.fish.index);a.fishIndex=p.fish.index}const size=.68+Math.min(.48,rank94(p.fish.index)*.075);a.caught.setAttribute('transform','translate('+fishX.toFixed(2)+' '+fishY.toFixed(2)+') rotate('+(90+Math.sin(age*12)*9).toFixed(2)+') scale('+size.toFixed(2)+')');a.caught.setAttribute('opacity','1')}else a.caught.setAttribute('opacity','0');
      const mark=f==='bite'?'!':joy?'✦':key==='idle'&&p.id!==0?'♪':lose?'…':'';
      a.mark.textContent=mark;a.mark.setAttribute('fill',mark==='♪'?'#fff':f==='bite'||joy?'#ffe068':'#f9eee2');a.mark.setAttribute('y','-119');a.mark.setAttribute('x','30');
      a.flash.textContent=p.flashAge>0?p.flash:'';const tag=String(p.score);if(a.scoretag.textContent!==tag)a.scoretag.textContent=tag;
    }
-   const player=m.people[0],showRing=m.state==='running'&&player.phase==='qte';s.qte.setAttribute('opacity',showRing?'1':'0');if(showRing){s.qte.setAttribute('transform','translate('+player.ringX.toFixed(1)+' '+(player.ringY+(s.qteY289||65)-65).toFixed(1)+')');const radius=contest277Config.qteTarget+40*(1-player.age/player.ideal);s.ring.setAttribute('r',Math.max(8,radius).toFixed(2));s.ring.setAttribute('stroke',Math.abs(player.age-player.ideal)<=player.tolerance?'#88f2b1':'#fff1ba');s.step.textContent=(player.qte+1)+'/'+player.need}
+   const player=m.people[0],live=m.state==='running',showRing=live&&['qte','qteFeedback'].includes(player.phase),showResistance=live&&player.phase==='resistance';
+   const camera=s.camera299||contestCamera289(portVisual251.clientWidth||375,portVisual251.clientHeight||280),skyBottom=Math.min(99,camera.y+camera.hei*.45),skyHeight=Math.max(50,skyBottom-camera.y);
+   const scale=Math.max(.35,Math.min(camera.wid/Math.max(1,portVisual251.clientWidth)*.85,skyHeight/150,camera.wid/180)),margin=65*scale;
+   s.qte.setAttribute('opacity',showRing?'1':'0');
+   if(showRing){
+     const feedback=player.phase==='qteFeedback',age=feedback?player.ringAge299:player.age,green=feedback?player.ringFeedback299==='green':Math.abs(age-player.ideal)<=player.tolerance,red=feedback&&!green,color=green?'#69ff77':red?'#ff525e':'#ffffff';
+     const x=camera.x+margin+Math.max(0,camera.wid-2*margin)*player.ringX,y=camera.y+margin+Math.max(0,skyHeight-2*margin)*player.ringY;
+     const radius=green?30:Math.max(12,30+32*(1-age/player.ideal));
+     s.qte.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+') scale('+scale.toFixed(3)+')');s.ring.setAttribute('r',radius.toFixed(2));s.ring.setAttribute('stroke',color);
+     const glow=s.qte.querySelector('[data-glow299]');glow.setAttribute('r',radius.toFixed(2));glow.setAttribute('stroke',color);glow.setAttribute('opacity',green||red?'.46':'0');
+     s.qte.querySelector('[data-qteback299]').setAttribute('r',Math.max(30,radius).toFixed(2));s.step.textContent=feedback?(green?'✓':'×'):(player.qte+1)+'/'+player.need;
+     s.qte.querySelector('[data-qtehint299]').textContent=feedback?(green?'PARFAIT !':age<player.ideal?'TROP TÔT !':'TROP TARD !'):green?'MAINTENANT !':'';
+   }
+   s.resistance.setAttribute('opacity',showResistance?'1':'0');if(showResistance){const rs=Math.min(camera.wid/210,scale*1.1);s.resistance.setAttribute('transform','translate('+(camera.x+camera.wid*.5)+' '+(camera.y+skyHeight*.52)+') scale('+rs+')');s.resistance.querySelector('[data-resfill299]').setAttribute('width',144*player.resistance299/player.resistanceNeed299);s.resistance.querySelector('[data-restext299]').textContent=player.resistance299+' / '+player.resistanceNeed299+' · Appuie rapidement';}
    const go=m.state==='running'&&m.elapsed<.65;s.count.setAttribute('opacity',m.state==='countdown'||go?'1':'0');if(m.state==='countdown')s.countText.textContent=String(Math.max(1,Math.ceil(m.countdown)));else if(go)s.countText.textContent='GO !';s.countCaption.textContent=go?'À vos lignes !':'Préparez vos cannes !';
    if(force||m.elapsed-contestPaint277>=.16||m.state!=='running'){contestPaint277=m.elapsed;contestHud277();contestUpdateUI277()}
  }
@@ -4684,9 +4708,9 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    const p=m.people[0],remaining=Math.max(0,contest277Config.duration-m.elapsed),left=Math.ceil(remaining),time=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
    if(contestTime280.textContent!==time)contestTime280.textContent=time;contestFill280.style.width=(100*remaining/contest277Config.duration).toFixed(2)+'%';contestBar280.setAttribute('aria-valuemax',contest277Config.duration);contestBar280.setAttribute('aria-valuenow',left);contestBar280.setAttribute('aria-valuetext',left+' secondes restantes');
    if(!contestSprites279()){const msg=contestSpriteError279?'Illustrations indisponibles · réessaie.':'Chargement des pêcheurs…';portStatus251.textContent=msg;portPlay251.textContent=contestSpriteError279?'Réessayer':'Chargement';portPlay251.disabled=!contestSpriteError279;again90.disabled=true;say90(msg);return}
-   const message=m.state==='finished'?'Concours terminé · '+p.score+' poisson(s) gardé(s).':m.state==='countdown'?'Le concours va commencer…':p.phase==='idle'?'Touche le paysage pour lancer ta ligne.':p.phase==='bite'?'Ça mord ! Appuie maintenant.':p.phase==='qte'?'Touche lorsque les deux cercles se rejoignent.':p.phase==='windup'?'Prépare-toi, ça résiste !':p.phase==='cast'?'Le pêcheur lance sa ligne…':p.phase==='success'?'Belle prise ! '+species[p.fish.index][0]+' · Ajouté à ton inventaire.':p.phase==='fail'?'Le poisson s’est échappé. La ligne va repartir…':'Ta ligne est à l’eau. Reste attentif.';
+   const message=m.state==='finished'?'Concours terminé · '+p.score+' poisson(s) gardé(s).':m.state==='countdown'?'Le concours va commencer…':p.phase==='idle'?'Touche le paysage pour lancer ta ligne.':p.phase==='bite'?'Ça mord ! Appuie maintenant.':p.phase==='resistance'?'Résistance ! Appuie rapidement ('+p.resistance299+'/'+p.resistanceNeed299+').':p.phase==='qte'?'Appuie quand le cercle devient vert !':p.phase==='qteFeedback'?p.flash:p.phase==='windup'?'Prépare-toi pour le cercle…':p.phase==='cast'?'Le pêcheur lance sa ligne…':p.phase==='success'?'Belle prise ! '+species[p.fish.index][0]+' · Ajouté à ton inventaire.':p.phase==='fail'?'Le poisson s’est échappé. La ligne va repartir…':'Ta ligne est à l’eau. Reste attentif.';
    say90(message);
-   again90.disabled=sceneBusy251||m.state!=='running'||!['idle','bite','qte'].includes(p.phase);again90.textContent=p.phase==='bite'?'Ferrer !':p.phase==='qte'?'Tirer !':p.phase==='idle'&&p.score===0?'Lancer la ligne':'Relancer la ligne';
+   again90.disabled=sceneBusy251||m.state!=='running'||!['idle','bite','resistance','qte'].includes(p.phase);again90.textContent=p.phase==='bite'?'Ferrer !':p.phase==='resistance'?'Tirer vite !':p.phase==='qte'?'Valider !':p.phase==='idle'&&p.score===0?'Lancer la ligne':'Relancer la ligne';
    portPlay251.disabled=true;
  }
  function contestUpdateUI277(){
