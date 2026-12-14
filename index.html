@@ -1168,10 +1168,13 @@ function setupWorld81(root,shipMap,units,scenes){
  else if(p.y>85&&p.x>175){ripple(p.x,p.y);handled=true}
  if(handled){e.preventDefault();e.stopImmediatePropagation()}},true);
  const thumbnailCache83=new Map();
- function snapshot(el,clean=false){if(!el)return '';let out;
+ function snapshot(el,clean=false,phase='day'){if(!el)return '';let out,paletteProbe;
  try{const copy=el.cloneNode(true);copy.removeAttribute('transform');copy.removeAttribute('style');copy.removeAttribute('opacity');copy.removeAttribute('class');
  if(clean){copy.querySelectorAll('.paintFoam64,.wildRipple61,.wildBreath61,.raceFoam64,.jetParticles46,[data-part="trail"],[data-part="wake"],[data-part="water"],[data-part="scoop"],[data-part="mist"],[data-part="reflection"],[data-part^="foam"],[data-part^="splash"],[data-part="fire"]').forEach(n=>n.remove());copy.querySelectorAll('[mask]').forEach(n=>n.removeAttribute('mask'));}
- const css=getComputedStyle(root),resolve=v=>v.replace(/var\((--[\w-]+)(?:,[^)]*)?\)/g,(_,k)=>css.getPropertyValue(k).trim()||'#9caec0');
+ // Catalog images use a fixed reference light, not the current time or discovery time.
+ if(clean){paletteProbe=document.createElement('div');paletteProbe.className='coastWidget';paletteProbe.dataset.phase=phase;paletteProbe.dataset.scene=phase==='night'?'night1':'day';paletteProbe.style.cssText='position:fixed;left:-10000px;top:0;width:0;height:0;visibility:hidden;pointer-events:none';document.body.append(paletteProbe);
+ if(phase==='day'){paletteProbe.style.setProperty('--marineNight57','0');paletteProbe.style.setProperty('--cycleNight53','0');copy.querySelectorAll('.shipNav30,.fleetNav50,.sailNav38').forEach(n=>n.remove());}}
+ const css=getComputedStyle(paletteProbe||root),resolve=v=>v.replace(/var\((--[\w-]+)(?:,[^)]*)?\)/g,(_,k)=>css.getPropertyValue(k).trim()||'#9caec0');
  const defs=node('defs',{}),ids=new Set([...copy.querySelectorAll('[id]')].map(n=>n.id));
  function refs(text){for(const m of text.matchAll(/url\(#([^)]+)\)|(?:href|xlink:href)="#([^"]+)"/g)){const id=m[1]||m[2];if(ids.has(id))continue;ids.add(id);const d=$(id);if(d){const clone=d.cloneNode(true);defs.append(clone);refs(clone.outerHTML)}}}refs(copy.outerHTML);
  out=node('svg',{width:180,height:100,'aria-hidden':'true'});out.style.cssText='position:fixed;left:-10000px;top:0;pointer-events:none;overflow:visible';out.append(defs,copy);
@@ -1179,9 +1182,9 @@ function setupWorld81(root,shipMap,units,scenes){
  for(const el of out.querySelectorAll('*')){for(const a of [...el.attributes])if(a.value.includes('var('))el.setAttribute(a.name,resolve(a.value));}
  document.body.append(out);const b=copy.getBBox();if(!b.width||!b.height)return '';
  out.setAttribute('viewBox',[b.x-b.width*.045-2,b.y-b.height*.08-2,b.width*1.09+4,b.height*1.16+4].join(' '));out.removeAttribute('style');out.removeAttribute('aria-hidden');
- const text=new XMLSerializer().serializeToString(out);return text.length<120000?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(text):''}catch{return ''}finally{out?.remove()}}
+ const text=new XMLSerializer().serializeToString(out);return text.length<120000?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(text):''}catch{return ''}finally{out?.remove();paletteProbe?.remove()}}
  function thumbnail83(id,d){if(thumbnailCache83.has(id))return thumbnailCache83.get(id);let el;
- try{el=w.extraPreview?.(id)||targets(id)[0];if(id==='whale'||id==='duo'||id==='dolphins'||id==='sub')el=el?.querySelector('.wildBody61')||el;const image=snapshot(el,true)||d?.image||'';if(image)thumbnailCache83.set(id,image);return image}catch{return d?.image||''}}
+ try{el=w.extraPreview?.(id)||targets(id)[0];if(id==='whale'||id==='duo'||id==='dolphins'||id==='sub')el=el?.querySelector('.wildBody61')||el;const image=snapshot(el,true,['ghost','ufo','rescueNight'].includes(id)?'night':'day')||d?.image||'';if(image)thumbnailCache83.set(id,image);return image}catch{return d?.image||''}}
 
  w.observe=(id,elapsed,duration)=>{if(w.seen||elapsed<1||document.hidden||!$('journal81').hidden)return;const vr=svg.getBoundingClientRect(),el=targets(id).find(el=>{const r=bounds(el);return r&&r.right>vr.left+8&&r.left<vr.right-8&&r.bottom>vr.top&&r.top<vr.bottom});if(!el)return;
  w.seen=true;const variant=root.dataset.phase==='night'?'Nuit':'Jour',d=data.entries[id];if(d){d.count++;if(!d.variants.includes(variant))d.variants.push(variant)}else{data.entries[id]={first:new Date().toISOString(),count:1,variants:[variant],interactions:[],image:snapshot(el)};const b=$('journalOpen81');b.classList.remove('pulse81');void b.offsetWidth;b.classList.add('pulse81')}save()};
