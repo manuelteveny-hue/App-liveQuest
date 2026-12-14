@@ -1384,6 +1384,8 @@ function agendaEnsureReminder107(e,before,now=Date.now()){
 function agendaImportItem107(x){
  const t=x.t.trim(),date=x.date,normalize=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘]/g,"'").toLowerCase().replace(/\s+/g,' ').trim();
  let e=s.events.find(e=>e.date===date&&normalize(e.t)===normalize(t));
+ const prior=x.fromDate?s.events.filter(e=>e.date===x.fromDate&&normalize(e.t)===normalize(t)):[];
+ for(const old of prior){for(const reminder of s.reminders.slice()){if(!reminder.sent&&agendaReminderMatches107(reminder,old))s.reminders.splice(s.reminders.indexOf(reminder),1)}if(!e){e=old;e.date=date}else if(e!==old)s.events.splice(s.events.indexOf(old),1)}
  if(!e){e={t,date};s.events.push(e)}
  e.reminderBefore=x.before;agendaEnsureReminder107(e,x.before);
 }
@@ -2606,11 +2608,14 @@ function startRescue69(){
  function readImport(){
   const raw=new URLSearchParams(location.hash.slice(1)).get('agendaImport');if(!raw)return;
   let items;try{items=JSON.parse(raw)}catch{return}if(!Array.isArray(items)||!items.length||items.length>20)return;
-  const valid=items.every(x=>x&&typeof x.t==='string'&&x.t.trim().length>0&&x.t.length<=180&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x.date)&&Number.isFinite(new Date(x.date).getTime())&&Number.isInteger(x.before)&&x.before>=0&&x.before<=1440);if(!valid)return;
+  const valid=items.every(x=>x&&typeof x.t==='string'&&x.t.trim().length>0&&x.t.length<=180&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x.date)&&Number.isFinite(new Date(x.date).getTime())&&Number.isInteger(x.before)&&x.before>=0&&x.before<=1440&&(x.fromDate===undefined||typeof x.fromDate==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x.fromDate)&&Number.isFinite(new Date(x.fromDate).getTime())));if(!valid)return;
   const clear=()=>history.replaceState(null,'',location.pathname+location.search);
-  const label=items.map(x=>new Date(x.date).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+' · '+x.t+' · rappel '+x.before+' min avant').join('\n');
+  const morning=new URLSearchParams(location.hash.slice(1)).get('archiveMorning');const morningAt=morning&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(morning)?new Date(morning).getTime():NaN;
+  const label=items.map(x=>new Date(x.date).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+' · '+x.t+' · rappel '+x.before+' min avant'+(x.fromDate?' (date corrigée)':'')).join('\n')+(Number.isFinite(morningAt)&&morningAt<=Date.now()?'\n\nAgenda du matin : classer dans l’historique à '+new Date(morningAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'');
   if(!confirm('Ajouter ou restaurer ces rendez-vous et rappels à LiveQuest (sans doublons) ?\n\n'+label)){clear();return}
-  for(const x of items)agendaImportItem107(x);syncAgendaReminders104();
+  for(const x of items)agendaImportItem107(x);
+  if(Number.isFinite(morningAt)&&morningAt<=Date.now()){const key=morning.slice(0,10),id='agenda-morning-'+key,body='Agenda du matin : '+s.events.filter(e=>String(e.date).slice(0,10)===key).sort((a,b)=>new Date(a.date)-new Date(b.date)).map(e=>agendaTime102(e.date)+' — '+e.t).join(' · ');let existing=s.reminders.find(r=>r.id===id);if(!existing){existing={id,at:morningAt,body,sent:false,kind:'agendaMorning104',day:key};s.reminders.push(existing)}else if(!existing.sent){Object.assign(existing,{at:morningAt,body,kind:'agendaMorning104',day:key})}}
+  syncAgendaReminders104();
   save();clear();reminderList();calendarSelect96(items[0].date.slice(0,10));view('agenda');catchup();
  }
  window.addEventListener('hashchange',readImport);setTimeout(readImport,0);
