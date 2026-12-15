@@ -2989,7 +2989,12 @@ function setupExtra82(root,w){
  };
  const poseMetrics93=Object.fromEntries(Object.entries(pose93).map(([name,[h,gx,gy]])=>{const a=art93[name],k=h/a.h,width=a.w*k;return [name,{x:21-width/2,y:-17-h,w:width,h,gx:21-width/2+gx*k,gy:-17-h+gy*k,k}]}));
  const img93=(name,attrs)=>'<image href="'+art93[name].src+'" '+attrs+' preserveAspectRatio="xMidYMid meet"/>';
- w.anglerJournalArt306=()=>{const p=poseMetrics93.wait;const art='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-76 -72 120 83" width="180" height="124">'+img93('boat','x="-70" y="-63.8" width="104" height="68.824"')+img93('wait','x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'"')+'</svg>';return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art)};
+ w.anglerJournalArt306=()=>{
+   const p=poseMetrics93.wait,hx=p.gx,hy=p.gy,tx=hx+41.2,ty=hy-27.28;
+   const rod='M'+hx+' '+hy+' C'+(hx+5)+' '+(hy-20)+' '+(hx+25)+' '+(hy-40.36)+' '+tx+' '+ty;
+   const art='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-74 -69 '+(tx+79)+' 79" width="180" height="100">'+img93('boat','x="-70" y="-63.8" width="104" height="68.824"')+img93('wait','x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'"')+'<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+rod+'" stroke="#332925" stroke-width="3.4"/><path d="'+rod+'" stroke="#D18B50" stroke-width="2.25"/><path d="M'+tx+' '+ty+' Q'+(tx+1.6)+' '+(ty/2)+' '+(tx+2)+' 2" stroke="#CFE5F0" stroke-width="1"/></g><ellipse cx="'+(tx+2)+'" cy="2" rx="1.7" ry="3" fill="#EA6345" stroke="#F5E5D2" stroke-width=".65"/></svg>';
+   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art)
+ };
  // Render distinct, cached lighting artwork from the original sprite pixels.
  // Preserve alpha, scale, grip points and the geometry of the original boat.
  const lightPalettes208={
