@@ -131,6 +131,10 @@ const skipFx360='<g data-skip360 display="none"><circle data-stone360 r="1.7" fi
 const gardenFx360='<g data-weeds360 display="none" transform="translate(126 358)" stroke="#668048" fill="none" stroke-width="1.2" stroke-linecap="round"><path d="M0 0q-4 -5 -5 -7M0 0q4 -7 5 -9M0 0q0 -6 -1 -10"/><path d="M8 1q-3 -5 -3 -7M8 1q4 -5 5 -6"/></g>';
 const welcome=[key(0,333,264,false,'idle',1),key(6.6,333,264,false,'walk',1),key(7.5,343,264,false,'walk',1)];
 const returning=[key(0,651,264,false,'hidden',-1),key(4.5,651,264,false,'walk',-1),key(5.3,590,264,false,'walk',-1),key(7.5,374,264,false,'walk',-1)];
+// Choose one arrival story per visit; never reroll during animation.
+const welcomeSit369=[key(0,448,269,false,'sit',1),key(4.5,448,269,false,'sit',1),key(4.8,448,269,false,'walk',-1),key(6.6,343,264,false,'idle',1),key(7.5,343,264,false,'idle',1)];
+const welcomeGarden369=[key(0,218,368,false,'water',1),key(2.4,218,368,false,'walk',-1),key(3.0,205,340,false,'walk',1),...[[215,326],[225,314],[235,302],[245,290],[255,278],[263,266]].map(([x,y],i)=>key(3.0+(i+1)*.52,x,y,false,'walk',1)),key(7.5,343,264,false,'idle',1)];
+const returningInside369=[...returning,key(8.15,333,264,false,'walk',-1),key(8.5,333,264,true,'walk',-1),key(9.4,280,264,true,'idle',-1)];
 function sample(track,t){let i=0;while(i+1<track.length&&t>=track[i+1].t)i++;const a=track[i],b=track[i+1]||a,u=b.t===a.t?0:Math.min(1,Math.max(0,(t-a.t)/(b.t-a.t)));return {...a,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u}}
 const clamp=x=>Math.min(1,Math.max(0,x));
 const lerp=(a,b,u)=>a+(b-a)*clamp(u);
@@ -151,6 +155,9 @@ function activate(id,arrive,celebration){
  if(boat){boat.setAttribute('x','0');boat.setAttribute('y',String(-boatH));boat.setAttribute('width',String(boatW));boat.setAttribute('height',String(boatH))}
  if(dock){dock.style.animation='none';dock.style.opacity='0'}
  const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const arrivalNight369=svg?.dataset.homeNight364==='true';
+ const arrivalMode369=!arrive?'none':Math.random()<.5?'door':arrivalNight369?'inside':Math.random()<.5?'garden':'sit';
+ const arrivalWelcome369=arrivalMode369==='garden'?welcomeGarden369:arrivalMode369==='sit'?welcomeSit369:welcome;
  let departure=null,lastTheo=null,lastWife=null,nightMode=null,nightStart=0,nightTracks=null,dayStart=arrive?13.8:0;
  const hearts=q('[data-hearts364]'),doorGlow=q('[data-door-glow365]');
   let doorLevel=0,lastLightFrame=performance.now();
@@ -283,8 +290,15 @@ const start=performance.now();
    if(age>=d.end){if(!d.completed){d.completed=true;d.done()}return}
    requestAnimationFrame(frame);return;
   }
-  const sec=reduced?(svg?.dataset.homeNight364==='true'?Math.max(14,(now-start)/1000):arrive?8.2:13):(now-start)/1000;drawBoat(sec);
-  if(arrive&&sec<7.5){show(hearts,false);drawActor(w,'wife',sample(welcome,sec),sec);drawActor(t,'theo',sample(returning,sec),sec);show(po,false);show(pi,false)}
+  const sec=(now-start)/1000+(reduced&&arrive?13.8:0);drawBoat(sec);
+  if(arrive&&arrivalMode369==='inside'&&sec<13.8){
+   show(hearts,false);show(po,false);show(pi,false);
+   // She is already indoors and does not see him arrive; he walks through the door alone.
+   const wifeState=key(sec,250,264,true,'idle',1);
+   if(sec<8.5){show(w,false);lastWife=wifeState}else drawActor(w,'wife',wifeState,sec);
+   drawActor(t,'theo',sample(returningInside369,sec),sec);
+  }
+  else if(arrive&&sec<7.5){show(hearts,false);drawActor(w,'wife',sample(arrivalWelcome369,sec),sec);drawActor(t,'theo',sample(returning,sec),sec);show(po,false);show(pi,false)}
   else if(arrive&&sec<13.8){
    show(w,false);show(t,false);
    const pose=sec<9.3?'hug':sec<10.5?celebration:'hands';
