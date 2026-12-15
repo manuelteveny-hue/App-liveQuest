@@ -3670,7 +3670,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  function questDiscover297(type,value){const j=questJournal297();if(j[type].includes(value))return;j[type].push(value);if(questPreviewStep284<0)w.saveFish()}
  function questProgress297(step){const row=node250('div');row.className='questProgress297';row.setAttribute('aria-label','Étape '+(step+1)+' sur 4');for(let i=0;i<4;i++){const dot=node250('span');dot.dataset.state=i<step?'done':i===step?'current':'pending';row.append(dot)}return row}
  const questNotice297=node250('div');questNotice297.className='questNotice297';questNotice297.hidden=true;tabs264.after(questNotice297);
- function questTheme297(){const active=questActive297();root.dataset.questTheme297=!active?'normal':['departure','crossing','approach','moored'].includes(questView285)?'travel':'story';tabs264.hidden=active;questNotice297.replaceChildren();questNotice297.hidden=!(questCanResume296()&&!active&&['inventory','adventure'].includes(tab92));if(!questNotice297.hidden){const preview=questResumePreview296>=0,step=preview?questResumePreview296:quest284.step,location=(preview?questPreviewLocation297:quest284.location297)??step;const label=node250('div');label.append(node250('b','L’Anse Blanche'),node250('small','Aventure en cours · '+questScenes284[location][0]),questProgress297(step));questNotice297.append(label,button250('Reprendre l’aventure',questResume296))}}
+ function questTheme297(){const active=questActive297();root.dataset.questTheme297=!active?'normal':(['departure','crossing','approach','moored'].includes(questView285)||(questView285==='scene'&&questLocation297()===2))?'travel':'story';tabs264.hidden=active;questNotice297.replaceChildren();questNotice297.hidden=!(questCanResume296()&&!active&&['inventory','adventure'].includes(tab92));if(!questNotice297.hidden){const preview=questResumePreview296>=0,step=preview?questResumePreview296:quest284.step,location=(preview?questPreviewLocation297:quest284.location297)??step;const label=node250('div');label.append(node250('b','L’Anse Blanche'),node250('small','Aventure en cours · '+questScenes284[location][0]),questProgress297(step));questNotice297.append(label,button250('Reprendre l’aventure',questResume296))}}
  function questCanResume296(){return (quest284.started&&!ad250.treasureFound)||questResumePreview296>=0}
  function questResume296(){if(!focused90||sceneBusy251||!questCanResume296())return;const preview=questResumePreview296>=0;tab92='adventure';setPortScene251('adventure',true,()=>{questPreviewStep284=preview?questResumePreview296:-1;questResumePreview296=-1;questView285='scene';renderMap250();renderGear92();saveResume240(true)})}
  quest284.step=Math.max(0,Math.min(3,Math.floor(Number(quest284.step)||0)));
@@ -4064,7 +4064,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  });
  lighthouseLoad377.then(src=>{if(src)lighthouseArt377=src});
  const lighthouseStyle377=document.createElement('style');lighthouseStyle377.textContent=
- '#coastWidget .fishMap250[data-quest285="scene"] .lighthouseScene377{position:absolute;inset:0;display:block;background:#182c3a;border-radius:0;overflow:hidden}'+
+ '#coastWidget .questTravel285.lighthouseScene377{background:#182c3a}'+
  '#coastWidget .lighthouseScene377 svg{display:block;width:100%;height:100%;max-height:none;animation:lightReveal377 .65s ease-out both}'+
  '#coastWidget .lighthouseScene377 .lightBoat377{transform:translate(552px,342px) scale(.43)}'+
  '#coastWidget .lighthouseScene377[data-travel377="true"] .lightBoat377{animation:lightApproach377 10s cubic-bezier(.32,.43,.22,1) both}'+
@@ -4072,9 +4072,6 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  '#coastWidget .lighthouseScene377 .lightWake377{opacity:.12}#coastWidget .lighthouseScene377[data-travel377="true"] .lightWake377{animation:lightWake377 10s ease-out both}'+
  '#coastWidget .lighthouseScene377 .lightMist377{animation:lightMist377 18s ease-in-out infinite alternate}'+
  '#coastWidget .lighthouseScene377 .lightRipple377{animation:lightRipple377 4s ease-in-out infinite}'+
- '#coastWidget .lightFooter377{position:absolute;bottom:8px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:7px;z-index:2}'+
- '#coastWidget .lightFooter377 button{background:#192c36df;color:#f0e2c7;border:1px solid #879ba3;min-height:32px;padding:5px 9px;border-radius:5px}'+
- '#coastWidget .lightFooter377 small{color:#f5e1c5;background:#162631cc;border-radius:4px;padding:6px 8px;font:10px system-ui,sans-serif;text-align:right}'+
  '#coastWidget .lightMissing377{position:absolute;inset:25% 10px 24%;display:grid;align-content:center;justify-items:center;gap:8px;text-align:center;padding:12px;color:#e5edf2}'+
  '@keyframes lightReveal377{from{opacity:0}to{opacity:1}}'+
  '@keyframes lightApproach377{0%{transform:translate(70px,386px) scale(1.05)}55%{transform:translate(355px,365px) scale(.72)}100%{transform:translate(552px,342px) scale(.43)}}'+
@@ -4092,27 +4089,38 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
    };input.click();
  }
  function lighthouseScene377(preview){
-   const scene=node250('div');scene.className='questArrival285 lighthouseScene377';mapPanel250.append(scene);
-   const title=node250('div');title.className='questPlace286';title.append(node250('small',(preview?'APERÇU · ':'L’ANSE BLANCHE · ')+'3/4'),node250('strong','L’île du phare oublié'));mapPanel250.append(title);
-   const footer=node250('div');footer.className='lightFooter377';const status=node250('small','Cap sur le phare…');footer.append(button250('‹ Retour en mer',questSea297),status);mapPanel250.append(footer);
+   const scene=node250('div');scene.className='questTravel285 voyageArt343 lighthouseScene377';mapPanel250.append(scene);
+   const valid=()=>scene.isConnected&&questView285==='scene'&&questLocation297()===2;
+   let dialogue=questVoyageDialogue313('Les indications d’Anatole étaient exactes. Au pied des falaises, le phare perçait la brume. Il ne me restait plus qu’à rejoindre cette île mystérieuse…',valid);
+   const say=message=>{if(!valid())return;dialogue.remove();dialogue=questVoyageDialogue313(message,valid)};
    const draw=src=>{if(!scene.isConnected||questLocation297()!==2)return;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,animate=!lighthouseSeen377&&!reduced;scene.dataset.travel377=String(animate);
      const ripples=[[105,360,35],[278,380,42],[412,350,28],[480,375,37],[640,362,30],[720,387,38]].map(([x,y,len],i)=>'<path class="lightRipple377" style="animation-delay:-'+i*.63+'s" d="M'+x+' '+y+'q'+len/2+' -1.2 '+len+' 0"/>').join('');
      const boat='<g transform="translate(87.1 0) scale(-1 1)">'+svgBoat251(0,-57.642,87.1,57.642)+'</g>';
      scene.innerHTML='<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Le chalutier de Théo approche de la grotte de l’île du phare oublié"><defs><radialGradient id="lightMist377"><stop stop-color="#b6c8d4" stop-opacity=".42"/><stop offset="1" stop-color="#b6c8d4" stop-opacity="0"/></radialGradient><filter id="lightBoatGrade377" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".65"/><feColorMatrix type="matrix" values=".77 0 0 0 .025 0 .82 0 0 .04 0 0 .91 0 .065 0 0 0 1 0"/></filter></defs><image href="'+src+'" width="800" height="400" preserveAspectRatio="none"/><g fill="none" stroke="#c5dbe3" stroke-width=".8" stroke-linecap="round">'+ripples+'</g><g class="lightMist377" fill="url(#lightMist377)"><ellipse cx="145" cy="310" rx="180" ry="15"/><ellipse cx="470" cy="322" rx="180" ry="13"/></g><g class="lightBoat377"><g class="lightWake377" fill="none" stroke="#c7dae3" stroke-linecap="round"><path d="M-65 -1Q-32 -5 22 -1T86 -1" stroke-width="1.2"/><path d="M-48 4Q-9 1 38 3" stroke-width=".7"/></g><g class="lightBob377" filter="url(#lightBoatGrade377)">'+boat+'</g></g></svg>';
      const paint=ad250.boat.paint,el=scene.querySelector('[data-port-boat]');if(el)lightArtwork208('day').then(art=>{if(el.isConnected&&ad250.boat.paint===paint)el.setAttribute('href',art.boat)}).catch(()=>{});
-     const done=()=>{if(!scene.isConnected)return;lighthouseSeen377=true;scene.dataset.travel377='false';status.textContent='Devant la grotte · à suivre…'};
-     if(animate){status.textContent='Théo approche du phare…';const moving=scene.querySelector('.lightBoat377');moving.addEventListener('animationend',e=>{if(e.target===moving&&e.animationName==='lightApproach377')done()});setTimeout(done,10500)}else done();
+     let finished=false;const done=()=>{if(finished||!valid())return;finished=true;lighthouseSeen377=true;scene.dataset.travel377='false';say('J’ai ralenti devant une ouverture dans la roche. La grotte était là, juste sous le phare. Les vagues venaient mourir contre les falaises…')};
+     if(animate){const moving=scene.querySelector('.lightBoat377');moving.addEventListener('animationend',e=>{if(e.target===moving&&e.animationName==='lightApproach377')done()});setTimeout(done,10500)}else done();
    };
-   const missing=()=>{if(!scene.isConnected)return;const panel=node250('div');panel.className='lightMissing377';panel.append(node250('p','Le décor de l’île est nécessaire pour lancer la cinématique.'),button250('Importer l’illustration',lighthouseImport377));scene.replaceChildren(panel);status.textContent='Décor à charger'};
+   const missing=()=>{if(!scene.isConnected)return;const panel=node250('div');panel.className='lightMissing377';panel.append(node250('p','Le décor de l’île est nécessaire pour lancer la cinématique.'),button250('Importer l’illustration',lighthouseImport377));scene.replaceChildren(panel);say('Le décor de l’île n’a pas pu être chargé.')};
    const load=src=>{if(!src){missing();return}const img=new Image();img.onload=()=>draw(src);img.onerror=missing;img.src=src};
    if(lighthouseArt377)load(lighthouseArt377);else lighthouseLoad377.then(src=>load(src||lighthouseArt377));
  }
 
+ // V386 — shared voyage narration for the harbor and lighthouse crossings.
+ function questVoyageDialogue313(message,valid){
+   clearTimeout(questSpeech286);
+   const box=node250('section');box.className='questVoyageDialogue313';box.append(node250('b','THÉO'));
+   const paragraph=node250('p');paragraph.setAttribute('aria-label',message);box.append(paragraph);mapPanel250.append(box);
+   const chars=Array.from(message);let i=0;
+   const tick=()=>{if(!box.isConnected||!valid())return;i=Math.min(chars.length,i+2);paragraph.textContent=chars.slice(0,i).join('');paragraph.scrollTop=paragraph.scrollHeight;paragraph.dataset.scrolled=String(paragraph.scrollTop>1);if(i<chars.length)questSpeech286=setTimeout(tick,42)};
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)paragraph.textContent=message;else tick();return box;
+ }
  function questTravelPanel285(){
   clearTimeout(questSpeech286);
   const preview=questPreviewStep284>=0;
-  mapPanel250.replaceChildren();mapPanel250.dataset.quest285=questView285;
-  const top=node250('div');top.className='questHeader285';top.append(node250('small',preview?'APERÇU · AUCUN GAIN':'CARNET D’AVENTURES'),node250('strong','L’Anse Blanche'));if(questView285!=='scene')mapPanel250.append(top);
+  const lighthouseVoyage=questView285==='scene'&&questLocation297()===2;
+  mapPanel250.replaceChildren();mapPanel250.dataset.quest285=lighthouseVoyage?'crossing':questView285;
+  const top=node250('div');top.className='questHeader285';top.append(node250('small',preview?'APERÇU · AUCUN GAIN':'CARNET D’AVENTURES'),node250('strong','L’Anse Blanche'));if(questView285!=='scene'||lighthouseVoyage)mapPanel250.append(top);
   if(['departure','crossing','approach','moored'].includes(questView285)){
    const visual=node250('div');visual.className='questTravel285';
    if(questView285==='departure'){visual.innerHTML='<svg viewBox="0 0 600 400" role="img" aria-label="La carte au trésor se rapproche">'+chartArt257()+'<circle cx="465" cy="134" r="20" fill="none" stroke="#ad493c" stroke-width="3" class="questPulse285"/></svg>'}
@@ -4122,7 +4130,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
    mapPanel250.append(visual);const paint=ad250.boat.paint,boat=visual.querySelector('[data-port-boat]');if(boat){lightArtwork208('day').then(art=>{if(boat.isConnected&&ad250.boat.paint===paint)boat.setAttribute('href',art.boat)}).catch(()=>{})}
    if(questView285==='departure'){mapPanel250.append(node250('p','Cap sur l’aventure…'))}else{
      const stage=questView285,lines={crossing:'Je connaissais cette mer par cœur. Pourtant, cette vieille carte me donnait l’impression de la découvrir pour la première fois. Quelqu’un avait pris soin d’y tracer un chemin…',approach:'Au loin, les toits de l’Anse Blanche se dessinaient dans la brume. Un village tranquille, du moins en apparence. Je me demandais qui avait laissé cette étrange carte derrière lui.',moored:'J’ai amarré le chalutier près du quai. Une odeur de sel et de bois humide flottait dans l’air. Le vieux bar était encore ouvert. Autant commencer par écouter les histoires des habitués.'};
-     const box=node250('section');box.className='questVoyageDialogue313';box.append(node250('b','THÉO'));const message=lines[stage],paragraph=node250('p');paragraph.setAttribute('aria-label',message);box.append(paragraph);mapPanel250.append(box);const chars=Array.from(message);let i=0;const tick=()=>{if(!box.isConnected||questView285!==stage)return;i=Math.min(chars.length,i+2);paragraph.textContent=chars.slice(0,i).join('');paragraph.scrollTop=paragraph.scrollHeight;paragraph.dataset.scrolled=String(paragraph.scrollTop>1);if(i<chars.length)questSpeech286=setTimeout(tick,42)};tick();
+     questVoyageDialogue313(lines[stage],()=>questView285===stage);
    }
    return
   }
@@ -4151,7 +4159,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  function questJournalRender297(section){section.replaceChildren();const j=questJournal297();section.append(node250('h4','Personnages rencontrés'));if(!j.people.length)section.append(node250('p','Parle aux habitants pour compléter ton carnet.'));for(const name of j.people){const row=node250('div');row.className='questJournalRow297';row.append(node250('span','•'),node250('b',name));section.append(row)}section.append(node250('h4','Lieux visités'));if(!j.places.length)section.append(node250('p','Ton voyage commence ici.'));for(const name of j.places){const row=node250('div');row.className='questJournalRow297';row.append(node250('span','✓'),node250('b',name));section.append(row)}if(questActive297()){const m=museumState298();if(m.seen.length){section.append(node250('h4','Indices et objets examinés'));for(const id of m.seen){const obj=museumObjects298.find(o=>o.id===id);if(!obj)continue;const row=node250('div');row.className='questJournalRow297';row.append(node250('span','✓'),node250('b',obj.name));section.append(row)}if(museumResolved378(m))section.append(node250('p','029 · Île du phare oublié — destination découverte.'))}}}
  function questUI284(box){
   box.append(node250('h4','Carnet d’aventures'));
-  if(questView285!=='map'){const step=questPreviewStep284>=0?questPreviewStep284:quest284.step;box.append(questProgress297(step));const journal=node250('section');journal.className='questJournal297';questJournalRender297(journal);box.append(journal);if(questView285==='scene'&&questLocation297()===1){box.append(button250('Examiner la carte',openQuestChart305))}if(questView285==='scene'&&questLocation297()===0&&tavernAssetState287!=='ready'){box.append(node250('p','Illustration de la taverne : importe le fichier WebP pour activer les cinq personnages.'),button250('Importer l’illustration de la taverne',tavernImport287))}return}
+  if(questView285!=='map'){const step=questPreviewStep284>=0?questPreviewStep284:quest284.step;box.append(questProgress297(step));const journal=node250('section');journal.className='questJournal297';questJournalRender297(journal);box.append(journal);if(questView285==='scene'&&questLocation297()===1){box.append(button250('Examiner la carte',openQuestChart305))}if(questView285==='scene'&&questLocation297()===2){box.append(button250('‹ Retour en mer',questSea297))}if(questView285==='scene'&&questLocation297()===0&&tavernAssetState287!=='ready'){box.append(node250('p','Illustration de la taverne : importe le fichier WebP pour activer les cinq personnages.'),button250('Importer l’illustration de la taverne',tavernImport287))}return}
   for(const [i,name] of questNames284.entries()){const row=node250('div');row.className='houseRow284';const label=node250('div');label.append(node250('b',name),node250('small',i===0?(ad250.treasureFound?(quest284.reward?'Terminée · Boussole du contrebandier · +850 pièces · +300 XP':'Trésor déjà retrouvé'):quest284.started?'Expédition en cours · touche la carte':ad250.fragments.length===4?'Carte complète · touche la carte':ad250.fragments.length+'/4 fragments'):'À découvrir · future expédition'));row.append(label);box.append(row)}
 
  }
@@ -4359,7 +4367,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
   const last=latestRecord269(),key=tab92+'|'+(tab92==='contest'?Boolean(ad250.contest):tab92==='records'?(last?.date||'')+'|'+(last?.kg||stats.record||0):tab92==='adventure'?questView285+'|'+questPreviewStep284+'|'+quest284.step+'|'+questLocation297():tab92==='inventory'?String(questCanResume296()):'');
   if(!force&&introKey269===key)return;introKey269=key;placeIntro269.replaceChildren();
   placeIntro269.hidden=!['shop','garage','records','adventure'].includes(tab92)&&!(tab92==='contest'&&ad250.contest);
-   if(tab92==='adventure'){const i=questLocation297();const title=questView285==='scene'?('Bienvenue · '+questScenes284[i][0]):questView285==='departure'||questView285==='crossing'?'Cap sur l’Anse Blanche':'Bienvenue dans les aventures de Théo';const message=questView285==='scene'?(i===0?'« Entre, marin ! Parle aux habitués du vieux bar. L’un d’eux connaît la suite du voyage. »':'« Explore les lieux et écoute les habitants pour retrouver le trésor. »'):questView285==='finished'?'Le voyage touche à sa fin.':'Une carte, des rencontres et un trésor oublié… Laisse-toi guider par les histoires du port.';placeCard269(title,message,'');return}
+   if(tab92==='adventure'){const i=questLocation297();const title=questView285==='scene'&&i===2?'Cap sur le phare':questView285==='scene'?('Bienvenue · '+questScenes284[i][0]):questView285==='departure'||questView285==='crossing'?'Cap sur l’Anse Blanche':'Bienvenue dans les aventures de Théo';const message=questView285==='scene'&&i===2?'Théo suit les indications d’Anatole vers l’île du phare.':questView285==='scene'?(i===0?'« Entre, marin ! Parle aux habitués du vieux bar. L’un d’eux connaît la suite du voyage. »':'« Explore les lieux et écoute les habitants pour retrouver le trésor. »'):questView285==='finished'?'Le voyage touche à sa fin.':'Une carte, des rencontres et un trésor oublié… Laisse-toi guider par les histoires du port.';placeCard269(title,message,'');return}
     
   if(tab92==='shop')shopIntro253();
   else if(tab92==='garage')placeCard269('Bienvenue au garage du port','« Salut Théo ! On bichonne ton chalutier aujourd’hui ? Choisis une peinture, des accessoires ou un compagnon. »','');
