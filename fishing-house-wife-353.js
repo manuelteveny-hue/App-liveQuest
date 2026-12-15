@@ -102,20 +102,20 @@ const duration360=96;
 const stairsDown360=t=>[key(t,263,266,false,'walk',-1),...[[255,278],[245,290],[235,302],[225,314],[215,326],[205,340]].map(([x,y],i)=>key(t+(i+1)*.7,x,y,false,'walk',-1))];
 const stairsUp360=t=>[key(t,205,340,false,'walk',1),...[[215,326],[225,314],[235,302],[245,290],[255,278],[263,266]].map(([x,y],i)=>key(t+(i+1)*.7,x,y,false,'walk',1))];
 const exit360=[key(8,333,264,true,'walk',1),key(8.4,333,264,false,'walk',1)];
-const home360=x=>[key(91,333,264,false,'walk',1),key(91.4,333,264,true,'walk',-1),key(94,x,264,true,'idle',1),key(96,x,264,true,'idle',1)];
+const home360=(x,t=91)=>[key(t,333,264,false,'walk',1),key(t+.4,333,264,true,'walk',-1),key(t+2.4,x,264,true,'idle',1),key(96,x,264,true,'idle',1)];
 const room=[
  key(0,250,264,true,'walk',-1),key(2,178,264,true,'idle',1),key(5,178,264,true,'walk',1),...exit360,
  key(12,448,269,false,'sit',1),key(25,448,269,false,'walk',-1),...stairsDown360(30),key(36,250,350,false,'water',1),
  key(44,250,350,false,'walk',1),key(48,275,382,false,'walk',1),key(52,390,387,false,'walk',1),key(55,465,391,false,'watch',1),
  key(60,465,391,false,'throw',1),key(63,465,391,false,'watch',1),key(70,465,391,false,'throw',1),key(73,465,391,false,'watch',1),
- key(76,465,391,false,'walk',-1),key(80,390,387,false,'walk',-1),key(83,275,382,false,'walk',-1),...stairsUp360(85),...home360(250)];
+ key(78,465,391,false,'walk',-1),key(82,390,387,false,'walk',-1),key(85,275,382,false,'walk',-1),...stairsUp360(87),...home360(250,93)];
 const theoRoom360=[
- key(0,280,264,true,'walk',-1),key(3,215,264,true,'idle',1),key(5,215,264,true,'walk',1),...exit360,
- key(12,510,266,false,'lean',1),key(16,510,266,false,'walk',-1),key(17.5,505,266,false,'talk',-1),key(25,505,266,false,'walk',-1),
- ...stairsDown360(30),key(36,150,356,false,'weed',-1),
- key(44,150,356,false,'walk',1),key(48,275,382,false,'walk',1),key(51,390,387,false,'walk',1),key(54,515,391,false,'watch',1),
+ key(0,280,264,true,'walk',-1),key(3,215,264,true,'idle',1),key(4,215,264,true,'walk',1),key(6,333,264,true,'walk',1),key(6.4,333,264,false,'walk',1),
+ key(12,510,266,false,'lean',1),key(16,510,266,false,'walk',-1),key(17.5,505,266,false,'talk',-1),key(24,505,266,false,'walk',-1),
+ ...stairsDown360(28),key(36,150,356,false,'weed',-1),
+ key(43,150,356,false,'walk',1),key(46,275,382,false,'walk',1),key(49,390,387,false,'walk',1),key(54,515,391,false,'watch',1),
  key(56,515,391,false,'throw',1),key(59,515,391,false,'watch',1),key(65,515,391,false,'throw',1),key(68,515,391,false,'watch',1),key(73,515,391,false,'throw',1),key(76,515,391,false,'walk',-1),
- key(80,390,387,false,'walk',-1),key(83,275,382,false,'walk',-1),...stairsUp360(85),...home360(280)];
+ key(79,390,387,false,'walk',-1),key(82,275,382,false,'walk',-1),...stairsUp360(84),...home360(280,90)];
 const throws360=[{t:56.75,x:515},{t:60.75,x:465},{t:65.75,x:515},{t:70.75,x:465},{t:73.75,x:515}];
 const skipFx360='<g data-skip360 display="none"><circle data-stone360 r="1.7" fill="#d2c3a5" stroke="#67594c" stroke-width=".5"/>'+[0,1,2].map(i=>'<g data-ring360="'+i+'" display="none"><ellipse fill="none" stroke="#e0f1ee" stroke-width=".85"/><ellipse fill="none" stroke="#c0e0df" stroke-width=".55"/></g>').join('')+'</g>';
 const gardenFx360='<g data-weeds360 display="none" transform="translate(126 358)" stroke="#668048" fill="none" stroke-width="1.2" stroke-linecap="round"><path d="M0 0q-4 -5 -5 -7M0 0q4 -7 5 -9M0 0q0 -6 -1 -10"/><path d="M8 1q-3 -5 -3 -7M8 1q4 -5 5 -6"/></g>';
@@ -166,7 +166,7 @@ function activate(id,arrive,celebration){
   if(s.pose==='weed')tilt=48+Math.sin(sec*3.1)*12;
   if(s.pose==='lean')tilt=10+Math.sin(sec*1.6)*1.3;
   if(s.pose==='talk')tilt=3+Math.sin(sec*3.4)*3;
-  if(s.pose==='throw'){const phase=Math.max(0,Math.min(1,(sec-(s.t||0))/.75));tilt=-8*Math.cos(phase*Math.PI)+9;rotate(swing,-48*Math.sin(phase*Math.PI),10,-60)}
+  if(s.pose==='throw'){const phase=Math.max(0,Math.min(1,(sec-(s.t||0))/1.1));tilt=8*Math.sin(phase*Math.PI*2);rotate(swing,-48*Math.sin(phase*Math.PI),10,-60)}
   rotate(upper,reduced?0:tilt,0,-34);
   const pivot=person==='wife'?-26:-33;
   rotate(el.querySelector('[data-leg="left"]'),step*13,-5,pivot);
@@ -187,7 +187,7 @@ function activate(id,arrive,celebration){
  }
  function drawHomeFx360(tt){
  const fx=q('[data-skip360]'),weeds=q('[data-weeds360]'),stone=fx.querySelector('[data-stone360]');
- show(weeds,tt>=36&&tt<44);if(tt>=36&&tt<44){weeds.setAttribute('opacity',String(1-.55*clamp((tt-36)/8)));set(weeds,'translate(126 '+(358+Math.sin(tt*5)*.8)+')')}
+ show(weeds,tt>=36&&tt<43);if(tt>=36&&tt<43){weeds.setAttribute('opacity',String(1-.55*clamp((tt-36)/8)));set(weeds,'translate(126 '+(358+Math.sin(tt*5)*.8)+')')}
  const event=throws360.filter(e=>tt>=e.t&&tt<e.t+2.35).pop();show(fx,!!event&&!reduced);if(!event||reduced)return;
  const age=tt-event.t,origin=[event.x+20,336],hits=[[585,370],[631,368],[669,366]],times=[.48,.82,1.08];
  let prev=origin,prevTime=0,visible=false;
