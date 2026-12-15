@@ -3671,7 +3671,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  function questDiscover297(type,value){const j=questJournal297();if(j[type].includes(value))return;j[type].push(value);if(questPreviewStep284<0)w.saveFish()}
  function questProgress297(step){const row=node250('div');row.className='questProgress297';row.setAttribute('aria-label','Étape '+(step+1)+' sur 4');for(let i=0;i<4;i++){const dot=node250('span');dot.dataset.state=i<step?'done':i===step?'current':'pending';row.append(dot)}return row}
  const questNotice297=node250('div');questNotice297.className='questNotice297';questNotice297.hidden=true;tabs264.after(questNotice297);
- function questTheme297(){const active=questActive297();root.dataset.questTheme297=!active?'normal':(['departure','crossing','approach','moored'].includes(questView285)||(questView285==='scene'&&questLocation297()===2&&!caveArrived390()))?'travel':'story';tabs264.hidden=active&&!(questView285==='scene'&&caveArrived390());questNotice297.replaceChildren();questNotice297.hidden=!(questCanResume296()&&!active&&['inventory','adventure'].includes(tab92));if(!questNotice297.hidden){const preview=questResumePreview296>=0,step=preview?questResumePreview296:quest284.step,location=(preview?questPreviewLocation297:quest284.location297)??step;const label=node250('div');label.append(node250('b','L’Anse Blanche'),node250('small','Aventure en cours · '+questScenes284[location][0]),questProgress297(step));questNotice297.append(label,button250('Reprendre l’aventure',questResume296))}}
+ function questTheme297(){const active=questActive297();root.dataset.questTheme297=!active?'normal':(['departure','crossing','approach','moored','returnHarbor','returnCrossing'].includes(questView285)||(questView285==='scene'&&questLocation297()===2&&!caveArrived390()))?'travel':'story';tabs264.hidden=active&&!(questView285==='scene'&&caveArrived390());questNotice297.replaceChildren();questNotice297.hidden=!(questCanResume296()&&!active&&['inventory','adventure'].includes(tab92));if(!questNotice297.hidden){const preview=questResumePreview296>=0,step=preview?questResumePreview296:quest284.step,location=(preview?questPreviewLocation297:quest284.location297)??step;const label=node250('div');label.append(node250('b','L’Anse Blanche'),node250('small','Aventure en cours · '+questScenes284[location][0]),questProgress297(step));questNotice297.append(label,button250('Reprendre l’aventure',questResume296))}}
  function questCanResume296(){return (quest284.started&&!ad250.treasureFound)||questResumePreview296>=0}
  function questResume296(){if(!focused90||sceneBusy251||!questCanResume296())return;const preview=questResumePreview296>=0;tab92='adventure';setPortScene251('adventure',true,()=>{questPreviewStep284=preview?questResumePreview296:-1;questResumePreview296=-1;questView285='scene';renderMap250();renderGear92();saveResume240(true)})}
  quest284.step=Math.max(0,Math.min(3,Math.floor(Number(quest284.step)||0)));
@@ -3844,18 +3844,20 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
   frame.dataset.houseExterior351=String(exterior);
   portVector251.setAttribute('viewBox',exterior?'70 -24 660 455.1724':'0 0 800 450');
   portVector251.setAttribute('preserveAspectRatio','xMidYMid slice');
-  portVector251.setAttribute('aria-label',exterior?'La maison de Théo sur pilotis et son chalutier qui accoste derrière la terrasse':houseView284==='inside'?'Salon et ordinateur de Théo':'Maison de Théo');
-  if(!exterior){houseDockPending351=false;portVector251.innerHTML=houseSVG284(houseView284==='inside');return}
+  portVector251.setAttribute('aria-label',exterior?'La maison de Théo sur pilotis et son chalutier qui accoste derrière la terrasse':houseView284==='sleep'?'Théo et sa femme dorment dans leur chambre':houseView284==='inside'?'Salon et ordinateur de Théo':'Maison de Théo');
+  if(!exterior){houseDockPending351=false;portVector251.innerHTML=houseView284==='sleep'?houseSleepArt392():houseSVG284(houseView284==='inside');return}
   const arrive=houseDockPending351;houseDockPending351=false;portVector251.dataset.homeNight364=String(root.dataset.phase==='night');portVector251.innerHTML=houseExterior351(arrive);
   const backdrop=portVector251.querySelector('[data-house-bg351]'),boat=portVector251.querySelector('[data-port-boat]');
   backdrop?.addEventListener('error',()=>{if(portScene251!=='house'||portArtKey251!==key)return;frame.dataset.houseExterior351='false';portVector251.setAttribute('viewBox','0 0 800 450');portVector251.setAttribute('preserveAspectRatio','xMidYMid meet');portVector251.innerHTML=houseSVG284(false)},{once:true});
   queueMicrotask(()=>{if(portScene251==='house'&&portArtKey251===key&&backdrop?.isConnected)homeLightMount362()});
  }
- function houseHUD284(){portTitle251.textContent=homes284[house284.property][0].toUpperCase();portStatus251.textContent=houseView284==='inside'?'Salon · MarinOS 98':house284.repairs.length+'/5 améliorations';portBack251.hidden=false;portBack251.textContent='Retour en mer';portCast251.hidden=true;portPlay251.hidden=true}
+ function houseSleepArt392(){return '<rect width="800" height="450" fill="#263346"/><path d="M0 313H800V450H0Z" fill="#5a4949"/><path d="M0 350H800M0 402H800" stroke="#413c42" stroke-width="3"/><rect x="74" y="46" width="207" height="170" rx="4" fill="#75665b"/><rect x="84" y="56" width="187" height="150" fill="#243f62"/><circle cx="231" cy="91" r="20" fill="#c6d6e9"/><path d="M84 160Q164 143 271 170V206H84Z" fill="#335b72"/><path d="M177 56V206M84 130H271" stroke="#75665b" stroke-width="7"/><rect x="330" y="131" width="360" height="226" rx="13" fill="#795d50"/><rect x="345" y="167" width="330" height="185" rx="18" fill="#a99f99"/><rect x="362" y="179" width="139" height="69" rx="20" fill="#d2c4b1"/><rect x="519" y="179" width="139" height="69" rx="20" fill="#d2c4b1"/><ellipse cx="437" cy="214" rx="30" ry="27" fill="#a9795e"/><path d="M409 216Q397 177 437 180Q470 180 466 214L456 197 421 199Z" fill="#3c3438"/><ellipse cx="584" cy="214" rx="29" ry="27" fill="#bb8c70"/><path d="M554 225Q540 183 583 181Q627 181 615 234L601 205Q581 187 565 211L562 229Z" fill="#332c35"/><path d="M426 216q5 4 10 0m8 0q5 4 10 0m117 0q5 4 10 0m8 0q5 4 10 0" stroke="#513d3e" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="350" y="236" width="320" height="119" rx="18" fill="#637f83"/><path d="M354 254H666M510 259V349" stroke="#92aaa3" stroke-width="4" opacity=".8"/><path d="M344 351H680V379H344Z" fill="#73584d"/><path d="M350 379v24m324-24v24" stroke="#73584d" stroke-width="12"/><rect x="696" y="278" width="78" height="72" rx="4" fill="#6c5348"/><path d="M735 278v-54" stroke="#ac8b64" stroke-width="5"/><path d="M715 225H755L747 192H723Z" fill="#c2a77e"/><ellipse cx="505" cy="407" rx="178" ry="21" fill="#51454a" opacity=".65"/><text x="500" y="120" text-anchor="middle" fill="#ccd6de" font-size="16" opacity=".75">Z z z</text>'}
+ function houseHUD284(){portTitle251.textContent=homes284[house284.property][0].toUpperCase();portStatus251.textContent=houseView284==='sleep'?'Chambre · Bonne nuit':houseView284==='inside'?'Salon · MarinOS 98':house284.repairs.length+'/5 améliorations';portBack251.hidden=false;portBack251.textContent='Retour en mer';portCast251.hidden=true;portPlay251.hidden=true}
  function houseUI284(){
   const box=node250('section');box.className='fishAdventure250 house284';contents92.append(box);
   box.append(node250('h4',homes284[house284.property][0]),node250('p',housePreview284?'Aperçu de la maison · aucun achat ni déblocage réel.':house284.last||'La maison de Théo.'));
-  const nav=node250('div');nav.className='houseNav284';for(const [id,title] of [['outside','Maison'],['inside','Salon'],['computer','Ordinateur'],['phone','Téléphone']])nav.append(button250(title,()=>{if(id==='phone'){phoneIdle236();return}houseView284=id==='outside'?'outside':'inside';houseSite284=id==='computer'?'desktop':'';portArtKey251='';houseArt284();houseHUD284();renderGear92()}));box.append(nav);
+  const nav=node250('div');nav.className='houseNav284';for(const [id,title] of [['outside','Maison'],['inside','Salon'],['sleep','Chambre'],['computer','Ordinateur'],['phone','Téléphone']])nav.append(button250(title,()=>{if(id==='phone'){phoneIdle236();return}houseView284=id==='outside'?'outside':id==='sleep'?'sleep':'inside';houseSite284=id==='computer'?'desktop':'';portArtKey251='';houseArt284();houseHUD284();renderGear92()}));box.append(nav);
+  if(houseView284==='sleep'){box.append(node250('p','Théo et sa femme dorment paisiblement.'),button250('Se réveiller',()=>{houseView284='outside';portArtKey251='';houseArt284();houseHUD284();renderGear92();saveResume240(true)}));return}
   if(houseSite284){computerUI284(box);return}
   box.append(node250('h4','Améliorations · '+house284.repairs.length+'/5'));
   for(const [i,[name,cost,reply]] of repairs284.entries()){const owned=house284.repairs.includes(i),row=node250('div');row.className='houseRow284';const label=node250('div');label.append(node250('b',name),node250('small',owned?'Terminé':cost.toLocaleString('fr-FR')+' pièces'));const b=button250(owned?'✓':stats.coins<cost?'Solde faible':'Rénover',()=>{if(housePreview284||owned||stats.coins<cost)return;stats.coins-=cost;bankEvent320(-cost,'house',name);house284.repairs.push(i);house284.last='« '+reply+' »';archiveEncounter268('wife',reply,'','phone');w.saveFish();portArtKey251='';renderGear92()},housePreview284||owned||stats.coins<cost);row.append(label,b);box.append(row)}
@@ -4090,6 +4092,35 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
    };input.click();
  }
  function caveArrived390(){return questLocation297()===2&&(questPreviewStep284>=0?lighthouseSeen377:quest284.caveArrived390===true||lighthouseSeen377)}
+ // V392 — permanent treasure payout and the homeward voyage.
+ function claimTreasure392(){
+   if(ad250.treasureFound)return false;
+   if(questPreviewStep284>=0){
+     quest284.journal297={people:[...new Set([...(quest284.journal297?.people||[]),...questPreviewJournal297.people])],places:[...new Set([...(quest284.journal297?.places||[]),...questPreviewJournal297.places])]};
+     quest284.cave391={...(questPreviewEvents296.cave391||{}),stage:4};
+     quest284.caveArrived390=true;quest284.location297=2;
+     questPreviewStep284=-1;questResumePreview296=-1;resetMapTest271();
+   }
+   quest284.started=true;quest284.step=3;quest284.completedAt=Date.now();quest284.reward='Boussole du contrebandier';
+   ad250.treasureFound=true;ad250.treasureHunt=false;stats.coins+=850;stats.xp+=300;
+   bankEvent320(850,'treasure');inc250('treasures');mapNotice250='Le coffre de l’Anse Blanche est retrouvé !';
+   w.saveFish();saveResume240(true);return true;
+ }
+ function questReturnHome392(){
+   if(!focused90||portScene251!=='adventure'||['returnHarbor','returnCrossing'].includes(questView285))return;
+   clearTimeout(questTimer285);clearTimeout(questSpeech286);closeQuestChart305();
+   const serial=++questSerial285;
+   const valid=()=>serial===questSerial285&&focused90&&portScene251==='adventure';
+   const home=()=>{if(!valid())return;questView285='finished';questResumePreview296=-1;house284.unlocked=true;housePreview284=false;houseView284='sleep';houseSite284='';houseDockPending351=false;
+     house284.last='De retour à la maison après l’aventure. Théo et sa femme se reposent.';
+     if(fishSolar209){fishSolar209.elapsed=220;fishSolar209.last=performance.now();fishSolar209.paint=-1;updateCoast();paintCycle209()}
+     tab92='house';setPortScene251('house',true);renderGear92();w.saveFish();saveResume240(true);
+   };
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches){home();return}
+   const stages=[['returnHarbor',8000],['returnCrossing',8500]];let i=0;
+   const advance=()=>{if(!valid())return;if(i===stages.length){home();return}const [stage,ms]=stages[i++];questView285=stage;renderMap250();renderGear92();questTimer285=setTimeout(advance,ms)};
+   advance();
+ }
  function caveScene390(preview){
    const scene=node250('div');scene.className='questArrival285 questLandscape286 caveScene389';scene.dataset.cave388='true';mapPanel250.append(scene);
      scene.innerHTML='<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Le chalutier de Théo amarré dans la grotte de l’île du phare"><defs><linearGradient id="caveRock388" x2="0" y2="1"><stop stop-color="#17272c"/><stop offset="1" stop-color="#4c5a51"/></linearGradient><linearGradient id="caveWater388" x2="0" y2="1"><stop stop-color="#41666a"/><stop offset="1" stop-color="#142f3c"/></linearGradient><radialGradient id="caveDay388"><stop stop-color="#b5d3d5"/><stop offset="1" stop-color="#64898e"/></radialGradient><radialGradient id="caveLamp388"><stop stop-color="#e9b873" stop-opacity=".45"/><stop offset="1" stop-color="#e9b873" stop-opacity="0"/></radialGradient></defs><rect width="800" height="400" fill="url(#caveRock388)"/><path d="M56 265V154Q72 72 163 66Q243 72 265 159V265Z" fill="url(#caveDay388)"/><path d="M64 221L111 196 149 212 193 184 261 219V265H64Z" fill="#4a666a"/><path d="M0 0H800V75L718 111 657 77 592 132 523 94 454 128 392 73 305 114 254 70 173 44 95 73 43 130 0 176Z" fill="#101c23"/><path d="M800 52L713 100 648 86 616 141 556 159 585 210 530 245 800 312Z" fill="#2b3a3b"/><path d="M0 255Q185 231 372 252T800 244V400H0Z" fill="url(#caveWater388)"/><path d="M800 214L716 216 650 243 592 252 539 280 617 310 800 302Z" fill="#596258"/><path d="M800 214L716 216 650 243 592 252 539 280 617 286 800 275Z" fill="#7a7f69"/><path d="M0 0L45 126 36 208 95 250 0 319Z" fill="#25353a"/><g stroke="#82b3b0" stroke-width="1.5" opacity=".34" fill="none" stroke-linecap="round"><path d="M90 270q42 -4 96 0m-130 40q62 -5 134 0m40 49q75 -5 150 0m-5 -90q35 -4 74 0m94 90q67 -3 132 0m-512 -24q42 -4 89 0"/></g><ellipse cx="433" cy="303" rx="112" ry="12" fill="#0d252f" opacity=".5"/><g transform="translate(550 302) scale(-1 1)">'+svgBoat251(0,-145,219.1,145)+'</g><path d="M519 284Q550 301 582 269" stroke="#ad9877" stroke-width="2" fill="none"/><path d="M582 277v-26" stroke="#51483c" stroke-width="5" stroke-linecap="round"/><ellipse cx="673" cy="214" rx="81" ry="70" fill="url(#caveLamp388)"/><path d="M673 205v-14" stroke="#312c26" stroke-width="3"/><rect x="666" y="205" width="14" height="16" rx="3" fill="#e0b576"/><path d="M0 399V350L65 332 129 368 195 400M800 400V321L750 343 699 400" fill="#15272b"/></svg>';
@@ -4119,7 +4150,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
    const say=(message)=>{const p=node250('p',message);p.style.minHeight='0';dialog.append(p)};
    const actions=node250('div');actions.className='questChoices286';actions.style.flexWrap='wrap';
    const action=(label,fn)=>{const b=button250(label,fn);b.className='questNext285';actions.append(b);return b};
-   const backToBar=()=>{questView285='scene';questVisit297(0)};
+   const backToBar=questReturnHome392;
    if(state.stage===0){say('Ce symbole… le même que sur la carte. Trois lanternes gardent la porte.');action('Examiner le glyphe',()=>advance(1));}
    else if(state.stage===1){
      say('Les trois gardiens doivent éclairer le glyphe. Oriente chaque lanterne. '+state.turns.filter((v,i)=>v===targets[i]).length+'/3');
@@ -4128,8 +4159,8 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
      action('Voir la carte',openQuestChart305);
      action('Valider',()=>{if(solved())advance(2);else{const p=dialog.querySelector('p');p.textContent='Les faisceaux ne convergent pas encore. Essaie une autre orientation.'}});
    }else if(state.stage===2){say('Ça y est… la pierre s’écarte. Un passage secret !');action('Entrer dans le passage',()=>advance(3));}
-   else if(state.stage===3){say('Une vieille caisse, des pièces et une boussole gravée. Le trésor de l’Anse Blanche !');action('Ouvrir le coffre',()=>{if(!preview&&!ad250.treasureFound){ad250.treasureFound=true;ad250.treasureHunt=false;quest284.step=3;quest284.completedAt=Date.now();quest284.reward='Boussole du contrebandier';stats.coins+=850;bankEvent320(850,'treasure');stats.xp+=300;inc250('treasures');mapNotice250='Le coffre de l’Anse Blanche est retrouvé !'}advance(4)});}
-   else {say(preview?'Aperçu terminé · aucun gain réel.':'Trésor retrouvé ! +850 pièces · +300 XP · Boussole du contrebandier.');action('Retour à Anse Blanche',backToBar);}
+   else if(state.stage===3){say('Une vieille caisse, des pièces et une boussole gravée. Le trésor de l’Anse Blanche !');action('Ouvrir le coffre',()=>{state.stage=4;claimTreasure392();advance(4)});}
+   else {say(quest284.reward?'Trésor retrouvé ! +850 pièces · +300 XP · Boussole du contrebandier.':'Trésor déjà retrouvé.');action('Retour chez nous',backToBar);}
    dialog.append(actions);mapPanel250.append(dialog);
  }
  function lighthouseScene377(preview){
@@ -4163,8 +4194,27 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
   clearTimeout(questSpeech286);
   const preview=questPreviewStep284>=0;
   const lighthouseVoyage=questView285==='scene'&&questLocation297()===2&&!caveArrived390();
-  mapPanel250.replaceChildren();mapPanel250.dataset.quest285=lighthouseVoyage?'crossing':questView285;
-  const top=node250('div');top.className='questHeader285';top.append(node250('small',preview?'APERÇU · AUCUN GAIN':'CARNET D’AVENTURES'),node250('strong','L’Anse Blanche'));if(questView285!=='scene'||lighthouseVoyage)mapPanel250.append(top);
+  mapPanel250.replaceChildren();mapPanel250.dataset.quest285=lighthouseVoyage||questView285==='returnCrossing'?'crossing':questView285==='returnHarbor'?'approach':questView285;
+  const top=node250('div');top.className='questHeader285';top.append(node250('small',preview?'EXPÉDITION · TEST DE CARTE':'CARNET D’AVENTURES'),node250('strong','L’Anse Blanche'));if(questView285!=='scene'||lighthouseVoyage)mapPanel250.append(top);
+  if(['returnHarbor','returnCrossing'].includes(questView285)){
+   const stage=questView285,crossing=stage==='returnCrossing';
+   const visual=node250('div');visual.className='questTravel285 voyageArt343';
+   if(voyageArt343){
+     visual.innerHTML=voyageScene343(crossing?'crossing':'approach');
+     const moving=visual.querySelector(crossing?'.voyageCross343':'.voyageApproach343');
+     if(moving){moving.style.animationDirection='reverse';const bob=moving.querySelector('.voyageBob343');
+       if(bob){const flip=document.createElementNS('http://www.w3.org/2000/svg','g');flip.setAttribute('transform','translate('+(crossing?87.1:660)+' 0) scale(-1 1)');while(bob.firstChild)flip.append(bob.firstChild);bob.append(flip)}
+       const wake=moving.querySelector('.voyageWake343');if(wake){wake.setAttribute('transform','translate('+(crossing?87.1:660)+' 0) scale(-1 1)');wake.style.animationDirection='reverse'}
+     }
+   }else{
+     visual.innerHTML='<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice"><rect width="800" height="400" fill="#9dcbd8"/><path d="M0 220Q170 194 360 224T800 216V400H0Z" fill="#397f9c"/><path d="M0 220L60 148 140 190 190 155 280 230Z" fill="#9ba998"/><g class="voyageCross343" style="animation-direction:reverse">'+svgBoat251(0,-75,113.3,75)+'</g></svg>';
+   }
+   mapPanel250.append(visual);
+   const boat=visual.querySelector('[data-port-boat]'),paint=ad250.boat.paint;
+   if(boat)lightArtwork208('day').then(art=>{if(boat.isConnected&&ad250.boat.paint===paint)boat.setAttribute('href',art.boat)}).catch(()=>{});
+   questVoyageDialogue313(crossing?'Cap sur la maison. Après toutes ces aventures, j’ai hâte de retrouver ma femme.':'Le trésor est à bord. Il est temps de quitter l’Anse Blanche et de rentrer chez nous.',()=>questView285===stage);
+   return;
+  }
   if(['departure','crossing','approach','moored'].includes(questView285)){
    const visual=node250('div');visual.className='questTravel285';
    if(questView285==='departure'){visual.innerHTML='<svg viewBox="0 0 600 400" role="img" aria-label="La carte au trésor se rapproche">'+chartArt257()+'<circle cx="465" cy="134" r="20" fill="none" stroke="#ad493c" stroke-width="3" class="questPulse285"/></svg>'}
@@ -4179,7 +4229,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
    return
   }
   if(questView285==='finished'){
-   const end=node250('div');end.className='questArrival285';end.innerHTML=questArt284(3);mapPanel250.append(end,node250('h4',preview?'Aperçu terminé':'Trésor retrouvé !'),node250('p',preview?'Aucune récompense ajoutée.':'Boussole du contrebandier · +850 pièces · +300 XP'),button250('Retour à Anse Blanche',()=>{questView285='scene';questVisit297(0)}));return
+   const end=node250('div');end.className='questArrival285';end.innerHTML=questArt284(3);mapPanel250.append(end,node250('h4',preview?'Aperçu terminé':'Trésor retrouvé !'),node250('p','Boussole du contrebandier · +850 pièces · +300 XP'),button250('Retour chez nous',questReturnHome392));return
   }
   const i=questLocation297(),[place,person,dialog,next]=questScenes284[i];questDiscover297('places',place);if(i===2){if(caveArrived390())caveScene390(preview);else lighthouseScene377(preview);return}if(i>2)questDiscover297('people',person);
   if(i===0){tavernCheck287();if(tavernAssetState287==='ready'){tavernScene287(preview);return}}if(i===1){museumScene298();return}
@@ -4194,8 +4244,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
   const type=()=>{if(!copy.isConnected||questView285!=='scene'||mapPanel250.hidden)return;index=Math.min(chars.length,index+2);live.textContent=chars.slice(0,index).join('');if(index<chars.length)questSpeech286=setTimeout(type,43)};
   if(reduced)finishText();else questSpeech286=setTimeout(type,620);
   const nextButton=button250(i===1?'Retour au bar':next,()=>{if(questView285!=='scene'||questLocation297()!==i)return;if(i===1){questVisit297(0);return}
-   if(preview){if(i<3){questVisit297(i+1);return}else questView285='finished'}
-   else{if(ad250.treasureFound||!quest284.started)return;if(i<3){questVisit297(i+1);return}else{ad250.treasureFound=true;ad250.treasureHunt=false;quest284.completedAt=Date.now();quest284.reward='Boussole du contrebandier';stats.coins+=850;bankEvent320(850,'treasure');stats.xp+=300;inc250('treasures');mapNotice250='Le coffre de l’Anse Blanche est retrouvé !';questView285='finished'}w.saveFish();saveResume240(true)}
+   if(i<3){questVisit297(i+1);return}claimTreasure392();questView285='finished';w.saveFish();saveResume240(true);
    renderMap250();renderGear92()
   });nextButton.className='questNext285';const choices=node250('div');choices.className='questChoices286';const back=button250('‹ Retour en mer',questSea297);back.className='questBack286';if(i===1)choices.append(nextButton);else choices.append(back,nextButton);copy.append(choices);mapPanel250.append(copy);
  }
@@ -4203,7 +4252,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  function questJournalRender297(section){section.replaceChildren();const j=questJournal297();section.append(node250('h4','Personnages rencontrés'));if(!j.people.length)section.append(node250('p','Parle aux habitants pour compléter ton carnet.'));for(const name of j.people){const row=node250('div');row.className='questJournalRow297';row.append(node250('span','•'),node250('b',name));section.append(row)}section.append(node250('h4','Lieux visités'));if(!j.places.length)section.append(node250('p','Ton voyage commence ici.'));for(const name of j.places){const row=node250('div');row.className='questJournalRow297';row.append(node250('span','✓'),node250('b',name));section.append(row)}if(questActive297()){const m=museumState298();if(m.seen.length){section.append(node250('h4','Indices et objets examinés'));for(const id of m.seen){const obj=museumObjects298.find(o=>o.id===id);if(!obj)continue;const row=node250('div');row.className='questJournalRow297';row.append(node250('span','✓'),node250('b',obj.name));section.append(row)}if(museumResolved378(m))section.append(node250('p','029 · Île du phare oublié — destination découverte.'))}}}
  function questUI284(box){
   box.append(node250('h4','Carnet d’aventures'));
-  if(questView285!=='map'){const step=questPreviewStep284>=0?questPreviewStep284:quest284.step;box.append(questProgress297(step));const journal=node250('section');journal.className='questJournal297';questJournalRender297(journal);box.append(journal);if(questView285==='scene'&&questLocation297()===1){box.append(button250('Examiner la carte',openQuestChart305))}if(questView285==='scene'&&questLocation297()===2){if(caveArrived390()&&((questPreviewStep284>=0?questPreviewEvents296.cave391?.stage:quest284.cave391?.stage)===4||ad250.treasureFound))box.append(button250('Retour à Anse Blanche',()=>{questView285='scene';questVisit297(0)}));else box.append(button250('Retour en mer',questSea297))}if(questView285==='scene'&&questLocation297()===0&&tavernAssetState287!=='ready'){box.append(node250('p','Illustration de la taverne : importe le fichier WebP pour activer les cinq personnages.'),button250('Importer l’illustration de la taverne',tavernImport287))}return}
+  if(questView285!=='map'){const step=questPreviewStep284>=0?questPreviewStep284:quest284.step;box.append(questProgress297(step));const journal=node250('section');journal.className='questJournal297';questJournalRender297(journal);box.append(journal);if(questView285==='scene'&&questLocation297()===1){box.append(button250('Examiner la carte',openQuestChart305))}if(questView285==='scene'&&questLocation297()===2){if(caveArrived390()&&((questPreviewStep284>=0?questPreviewEvents296.cave391?.stage:quest284.cave391?.stage)===4||ad250.treasureFound))box.append(button250('Retour chez nous',questReturnHome392));else box.append(button250('Retour en mer',questSea297))}if(questView285==='scene'&&questLocation297()===0&&tavernAssetState287!=='ready'){box.append(node250('p','Illustration de la taverne : importe le fichier WebP pour activer les cinq personnages.'),button250('Importer l’illustration de la taverne',tavernImport287))}return}
   for(const [i,name] of questNames284.entries()){const row=node250('div');row.className='houseRow284';const label=node250('div');label.append(node250('b',name),node250('small',i===0?(ad250.treasureFound?(quest284.reward?'Terminée · Boussole du contrebandier · +850 pièces · +300 XP':'Trésor déjà retrouvé'):quest284.started?'Expédition en cours · touche la carte':ad250.fragments.length===4?'Carte complète · touche la carte':ad250.fragments.length+'/4 fragments'):'À découvrir · future expédition'));row.append(label);box.append(row)}
 
  }
@@ -4906,6 +4955,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  const contestName368=kind=>kind==='river'?'Concours de la rivière':kind==='trawler'?'Concours du chalutier':'Concours du port';
  const contestLevels387={port:5,trawler:7,river:10};
  const contestPrizes387={port:[0,300,150,0],trawler:[0,500,250,0],river:[0,800,400,0]};
+ const contestXP392={port:[0,150,100,50],trawler:[0,250,175,100],river:[0,400,275,150]};
  const contestAvailable368=kind=>level92()>=(contestLevels387[kind]??5);
  const contestAtSea368=()=>contest277?.kind368==='trawler';
  const contestRand277=(a,b)=>a+(b-a)*Math.random();
@@ -4958,11 +5008,12 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
    const m=contest277;if(!m||m.state!=='running')return;m.state='finished';m.elapsed=contest277Config.duration;
    const rank=contestRank277(m);for(const p of m.people)contestPhase277(p,p===rank[0]?'celebrate':'disappointed');
    const place=rank.findIndex(p=>p.id===0)+1,prize=(contestPrizes387[m.kind368]||contestPrizes387.port)[place]||0;stats.coins+=prize;m.prize324=prize;m.place324=place;if(prize)bankEvent320(prize,'contest');
+   m.bonusXP392=(contestXP392[m.kind368]||contestXP392.port)[place]||0;stats.xp+=m.bonusXP392;m.xpWon324=(m.xpWon324||0)+m.bonusXP392;
    m.fragment336=m.kind368==='port'&&count250('contests')===count250('trawlerContests368')+count250('riverContests370')&&!ad250.treasureFound&&fragment250('contest');if(m.kind368==='trawler')inc250('trawlerContests368');if(m.kind368==='river')inc250('riverContests370');if(m.fragment336){m.fragmentCount336=ad250.fragments.length;mapButton250.hidden=false}inc250('contests');if(place===1){inc250('wins');const lines=['Je voulais te féliciter pour le concours de pêche. Enfin, mon flotteur était mal réglé et le vent était contre moi. Mais bravo.','J’ai demandé à Bernard de recompter les poissons. Apparemment, sept, c’est bien sept. Félicitations.','Profite, Théo. La prochaine fois je prends une vraie canne. Celle-là était manifestement en grève.'];queuePhone320({who:'gerard',event320:'contest',text:lines[(count250('wins')-1)%lines.length],reply:m.kind368==='river'?'Merci Gérard. À la prochaine à la rivière !':m.kind368==='trawler'?'Merci Gérard. À la prochaine sortie !':'Merci Gérard. On se retrouve sur le quai.'})}else if(Math.random()<.45)queuePhone320({who:'gerard',event320:'contest',text:'Alors, Théo, tu veux que je te prête mon manuel de pêche ? Je te le prête même sans le chapitre sur la victoire.',reply:'Garde-le pour le prochain concours.'});if(m.kind368==='port'&&Math.random()<.30)queuePhone320({who:'port',event320:'portContest',text:'Capitaine Rick à l’appareil. Le concours vient de se terminer. On a retrouvé une canne abandonnée et Gérard conteste encore les résultats. Bref, le quai est de nouveau ouvert.',reply:'Bon courage, Rick.'});
-   const summary={kind:m.kind368||'port',at:new Date().toISOString(),duration:contest277Config.duration,place,prize,fragment:!!m.fragment336,ranking:rank.map(p=>({name:p.name,score:p.score,kg:p.weight})),catches:m.people[0].catches.map(c=>({...c}))};
+   const summary={kind:m.kind368||'port',at:new Date().toISOString(),duration:contest277Config.duration,place,prize,xp:m.xpWon324||0,bonusXP:m.bonusXP392||0,fragment:!!m.fragment336,ranking:rank.map(p=>({name:p.name,score:p.score,kg:p.weight})),catches:m.people[0].catches.map(c=>({...c}))};
    const history=Array.isArray(ad250.contestHistory277)?ad250.contestHistory277:[];
    ad250.contestHistory277=[...history,summary].slice(-contest277Config.historyLimit);
-   ad250.contestLast='Concours terminé · '+place+(place===1?'re':'e')+' place · '+m.people[0].score+' poisson(s) conservé(s) · '+(prize?'+'+prize+' pièces':'Aucune prime')+(m.fragment336?' · +1 fragment de carte ('+m.fragmentCount336+'/4)':'')+'.';w.saveFish();
+   ad250.contestLast='Concours terminé · '+place+(place===1?'re':'e')+' place · '+m.people[0].score+' poisson(s) conservé(s) · '+(prize?'+'+prize+' pièces':'Aucune prime')+' · +'+m.bonusXP392+' XP de classement'+(m.fragment336?' · +1 fragment de carte ('+m.fragmentCount336+'/4)':'')+'.';w.saveFish();
    renderGear92();contestRender277(true);
  }
  function contestTick277(dt){
@@ -5400,7 +5451,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
    if(m.state==='finished'){
      const rank=contestRank277(m),pod=node250('div');pod.style.cssText='display:flex;align-items:end;justify-content:center;gap:6px;margin:12px 0';
      for(const i of [1,0,2]){const p=rank[i],block=node250('div');block.style.cssText='width:32%;text-align:center;border-radius:8px 8px 0 0;padding:8px 3px;color:#312b21;background:'+['#eab340','#cbd5da','#c58d5d'][i]+';min-height:'+([105,80,62][i])+'px';block.append(node250('div',i===0?'🏆':i===1?'2':'3'),node250('b',p.name+(p.id===0?' · toi':'')),node250('div',p.score+' poisson(s)'));pod.append(block)}box.append(pod);
-     const result=node250('div');result.style.cssText='text-align:center;margin:10px 0';const heading=node250('b',m.place324===1?'Première place':m.place324===2?'Deuxième place':'Troisième place');heading.style.cssText='display:block;font-size:16px';const amount=node250('strong',m.prize324?'+'+m.prize324+' pièces':'0 pièce');amount.style.cssText='display:block;font-size:24px;color:#EAC35D;margin:4px 0';result.append(heading,amount,node250('small','+'+(m.xpWon324||0)+' XP'));if(m.fragment336){const gift=node250('div');gift.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 4px;padding:10px;border:1px solid #ae9367;border-radius:8px;background:#d9bd8c22;color:#e9d4a3';const icon=node250('span');icon.innerHTML=mapButton250.innerHTML;const copy=node250('div');copy.append(node250('b','+1 fragment de carte · '+m.fragmentCount336+'/4'),node250('small','Offert par Bernard pour ton premier concours.'));copy.style.cssText='text-align:left';copy.lastElementChild.style.display='block';gift.append(icon,copy);result.append(gift)}box.append(result);const harvest=node250('div');harvest.style.cssText='margin:10px 0';harvest.append(node250('h4','Récolte · '+m.people[0].score+' poissons'));const counts={};for(const c of m.people[0].catches)counts[c.index]=(counts[c.index]||0)+1;for(const [id,count] of Object.entries(counts)){const row=node250('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:4px 0';const art=node250('span');art.innerHTML='<svg viewBox="-20 -17 40 34" width="36" height="30">'+fishArt93(Number(id))+'</svg>';row.append(art,node250('b',species[id][0]),node250('small','× '+count));harvest.append(row)}harvest.append(node250('small','Toutes tes prises sont déjà dans ton inventaire.'));box.append(harvest);
+     const result=node250('div');result.style.cssText='text-align:center;margin:10px 0';const heading=node250('b',m.place324===1?'Première place':m.place324===2?'Deuxième place':'Troisième place');heading.style.cssText='display:block;font-size:16px';const amount=node250('strong',m.prize324?'+'+m.prize324+' pièces':'0 pièce');amount.style.cssText='display:block;font-size:24px;color:#EAC35D;margin:4px 0';result.append(heading,amount,node250('small','+'+(m.xpWon324||0)+' XP au total'),node250('small',' · dont +'+(m.bonusXP392||0)+' XP de classement'));if(m.fragment336){const gift=node250('div');gift.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 4px;padding:10px;border:1px solid #ae9367;border-radius:8px;background:#d9bd8c22;color:#e9d4a3';const icon=node250('span');icon.innerHTML=mapButton250.innerHTML;const copy=node250('div');copy.append(node250('b','+1 fragment de carte · '+m.fragmentCount336+'/4'),node250('small','Offert par Bernard pour ton premier concours.'));copy.style.cssText='text-align:left';copy.lastElementChild.style.display='block';gift.append(icon,copy);result.append(gift)}box.append(result);const harvest=node250('div');harvest.style.cssText='margin:10px 0';harvest.append(node250('h4','Récolte · '+m.people[0].score+' poissons'));const counts={};for(const c of m.people[0].catches)counts[c.index]=(counts[c.index]||0)+1;for(const [id,count] of Object.entries(counts)){const row=node250('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:4px 0';const art=node250('span');art.innerHTML='<svg viewBox="-20 -17 40 34" width="36" height="30">'+fishArt93(Number(id))+'</svg>';row.append(art,node250('b',species[id][0]),node250('small','× '+count));harvest.append(row)}harvest.append(node250('small','Toutes tes prises sont déjà dans ton inventaire.'));box.append(harvest);
    }
    box.append(scores);const recent=node250('p');recent.dataset.recent='';box.append(recent);contestUI277=box;contestUpdateUI277();if(m.state==='finished'){const again=button250('Rejouer',()=>{contestStop277(false);beginContest252()});again.className='contestEnter252';const quit=button250('Quitter le concours',quitContest254);quit.className='contestQuit254';box.append(quit,again)}else{const quit=button250('Quitter le concours',quitContest254);quit.className='contestQuit254';box.append(quit)}
  }
