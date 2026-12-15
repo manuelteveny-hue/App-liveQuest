@@ -4383,6 +4383,9 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
 
  // V2.77 — autonomous port contest. Session state is deliberately transient; catches use award92.
  const contest277Config={duration:90,countdown:3,qteTarget:22,historyLimit:30};
+ // Each future contest can select its own tier; replaying the port contest stays beginner-friendly.
+ const contestDifficulty317=[{qteMin:1,qteMax:2,resistance:3,resistanceTime:6,tolerance:.40,toleranceCap:.50,biteTime:3.6,aiWait:1.35,aiFight:1.20,aiChance:.85},{qteMin:2,qteMax:3,resistance:5,resistanceTime:5,tolerance:.29,toleranceCap:.38,biteTime:2.8,aiWait:1.05,aiFight:1,aiChance:.95},{qteMin:3,qteMax:4,resistance:6,resistanceTime:5,tolerance:.23,toleranceCap:.32,biteTime:2.45,aiWait:.85,aiFight:.9,aiChance:1}];
+ const contestRules317=()=>contestDifficulty317[Math.max(0,Math.min(contestDifficulty317.length-1,(contest277?.tier317||1)-1))];
  let contest277=null,contestScene277=null,contestUI277=null,contestPaint277=0;
  const contestRand277=(a,b)=>a+(b-a)*Math.random();
  const contestNames277=['Théo','Gérard','Marcel'];
@@ -4395,13 +4398,13 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    const sp=species[index];return {index,kg:+contestRand277(sp[1],sp[2]).toFixed(2)};
  }
  function contestParticipant277(id){return {id,name:contestNames277[id],score:0,weight:0,catches:[],phase:'idle',age:0,span:0,fish:null,qte:0,need:0,lastAt:Infinity,flash:'',flashAge:0,pose:'idle'}}
- function contestRank277(m){return [...m.people].sort((a,b)=>b.score-a.score||b.weight-a.weight||a.lastAt-b.lastAt||a.id-b.id)}
+ function contestRank277(m){return [...m.people].sort((a,b)=>b.score-a.score||(a.lastAt===b.lastAt?0:a.lastAt-b.lastAt)||b.weight-a.weight||a.id-b.id)}
  function contestPhase277(p,phase,span=0){p.phase=phase;p.age=0;p.span=span}
  function contestCast277(p){p.fish=null;p.qte=0;p.need=0;p.flash='';p.ringFeedback299='';p.resistance299=0;p.flashAge=0;contestPhase277(p,'cast',p.id===0?.85:.65)}
- function contestWait277(p){const ranges=p.id===1?[2.9,5.9]:p.id===2?[1.6,5.7]:[2.2,5.2];contestPhase277(p,'wait',contestRand277(...ranges)*(p.id===0?1-gearBonus92('lure'):1))}
- function contestQte277(p){p.need=Math.random()<.6?2:3;p.qte=0;p.resistance299=0;p.resistanceNeed299=6;p.ringFeedback299='';p.flash='Résistance !';p.flashAge=.7;contestPhase277(p,'resistance',5)}
+ function contestWait277(p){const ranges=p.id===1?[2.9,5.9]:p.id===2?[1.6,5.7]:[2.2,5.2];contestPhase277(p,'wait',contestRand277(...ranges)*(p.id===0?1-gearBonus92('lure'):contestRules317().aiWait))}
+ function contestQte277(p){const d=contestRules317();p.need=Math.random()<.65?d.qteMin:d.qteMax;p.qte=0;p.resistance299=0;p.resistanceNeed299=d.resistance;p.ringFeedback299='';p.flash='Résistance !';p.flashAge=.7;contestPhase277(p,'resistance',d.resistanceTime)}
  function contestRing277(p){
-   p.ringFeedback299='';p.ideal=contestRand277(1.05,1.35);p.tolerance=Math.min(.32,.23*(1+gearBonus92('hook')+gearBonus92('rod')*.25));contestPhase277(p,'qte',p.ideal+p.tolerance);
+   p.ringFeedback299='';p.ideal=contestRand277(1.05,1.35);p.tolerance=Math.min(contestRules317().toleranceCap,contestRules317().tolerance*(1+gearBonus92('hook')+gearBonus92('rod')*.25));contestPhase277(p,'qte',p.ideal+p.tolerance);
    const old=p.ringX;let x=contestRand277(.12,.88);if(Number.isFinite(old)&&Math.abs(x-old)<.28)x=old<.5?contestRand277(.63,.9):contestRand277(.1,.37);p.ringX=x;p.ringY=contestRand277(.15,.85);
  }
  function contestQteFeedback299(p,ok,age){p.ringFeedback299=ok?'green':'red';p.ringAge299=ok?p.ideal:age;p.flash=ok?'Parfait !':age<p.ideal?'Trop tôt !':'Trop tard !';p.flashAge=.75;if(ok)p.qte++;contestPhase277(p,'qteFeedback',ok?.26:.48);contestPaint277=0;}
@@ -4448,13 +4451,13 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
      p.age+=dt;p.flashAge=Math.max(0,p.flashAge-dt);
      if(p.phase==='idle'){if(p.id!==0&&p.age>=p.span)contestCast277(p)}
      else if(p.phase==='cast'&&p.age>=p.span)contestWait277(p);
-     else if(p.phase==='wait'&&p.age>=p.span){p.fish=contestFish277();contestPhase277(p,'bite',p.id===0?2.45*(1+gearBonus92('hook')):contestRand277(.3,.75))}
-     else if(p.phase==='bite'&&p.age>=p.span){if(p.id===0)contestResult277(p,false);else if(Math.random()<(p.id===1?.92:.82))contestPhase277(p,'aiFight',contestRand277(p.id===1?3.8:3.0,p.id===1?5.5:5.7)+rank94(p.fish.index)*.25);else contestResult277(p,false)}
+     else if(p.phase==='wait'&&p.age>=p.span){p.fish=contestFish277();contestPhase277(p,'bite',p.id===0?contestRules317().biteTime*(1+gearBonus92('hook')):contestRand277(.3,.75))}
+     else if(p.phase==='bite'&&p.age>=p.span){if(p.id===0)contestResult277(p,false);else if(Math.random()<(p.id===1?.92:.82))contestPhase277(p,'aiFight',contestRand277(p.id===1?3.8:3.0,p.id===1?5.5:5.7)*contestRules317().aiFight+rank94(p.fish.index)*.25);else contestResult277(p,false)}
      else if(p.phase==='resistance'&&p.age>=p.span)contestResult277(p,false);
      else if(p.phase==='windup'&&p.age>=p.span)contestRing277(p);
      else if(p.phase==='qte'&&p.age>p.ideal+p.tolerance)contestQteFeedback299(p,false,p.age);
      else if(p.phase==='qteFeedback'&&p.age>=p.span){if(p.ringFeedback299==='red')contestResult277(p,false);else if(p.qte>=p.need)contestResult277(p,true);else{p.ringFeedback299='';contestPhase277(p,'windup',.10)}}
-     else if(p.phase==='aiFight'&&p.age>=p.span)contestResult277(p,Math.random()<Math.max(.35,(p.id===1?.86:.72)-rank94(p.fish.index)*.07));
+     else if(p.phase==='aiFight'&&p.age>=p.span)contestResult277(p,Math.random()<Math.max(.35,(p.id===1?.86:.72)*contestRules317().aiChance-rank94(p.fish.index)*.07));
      else if((p.phase==='success'||p.phase==='fail')&&p.age>=p.span){if(p.id===0)contestCast277(p);else contestPhase277(p,'idle',contestRand277(.25,.85))}
    }
    contestRender277();
@@ -4768,11 +4771,11 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  }
 
  const contestHUD280=document.createElement('div');contestHUD280.className='contestHUD280';contestHUD280.hidden=true;
- contestHUD280.innerHTML='<div class="contestTimeHead280"><b data-remaining280>1:30</b><span>Concours du port</span><button type="button" class="contestLightJump285" aria-label="Test du cycle : avancer de 30 secondes">☀ Test +30 s</button></div><div class="contestTimeBar280" role="progressbar" aria-label="Temps restant" aria-valuemin="0"><i></i></div>';
- hud92.prepend(contestHUD280);const contestTime280=contestHUD280.querySelector('[data-remaining280]'),contestBar280=contestHUD280.querySelector('.contestTimeBar280'),contestFill280=contestBar280.firstElementChild;const contestLightButton285=contestHUD280.querySelector('.contestLightJump285');contestLightButton285.onclick=e=>{e.stopPropagation();contestLightJump285()};
+ contestHUD280.innerHTML='<div class="contestTimeHead280"><b data-remaining280>1:30</b><span>Concours du port</span><b class="contestCoins317" aria-label="Solde en pièces">0 pièces</b></div><div class="contestTimeBar280" role="progressbar" aria-label="Temps restant" aria-valuemin="0"><i></i></div>';
+ hud92.prepend(contestHUD280);const contestTime280=contestHUD280.querySelector('[data-remaining280]'),contestBar280=contestHUD280.querySelector('.contestTimeBar280'),contestFill280=contestBar280.firstElementChild;const contestCoins317=contestHUD280.querySelector('.contestCoins317');
  function contestHud277(){
    const m=contest277,live=!!m&&m.state!=='finished';root.dataset.contestActive256=String(live);root.dataset.contestSession280=String(!!m);portTitle251.textContent='CONCOURS DU PORT';portCast251.hidden=true;portBack251.hidden=live;portBack251.textContent='Retour en mer';portPlay251.hidden=!!m&&!!contestSprites279();portOverlay251.dataset.gameplay280=String(portPlay251.hidden);
-   contestHUD280.hidden=!m;const lightLabel287=(root.dataset.phase==='night'?'☾':'☀')+' Test +30 s';if(contestLightButton285.textContent!==lightLabel287)contestLightButton285.textContent=lightLabel287;contestLightButton285.title=(contestSolarNames287[root.dataset.scene]||'Jour')+' · Avancer le cycle lumineux';contestLightButton285.disabled=!fishSolar209||!contestSprites279()||!m?.solarStarted286;
+   contestHUD280.hidden=!m;const coins317='🪙 '+stats.coins+' pièces';if(contestCoins317.textContent!==coins317)contestCoins317.textContent=coins317;
    if(!m){portStatus251.textContent='3 pêcheurs · 90 s · poissons conservés';portPlay251.textContent='Participer';portPlay251.disabled=sceneBusy251;return}
    const p=m.people[0],remaining=Math.max(0,contest277Config.duration-m.elapsed),left=Math.ceil(remaining),time=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
    if(contestTime280.textContent!==time)contestTime280.textContent=time;contestFill280.style.width=(100*remaining/contest277Config.duration).toFixed(2)+'%';contestBar280.setAttribute('aria-valuemax',contest277Config.duration);contestBar280.setAttribute('aria-valuenow',left);contestBar280.setAttribute('aria-valuetext',left+' secondes restantes');
@@ -4790,7 +4793,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  function contestMenu277(){
    const box=node250('section');box.className='fishAdventure250';contents92.append(box);const m=contest277;
    box.append(node250('h4',m?.state==='finished'?'Résultats du concours':'Grand concours du port'));
-   if(!m){if(ad250.pendingPromoter281){const invite=node250('div');invite.className='shopIntro253 placeCard269';const copy=node250('div');copy.className='placeCopy269';copy.append(node250('b','Bernard · Nouvelle invitation'),node250('p','« Mon champion, je t’attends sur le quai ! »'));const face=node250('div');face.style.cssText='width:54px;height:54px;flex:none;overflow:hidden;border-radius:10px';face.innerHTML=portrait237('promoter');invite.append(face,copy);box.append(invite)}box.append(node250('p','Affronte Gérard et Marcel. Attrape le plus de poissons en 90 secondes. À égalité, le poids départage les pêcheurs.'),node250('p','Quand ça mord, ferre puis touche au moment où les deux cercles se rejoignent. Tes prises et leur XP restent dans ton inventaire.'));if(ad250.contestLast)box.append(node250('p',ad250.contestLast));const btn=button250('Participer au concours',beginContest252);btn.className='contestEnter252';box.append(btn);return}
+   if(!m){if(ad250.pendingPromoter281){const invite=node250('div');invite.className='shopIntro253 placeCard269';const copy=node250('div');copy.className='placeCopy269';copy.append(node250('b','Bernard · Nouvelle invitation'),node250('p','« Mon champion, je t’attends sur le quai ! »'));const face=node250('div');face.style.cssText='width:54px;height:54px;flex:none;overflow:hidden;border-radius:10px';face.innerHTML=portrait237('promoter');invite.append(face,copy);box.append(invite)}box.append(node250('p','Affronte Gérard et Marcel. Attrape le plus de poissons en 90 secondes. À égalité, gagne le premier pêcheur à avoir atteint ce nombre de poissons.'),node250('p','Niveau débutant : ferre, appuie trois fois pour la résistance, puis réussis un ou deux cercles verts par poisson. Tes prises et leur XP restent dans ton inventaire.'));if(ad250.contestLast)box.append(node250('p',ad250.contestLast));const btn=button250('Participer au concours',beginContest252);btn.className='contestEnter252';box.append(btn);return}
    const scores=node250('div');scores.className='contestScores252';scores.style.marginTop='8px';for(let i=0;i<3;i++){const row=node250('div');row.dataset.place=String(i);row.append(node250('small'),node250('strong'),node250('span'));scores.append(row)}
    if(m.state==='finished'){
      const rank=contestRank277(m),pod=node250('div');pod.style.cssText='display:flex;align-items:end;justify-content:center;gap:6px;margin:12px 0';
@@ -4805,7 +4808,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  }
  // Migrate only the discontinued, pre-scored match. Never rewrite inventory or the main save key.
  if(ad250.contest){delete ad250.contest;ad250.contestLast='Ancien concours clôturé · les prises déjà enregistrées sont conservées.';w.saveFish()}
- startContest250=function(){if(contest277)return;contestLoad279();const small=['fishing','sail','yacht','trawler','launch','catamaran','ketch','cutter','steamer'];for(let i=small.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[small[i],small[j]]=[small[j],small[i]]}const trafficOrder=[small[0],small[1],small[2],'cruise'];for(let i=trafficOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[trafficOrder[i],trafficOrder[j]]=[trafficOrder[j],trafficOrder[i]]}contest277={state:'countdown',countdown:contest277Config.countdown,elapsed:0,lastTick:performance.now(),solarStarted286:false,trafficOrder,trafficDir:trafficOrder.map(()=>Math.random()<.5),people:contestNames277.map((_,i)=>contestParticipant277(i))};contestPaint277=0;root.dataset.contestSession280='true';reward90.hidden=true;};
+ startContest250=function(){if(contest277)return;contestLoad279();const small=['fishing','sail','yacht','trawler','launch','catamaran','ketch','cutter','steamer'];for(let i=small.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[small[i],small[j]]=[small[j],small[i]]}const trafficOrder=[small[0],small[1],small[2],'cruise'];for(let i=trafficOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[trafficOrder[i],trafficOrder[j]]=[trafficOrder[j],trafficOrder[i]]}contest277={tier317:1,state:'countdown',countdown:contest277Config.countdown,elapsed:0,lastTick:performance.now(),solarStarted286:false,trafficOrder,trafficDir:trafficOrder.map(()=>Math.random()<.5),people:contestNames277.map((_,i)=>contestParticipant277(i))};contestPaint277=0;root.dataset.contestSession280='true';reward90.hidden=true;};
  contestStep250=function(){};
  beginContest252=function(){if(!focused90||sceneBusy251)return;if(contest277?.state==='finished')contestStop277(false);if(contest277)return;if(ad250.pendingPromoter281){delete ad250.pendingPromoter281;updateContestBadge281();w.saveFish()}tab92='contest';mapPanel250.hidden=true;startContest250();setPortScene251('contest',true);renderGear92();contestRender277(true);saveResume240(true)};
  const contestOldRefresh277=refreshPortArt251;refreshPortArt251=function(){if(portScene251==='contest'){if(!contestSprites279()&&!contestSpriteError279)contestLoad279();if(contest277&&contestSprites279()){contestMount277();return}}return contestOldRefresh277()};
@@ -4892,7 +4895,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
 `;document.head.append(harborStyle283);
  const contestStyle289=document.createElement('style');contestStyle289.textContent='#coastWidget[data-contest-active256="true"] .portScene251[data-mode="contest"] .portHead251{display:none!important}#coastWidget .portScene251 [data-harbor-islands283] [data-harbor-fallback288]{filter:brightness(calc(1 - .17 * var(--harborSunset288,0) - .76 * var(--harborNight288,0))) saturate(calc(1 - .36 * var(--harborNight288,0)))}#coastWidget .portScene251 [data-harbor-quay283] [data-harbor-fallback288]{filter:brightness(calc(1 - .15 * var(--harborSunset288,0) - .67 * var(--harborNight288,0))) saturate(calc(1 - .25 * var(--harborNight288,0)))}';document.head.append(contestStyle289);
  const scoreStyle296=document.createElement('style');scoreStyle296.textContent='#coastWidget[data-fish-location253="contest"] .contestScores252{gap:7px;margin:12px 0}#coastWidget[data-fish-location253="contest"] .contestScores252>div{padding:10px 4px 11px;background:#192b3e;border-width:1.5px;border-radius:10px;display:grid;gap:4px;align-content:center;min-width:0}#coastWidget[data-fish-location253="contest"] .contestScores252 small{font-size:clamp(11px,3vw,14px);line-height:1.2;font-weight:700;color:#e4edf4;overflow-wrap:anywhere}#coastWidget[data-fish-location253="contest"] .contestScores252 strong{font-size:clamp(24px,6.6vw,32px);line-height:1.15;font-weight:850;font-variant-numeric:tabular-nums;color:#fff0d3;white-space:nowrap}#coastWidget[data-fish-location253="contest"] .contestScores252 span{font-size:12px;font-variant-numeric:tabular-nums;color:#c4d1de}#coastWidget[data-fish-location253="contest"] .contestTimeHead280 b{font-size:24px;font-weight:800;line-height:1}#coastWidget[data-fish-location253="contest"] .contestTimeBar280{height:8px}';document.head.append(scoreStyle296);
- const lightStyle285=document.createElement('style');lightStyle285.textContent='#coastWidget .contestTimeHead280 .contestLightJump285{font-size:10px;padding:4px 8px;min-height:30px;border-radius:8px;background:#1a3043;color:#f1d295;border:1px solid #536477}';document.head.append(lightStyle285);
+ const lightStyle285=document.createElement('style');lightStyle285.textContent='#coastWidget .contestTimeHead280 .contestCoins317{font-size:13px;white-space:nowrap;color:#f1d295;font-weight:700;font-variant-numeric:tabular-nums}';document.head.append(lightStyle285);
 
  return {draw,weights,hold:()=>focused90||fish.press||fish.finish>0,holdScene91:id=>id==='angler'&&(focused90||fish.press||fish.finish>0),forceFish:result=>{if(!marineTestMode70||fishingDirect207)return;if(focused90)focusClock90=biteAt90;game92.phase='bite';finish92(typeof result==='number'?{index:result,kg:object94(result)?null:species[result][2]}:result)}}
 }
