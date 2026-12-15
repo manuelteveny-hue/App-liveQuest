@@ -323,6 +323,8 @@ function cleanProjectEvents266(events){return Array.isArray(events)?events.filte
 function projectCalendarItems266(p){
  const out=projectTasksList263(p).filter(t=>pDate263(t.date)).map(t=>({id:t.id,title:t.title,date:t.date,kind:'task',status:t.status,task:t}));
  for(const e of cleanProjectEvents266(p.calendarEvents))out.push({...e,kind:'event'});
+ const linked=new Set(Array.isArray(p.reminderIds)?p.reminderIds:[]);
+ for(const r of s.reminders){const at=Number(r.at);if(!linked.has(r.id)||!Number.isFinite(at))continue;const d=new Date(at);out.push({id:'reminder-'+r.id,title:r.body,date:pcalKey266(d),time:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),kind:'reminder',type:'Rappel personnel',reminder:r});}
  if(pDate263(p.date))out.push({id:'deadline-'+p.id,title:'Échéance du projet',date:p.date,kind:'deadline',status:p.status});
  return out.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')||a.title.localeCompare(b.title,'fr'))
 }
@@ -331,7 +333,7 @@ function pcalState266(p){if(!pcalStates266.has(p.id)){const today=day();pcalStat
 function pcalDateRow266(parent,item,p,allowEdit=false,showTile=true){
  const r=el('div','og-date-row266'),tile=el('div','og-date-tile266'),date=new Date(item.date+'T12:00:00');tile.append(el('b','',String(date.getDate()).padStart(2,'0')),el('small','',date.toLocaleDateString('fr-FR',{month:'short'})));if(showTile)r.append(tile);
  const copy=el('div','og-date-copy266'),done=item.kind==='task'&&isClosed(item.task),past=item.date<day()&&!done;
- copy.append(el('b',done?'og-done':'',item.title),el('small',done?'og-done266':past&&item.kind==='task'?'og-late266':'og-date266',[item.kind==='task'?'Tâche':item.kind==='deadline'?'Échéance':item.type,item.task?.priority==='Haute'?'Priorité haute':'',item.time,done?'Terminée':past&&item.kind==='task'?'En retard':'',date.getFullYear()!==new Date().getFullYear()?String(date.getFullYear()):''].filter(Boolean).join(' · ')));
+ copy.append(el('b',done?'og-done':'',item.title),el('small',done?'og-done266':past&&item.kind==='task'?'og-late266':'og-date266',[item.kind==='task'?'Tâche':item.kind==='deadline'?'Échéance':item.type,item.task?.priority==='Haute'?'Priorité haute':'',item.time,item.kind==='reminder'?(item.reminder.sent?'Notification envoyée':Number(item.reminder.at)<Date.now()?'À rattraper':'Notification prévue'):'',done?'Terminée':past&&item.kind==='task'?'En retard':'',date.getFullYear()!==new Date().getFullYear()?String(date.getFullYear()):''].filter(Boolean).join(' · ')));
  if(item.notes&&allowEdit)copy.append(el('small','',item.notes));r.append(copy);
  if(allowEdit&&item.kind==='event')r.append(btn('Modifier',()=>{const st=pcalState266(p);st.selected=item.date;st.month=item.date.slice(0,7);st.form=true;st.eventId=item.id;renderOG()}));
  if(allowEdit&&item.kind==='task')r.append(btn(done?'✓':'○',()=>{item.task.status=done?'À faire':'Terminé';persist();renderOG()}));parent.append(r)
@@ -481,7 +483,7 @@ const focusStyle273=el('style');focusStyle273.textContent="\n#ologram .og-focus-
 function renderOG(){ogCleanTasks221();if(tab!=='home')dashHistory222();const previousScroll=nav.scrollLeft;nav.replaceChildren();for(const [id,title] of tabs){const active=tab===id,b=btn(title,()=>{projectFilter='';setTab(id)},active?'og-active':'');if(active)b.setAttribute('aria-current','page');nav.append(b)}nav.scrollLeft=previousScroll;renderHeader();panel.replaceChildren();status.textContent=storageError||'Données privées · stockage sur cet appareil';status.classList.toggle('og-error',!!storageError);if(tab==='home'){dashboard222()}else if(tab==='agenda')agenda();else if(tab==='notes')notes224();else if(tab==='reminders')reminders224();else if(tab==='recovery')recoveryPage();else if(tab==='resource')resourcePage223();else if(tab==='projects'&&projectFilter&&data.projects.some(p=>p.id===projectFilter)){projectPage263(data.projects.find(p=>p.id===projectFilter))}else if(tab==='projects'){projectList261()}else if(tab==='tasks'){taskList261()}else if(tab==='documents'){collection('documents');collection('links');backup(card('Sauvegarde et import'))}else{if(tab==='invoices'){const c=card('Suivi financier');const fmt=x=>x.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});for(const dir of ['Client','Fournisseur']){const items=data.invoices.filter(x=>x.direction===dir&&!['Payée','Annulée'].includes(x.status)&&Number.isFinite(x.amount));row(c,dir==='Client'?'À encaisser (montants saisis)':'À payer (montants saisis)',fmt(items.reduce((a,x)=>a+x.amount,0)))}empty(c,'Montants indicatifs, non rapprochés avec la comptabilité.')}collection(tab)}}
 /* One-time additive project delivery. Never replace the local workspace or agenda. */
 function seedBelly304(){
- const marker='belly-vfx-2026-12-15-v1';
+ const marker='belly-vfx-2026-12-15-v2';
  if(Array.isArray(data.receivedPackages)&&data.receivedPackages.includes(marker))return;
  const id='belly-2026',date='2026-12-15',title='BELLY — Leto & Taslim';
  let p=data.projects.find(x=>x.id===id||/^belly(?:\s|$|[-—–])/i.test(String(x.title||'').trim()));
@@ -489,12 +491,14 @@ function seedBelly304(){
  const task={id:id+'-vfx',title:'Réaliser les effets spéciaux / VFX',project:p.id,date,status:'À faire',priority:'Haute',homePriority:true};
  const existing=data.tasks.find(x=>x.id===task.id||(x.project===p.id&&(/\bvfx\b|effets sp[eé]ciaux/i.test(x.title||''))&&(!x.date||x.date===date)));
  if(!existing)data.tasks.unshift(task);
+ else if(!existing.date)existing.date=date;
  if(!persist())return;
  agendaPersist110();
  const at=+new Date('2026-12-15T09:00:00+01:00'),body='BELLY — Leto & Taslim : travailler en priorité sur les effets spéciaux / VFX';
  let reminder=s.reminders.find(r=>Number(r.at)===at&&/\bbelly\b/i.test(r.body||'')&&/\bvfx\b|effets sp[eé]ciaux/i.test(r.body||''));
  if(!reminder){reminder={id:'belly-vfx-reminder-20261215',body,at,sent:false,ologramShared:true};s.reminders.push(reminder)}
  else{reminder.ologramShared=true;if(reminder.scope==='ologram')delete reminder.scope}
+ p.reminderIds=[...new Set([...(Array.isArray(p.reminderIds)?p.reminderIds:[]),reminder.id])];
  save();reminderList();extras();
  data.receivedPackages=[...new Set([...(Array.isArray(data.receivedPackages)?data.receivedPackages:[]),marker])];
  persist();
