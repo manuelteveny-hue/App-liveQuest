@@ -155,9 +155,9 @@ function activate(id,arrive,celebration){
  const hearts=q('[data-hearts364]'),doorGlow=q('[data-door-glow365]');
   let doorLevel=0,lastLightFrame=performance.now();
   const lightNight=()=>clamp(Number(svg?.dataset.homeGlow365)||0);
-  const nearDoor=(x,y)=>Math.exp(-(((x-333)/55)**2+((y-264)/19)**2));
-  function lightActor(el,x,y,inside){const n=lightNight(),local=inside?1:nearDoor(x,y),amount=n*local;el.style.filter=(inside?'':'url(#homeActorGrade362) ')+'brightness('+(1+amount*(inside ? .16 : 1.04)).toFixed(3)+') sepia('+(amount*.29).toFixed(3)+') saturate('+(1+amount*.14).toFixed(3)+')'}
-  function lightDoor(now){const dt=Math.min(.1,Math.max(0,(now-lastLightFrame)/1000));lastLightFrame=now;const approach=Math.max(...[lastTheo,lastWife].filter(Boolean).map(s=>nearDoor(s.x,s.y)),0);const goal=lightNight()*(.13+.72*approach);doorLevel=reduced?goal:lerp(doorLevel,goal,1-Math.exp(-dt*3.4));doorGlow?.setAttribute('opacity',doorLevel.toFixed(3))}
+  const nearDoor=(x,y)=>Math.exp(-(((x-333)/42)**2+((y-264)/14)**2));
+  function lightActor(el,x,y,inside){const n=lightNight(),local=inside?1:nearDoor(x,y),amount=n*local;el.style.filter=(inside?'':'url(#homeActorGrade362) ')+'brightness('+(1+amount*(inside ? .10 : .68)).toFixed(3)+') sepia('+(amount*.16).toFixed(3)+') saturate('+(1+amount*.14).toFixed(3)+')'}
+  function lightDoor(now){const dt=Math.min(.1,Math.max(0,(now-lastLightFrame)/1000));lastLightFrame=now;const approach=Math.max(...[lastTheo,lastWife].filter(Boolean).map(s=>nearDoor(s.x,s.y)),0);const goal=lightNight()*(.30+.48*approach);doorLevel=reduced?goal:lerp(doorLevel,goal,1-Math.exp(-dt*3.4));doorGlow?.setAttribute('opacity',doorLevel.toFixed(3))}
  function startDeparture(done){
   if(!root.isConnected||!boat||!dock)return false;
   if(departure)return true;
@@ -177,11 +177,11 @@ function activate(id,arrive,celebration){
  departureHandler=startDeparture;
  function drawBoat(sec){
   if(!boat||!dock)return;
-  let x=465,y=303,scale=.93,dir=-1,opacity=1,wakeOpacity=.12;
+  let x=478,y=294,scale=.88,dir=-1,opacity=1,wakeOpacity=.12;
   if(arrive&&!reduced){
    if(sec<1.85){const u=clamp(sec/1.85);x=825-340*u;y=249;scale=.23;dir=1;opacity=clamp((1.85-sec)/.26);wakeOpacity=.30}
    else if(sec<2.1){opacity=0;x=-35;y=319}
-   else if(sec<4.5){const u=clamp((sec-2.1)/2.4),ease=1-Math.pow(1-u,3);x=lerp(-35,465,ease);y=lerp(319,303,ease);scale=lerp(1,.93,ease);opacity=clamp(u*6);wakeOpacity=lerp(.42,.12,ease)}
+   else if(sec<4.5){const u=clamp((sec-2.1)/2.4),ease=1-Math.pow(1-u,3);x=lerp(-35,478,ease);y=lerp(319,294,ease);scale=lerp(1,.88,ease);opacity=clamp(u*6);wakeOpacity=lerp(.42,.12,ease)}
   }
   dock.style.opacity=String(opacity);dock.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
   boat.setAttribute('transform',dir<0?'translate('+boatW+' 0) scale(-1 1)':'');
@@ -275,8 +275,8 @@ const start=performance.now();
     drawActor(t,'theo',pos,age);
    }else{
     show(t,false);
-    const u=clamp((age-d.boardAt)/1.65),x=lerp(465,840,u*u);
-    dock.style.opacity='1';dock.style.transform='translate('+x+'px,303px) scale(.93)';
+    const u=clamp((age-d.boardAt)/1.65),x=lerp(478,840,u*u);
+    dock.style.opacity='1';dock.style.transform='translate('+x+'px,294px) scale(.88)';
     boat.setAttribute('transform','translate('+boatW+' 0) scale(-1 1)');
     if(wake){wake.style.opacity=String(lerp(.12,.52,u));set(wake,'translate(-85 0)')}
    }
@@ -328,6 +328,6 @@ window.houseWife353=(bg,arrive=false)=>{
  return '<g data-house-life358="'+id+'" pointer-events="none" aria-label="Retour à la maison">'+defs+activityDefs+
  '<g data-indoor358 clip-path="url(#houseOpenings358)">'+pair('inside')+'</g>'+bgImage(bg,'houseWall358')+bgImage(bg,'housePlants358')+
  '<g data-pot364 transform="translate(218 368)" filter="url(#homePropGrade364)"><ellipse cx="46" cy="0" rx="19" ry="3" fill="#392f23" opacity=".18"/><g clip-path="url(#wifePot358)">'+water+'</g></g>'+
- '<defs><radialGradient id="homeDoorPool365"><stop stop-color="#ffdc96" stop-opacity=".69"/><stop offset=".48" stop-color="#ffc375" stop-opacity=".34"/><stop offset="1" stop-color="#ffbb6c" stop-opacity="0"/></radialGradient><radialGradient id="homeDoorAir365"><stop stop-color="#ffdf9a" stop-opacity=".38"/><stop offset="1" stop-color="#ffbc6b" stop-opacity="0"/></radialGradient></defs><g data-door-glow365 opacity="0" pointer-events="none"><ellipse cx="354" cy="265" rx="77" ry="13" fill="url(#homeDoorPool365)"/><ellipse cx="342" cy="223" rx="32" ry="49" fill="url(#homeDoorAir365)"/></g><g data-outdoor358>'+actor('wife')+actor('theo')+pair('outside')+'</g>'+bgImage(bg,'houseRail358')+skipFx360+gardenFx360+'<g data-ground360></g><g data-hearts364 display="none" pointer-events="none" fill="#eb8891" stroke="#b95062" stroke-width=".65"><path d="M0 5C-3 2-9-2-9-6C-9-12-3-13 0-8C3-13 9-12 9-6C9-2 3 2 0 5Z"/><path transform="translate(13 -9) scale(.52)" fill="#ffd2cb" d="M0 5C-3 2-9-2-9-6C-9-12-3-13 0-8C3-13 9-12 9-6C9-2 3 2 0 5Z"/></g></g>';
+ '<defs><radialGradient id="homeDoorPool365"><stop stop-color="#ffe4ae" stop-opacity=".47"/><stop offset=".48" stop-color="#ffd395" stop-opacity=".21"/><stop offset="1" stop-color="#ffbb6c" stop-opacity="0"/></radialGradient><radialGradient id="homeDoorAir365"><stop stop-color="#ffe8b7" stop-opacity=".15"/><stop offset="1" stop-color="#ffbc6b" stop-opacity="0"/></radialGradient></defs><g data-door-glow365 opacity="0" pointer-events="none"><path d="M309 254L361 254L403 277L284 277Z" fill="url(#homeDoorPool365)"/><ellipse cx="342" cy="228" rx="24" ry="36" fill="url(#homeDoorAir365)"/></g><g data-outdoor358>'+actor('wife')+actor('theo')+pair('outside')+'</g>'+bgImage(bg,'houseRail358')+skipFx360+gardenFx360+'<g data-ground360></g><g data-hearts364 display="none" pointer-events="none" fill="#eb8891" stroke="#b95062" stroke-width=".65"><path d="M0 5C-3 2-9-2-9-6C-9-12-3-13 0-8C3-13 9-12 9-6C9-2 3 2 0 5Z"/><path transform="translate(13 -9) scale(.52)" fill="#ffd2cb" d="M0 5C-3 2-9-2-9-6C-9-12-3-13 0-8C3-13 9-12 9-6C9-2 3 2 0 5Z"/></g></g>';
 };
 })();
