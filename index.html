@@ -2994,7 +2994,7 @@ function setupExtra82(root,w){
  model('balloons',balloon(0,'#E35D45')+balloon(1,'#347FC4')+balloon(2,'#E4A136'));
  model('airliner',path('M-24 0Q-10-1.6 14-1.8L23 0 15 2H-22L-25 1Z','#C8D1D8',dark,.25)+path('M-1 0L-10-12-5-12 10 0M-1 1L-10 11-5 11 10 1M-19 0L-24-7-20-7-14 0','#9DADBC',dark,.35)+'<g data-part="lights">'+ellipse(.9,.9,-10,-12,'#E78683')+ellipse(.9,.9,-10,11,'#B2E5CC')+ellipse(.65,.65,-24,0,'#FAF4D9')+'</g><g data-part="trail" opacity=".3">'+path('M-20 1Q-55 2-102 5M-20-1Q-55-1-102 0','none','#DCE5E8',.7)+'</g>');
  const smallFish=(col)=>path('M-6 0Q0-3.1 5-.8L8-3 8 3 5 .8Q0 3-6 0Z',col,dark,.3)+path('M-3-.7Q0-1.6 3-.8','none','#DDE5DA',.35)+ellipse(.4,.4,-4,-.3,'#233C4F');
- model('flyingFish',Array.from({length:6},(_,i)=>'<g data-part="fish'+i+'">'+smallFish(['#A7C2C5','#829FBA','#C3CAC0'][i%3])+path('M0-1L4-5-2-2Z','#B6C7CE',dark,.2)+'</g><ellipse data-part="splash'+i+'" rx="3" ry=".7" fill="none" stroke="'+rim+'" stroke-width=".5"/>').join(''));
+ model('flyingFish',Array.from({length:6},(_,i)=>'<g data-part="fish'+i+'"><g transform="scale(-1 1)">'+smallFish(['#A7C2C5','#829FBA','#C3CAC0'][i%3])+path('M0-1L4-5-2-2Z','#B6C7CE',dark,.2)+'</g></g><ellipse data-part="splash'+i+'" rx="3" ry=".7" fill="none" stroke="'+rim+'" stroke-width=".5"/>').join(''));
  model('nessie','<g data-part="body">'+path('M-36 4Q-24-12-10 3Q1-12 13 3Q19-2 22-16 25-28 30-30 37-30 38-25 37-22 31-23L29-10Q28 0 23 5Z','#526D72','#8AA3A4',.55)+path('M-31 1Q-24-6-17-1M-5 0Q1-5 8 0M24-11Q25-20 30-26','none','#9AB2B1',.7)+ellipse(.65,.65,34,-27,'#D6C9A6')+'</g><ellipse data-part="wake" rx="40" ry="4" fill="none" stroke="'+rim+'" stroke-width=".55"/>');
 
  model('ufo','<defs><radialGradient id="ufoGlow82"><stop stop-color="#CBF5EE" stop-opacity=".75"/><stop offset="1" stop-color="#95C8DE" stop-opacity="0"/></radialGradient></defs><g data-part="craft">'+ellipse(30,14,0,0,'url(#ufoGlow82)')+path('M-18 0Q-10-5-7-5Q-4-10 4-9 10-7 11-4L18 0Q8 6-5 5-14 4-18 0Z','#627D91','#A5BEC7',.5)+path('M-7-5Q-3-10 4-9 9-7 11-4Z','#293C57','#A0BEC8',.35)+path('M-16 1Q0 5 16 1','none','#C3E8D7',.7)+Array.from({length:5},(_,i)=>ellipse(.85,.55,-12+i*6,2,'#D6F1DF')).join('')+'</g><path data-part="trail" d="M0 0H-85" stroke="#B7E4E7" stroke-width="1.2" opacity="0"/>');
@@ -4109,7 +4109,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  // V2.94 — actual cabin roof and the already validated gunwale position.
  const catSurface294=(x,level)=>level===1?-31.4:catRailY289(x)-.35;
  const catRoofMin294=1,catRoofMax294=6;
- const catPoseScale289=[1,1,1,.99,1,1.02,1.02,1,1.04,1.06,1.04,1.03,1.02,1,1.02,.97];
+ const catPoseScale289=[1,1,.94,.99,1,1.02,1.02,1,1.04,1.06,1.04,1.03,1.02,1,.90,.97];
  function deckCat287(a,tm,night,enabled){
   const visible=enabled&&focused90&&portScene251==='sea'&&!sceneBusy251&&!document.hidden;
   op(a.cat,visible?1:0);op(a.catRailFront289,visible?1:0);if(a.catHit298)a.catHit298.style.pointerEvents=visible?'all':'none';if(visible)prepareCatFrames290();
