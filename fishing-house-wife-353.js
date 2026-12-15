@@ -37,11 +37,11 @@ const roomCycle=[
 key(0,333,264,true,'walk',-1),key(3,178,264,true,'idle',1),key(6,178,264,true,'walk',1),key(9,333,264,true,'walk',1),key(9.4,333,264,false,'walk',1),
 key(13,448,269,false,'sit',1),key(23,448,269,false,'walk',-1),key(28,263,266,false,'walk',-1),
 key(28.7,255,278,false,'walk',-1),key(29.4,245,290,false,'walk',-1),key(30.1,235,302,false,'walk',-1),key(30.8,225,314,false,'walk',-1),key(31.5,215,326,false,'walk',-1),key(32.2,205,340,false,'walk',-1),key(33.1,225,350,false,'water',1),
-key(42,225,350,false,'walk',-1),key(43,205,340,false,'walk',1),key(43.7,215,326,false,'walk',1),key(44.4,225,314,false,'walk',1),key(45.1,235,302,false,'walk',1),key(45.8,245,290,false,'walk',1),key(46.5,255,278,false,'walk',1),key(47.2,263,266,false,'walk',1),key(50,333,264,false,'walk',1),key(50.4,333,264,true,'walk',-1),key(54,333,264,true,'walk',-1)];
+key(42,225,350,false,'walk',-1),key(43,205,340,false,'walk',1),key(43.7,215,326,false,'walk',1),key(44.4,225,314,false,'walk',1),key(45.1,235,302,false,'walk',1),key(45.8,245,290,false,'walk',1),key(46.5,255,278,false,'walk',1),key(47.2,263,266,false,'walk',1),key(50,333,264,false,'walk',1),key(50.4,333,264,true,'idle',-1),key(54,333,264,true,'walk',-1)];
 const welcome=[
-key(0,333,264,false,'idle',1),key(5,333,264,false,'walk',1),key(7.5,344,264,false,'idle',1),key(7.9,345,264,false,'hug',1),key(10.3,345,264,false,'idle',1),key(10.9,345,264,false,'walk',-1),key(12.1,333,264,false,'walk',-1),key(12.5,333,264,true,'walk',-1)];
+key(0,333,264,false,'idle',1),key(5,333,264,false,'walk',1),key(7.5,340,264,false,'idle',1),key(7.9,340,264,false,'hug',1),key(10.3,340,264,false,'idle',1),key(10.9,340,264,false,'walk',-1),key(12.1,333,264,false,'walk',-1),key(12.5,333,264,true,'walk',-1)];
 const returning=[
-key(0,651,264,false,'hidden',-1),key(3.55,651,264,false,'walk',-1),key(4.5,590,264,false,'walk',-1),key(7.5,365,264,false,'walk',-1),key(7.9,358,264,false,'hug',-1),key(10.3,358,264,false,'idle',-1),key(10.9,358,264,false,'walk',-1),key(13,333,264,false,'walk',-1),key(13.4,333,264,true,'walk',-1),key(16,230,264,true,'idle',-1)];
+key(0,651,264,false,'hidden',-1),key(3.55,651,264,false,'walk',-1),key(4.5,590,264,false,'walk',-1),key(7.5,365,264,false,'walk',-1),key(7.9,365,264,false,'hug',-1),key(10.3,365,264,false,'idle',-1),key(10.9,365,264,false,'walk',-1),key(13,333,264,false,'walk',-1),key(13.4,333,264,true,'walk',-1),key(16,230,264,true,'idle',-1)];
 function sample(track,t){
  let i=0;while(i+1<track.length&&t>=track[i+1].t)i++;
  const a=track[i],b=track[i+1]||a,u=b.t===a.t?0:Math.min(1,(t-a.t)/(b.t-a.t));
