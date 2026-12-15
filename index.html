@@ -3604,7 +3604,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  function questDiscover297(type,value){const j=questJournal297();if(j[type].includes(value))return;j[type].push(value);if(questPreviewStep284<0)w.saveFish()}
  function questProgress297(step){const row=node250('div');row.className='questProgress297';row.setAttribute('aria-label','Étape '+(step+1)+' sur 4');for(let i=0;i<4;i++){const dot=node250('span');dot.dataset.state=i<step?'done':i===step?'current':'pending';row.append(dot)}return row}
  const questNotice297=node250('div');questNotice297.className='questNotice297';questNotice297.hidden=true;tabs264.after(questNotice297);
- function questTheme297(){const active=questActive297();root.dataset.questIntro310=String(active&&questIntroSteps310.includes(questView285));root.dataset.questTheme297=!active?'normal':questIntroSteps310.includes(questView285)?'travel':'story';tabs264.hidden=active;questNotice297.replaceChildren();questNotice297.hidden=!(questCanResume296()&&!active&&['inventory','adventure'].includes(tab92));if(!questNotice297.hidden){const preview=questResumePreview296>=0,step=preview?questResumePreview296:quest284.step,location=(preview?questPreviewLocation297:quest284.location297)??step;const label=node250('div');label.append(node250('b','L’Anse Blanche'),node250('small','Aventure en cours · '+questScenes284[location][0]),questProgress297(step));questNotice297.append(label,button250('Reprendre l’aventure',questResume296))}}
+ function questTheme297(){const active=questActive297();root.dataset.questTheme297=!active?'normal':['departure','crossing'].includes(questView285)?'travel':'story';tabs264.hidden=active;questNotice297.replaceChildren();questNotice297.hidden=!(questCanResume296()&&!active&&['inventory','adventure'].includes(tab92));if(!questNotice297.hidden){const preview=questResumePreview296>=0,step=preview?questResumePreview296:quest284.step,location=(preview?questPreviewLocation297:quest284.location297)??step;const label=node250('div');label.append(node250('b','L’Anse Blanche'),node250('small','Aventure en cours · '+questScenes284[location][0]),questProgress297(step));questNotice297.append(label,button250('Reprendre l’aventure',questResume296))}}
  function questCanResume296(){return (quest284.started&&!ad250.treasureFound)||questResumePreview296>=0}
  function questResume296(){if(!focused90||sceneBusy251||!questCanResume296())return;const preview=questResumePreview296>=0;tab92='adventure';setPortScene251('adventure',true,()=>{questPreviewStep284=preview?questResumePreview296:-1;questResumePreview296=-1;questView285='scene';renderMap250();renderGear92();saveResume240(true)})}
  quest284.step=Math.max(0,Math.min(3,Math.floor(Number(quest284.step)||0)));
@@ -3676,20 +3676,6 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
   return '<svg viewBox="0 0 800 450" role="img" aria-label="'+questScenes284[i][0]+'"><rect width="800" height="450" fill="'+bg+'"/>'+scene+'</svg>';
  }
 
- const questIntroSteps310=['departure','resolve','crossing','arrivalNarration','approach','moored','barNarration'];
- const questIntroText310={resolve:'Cette carte m’intriguait. Qui avait bien pu la dessiner ? Je n’ai pas résisté à l’envie de prendre la mer.',arrivalNarration:'Après quelques heures en mer, j’ai aperçu les toits d’un petit village. L’Anse Blanche, enfin.',barNarration:'Une fois mon chalutier amarré, où trouver de meilleurs indices qu’au vieux bar du port ?'};
- const questIntroTime310={departure:950,crossing:4800,approach:4600,moored:2900};
- for(const [stage,message] of Object.entries(questIntroText310))questIntroTime310[stage]=Array.from(message).length*34+2100;
- function questIntroNext310(expected,serial=questSerial285){
-   if(serial!==questSerial285||!focused90||portScene251!=='adventure'||questView285!==expected)return;
-   clearTimeout(questTimer285);const i=questIntroSteps310.indexOf(expected);if(i<0)return;
-   questView285=questIntroSteps310[i+1]||'scene';renderMap250();renderGear92();
-   if(questIntroSteps310.includes(questView285)){const stage=questView285;questTimer285=setTimeout(()=>questIntroNext310(stage,serial),questIntroTime310[stage])}
- }
- function questHarborArt310(moored){
-   const houses=Array.from({length:9},(_,i)=>{const x=245+i*52,y=186+(i%3)*9,h=56+(i*17%27),wall=['#d0b38b','#e2c9a1','#bcaa8f','#cfad8e'][i%4];return '<g transform="translate('+x+' '+y+')"><rect x="0" y="'+(-h)+'" width="48" height="'+h+'" fill="'+wall+'" stroke="#8c7c69" stroke-width="1"/><path d="M-5 '+(-h)+'L23 '+(-h-20)+' 53 '+(-h)+'Z" fill="'+['#8e6556','#a26a55','#77695f'][i%3]+'"/><path d="M8 '+(-h+13)+'h10v15H8zM29 '+(-h+13)+'h10v15H29z" fill="#46616a"/><rect x="20" y="-25" width="12" height="25" fill="#66594e"/></g>'}).join('');
-   return '<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+(moored?'Le chalutier amarré au quai du vieux port':'Théo approche du petit port de l’Anse Blanche')+'"><defs><linearGradient id="introSky310" x2="0%" y2="100%"><stop stop-color="#557c91"/><stop offset="1" stop-color="#e4c9a4"/></linearGradient><linearGradient id="introSea310" x2="0%" y2="100%"><stop stop-color="#719b9d"/><stop offset="1" stop-color="#365e71"/></linearGradient><pattern id="introStone310" width="46" height="23" patternUnits="userSpaceOnUse"><rect width="46" height="23" fill="#a8987c"/><path d="M0 0H46M0 23H46M23 0V12M0 12H46M8 12V23" fill="none" stroke="#7e7768" stroke-width="1.2"/></pattern></defs><rect width="800" height="450" fill="url(#introSky310)"/><circle cx="130" cy="79" r="33" fill="#f3d9ad" opacity=".8"/><path d="M0 189L72 129 130 153 197 84 275 136 340 117 420 184 520 126 606 154 688 102 800 159V235H0Z" fill="#82908b"/><path d="M172 193L237 153 287 168 356 120 404 155 475 135 536 179 593 149 684 174 800 146V244H172Z" fill="#a3a18a"/><path d="M0 207H800V450H0Z" fill="url(#introSea310)"/><path d="M235 195H800V246L245 230Z" fill="#b5a68b"/>'+houses+'<path d="M235 210L800 210V260L237 246Z" fill="url(#introStone310)"/><path d="M235 210H800" stroke="#e1ceb0" stroke-width="7"/><g stroke="#c6d9cd" fill="none" opacity=".5" stroke-width="2"><path d="M20 265Q65 260 110 265T200 265M90 328Q160 319 230 328T370 328M440 282Q510 274 580 282T720 282M50 388Q150 380 250 388T450 388M530 402Q600 393 670 402T810 402"/></g><g stroke="#675f52" stroke-width="5"><path d="M286 209v-25M428 211v-25M571 213v-25M718 213v-25"/></g><g fill="#e1b877"><circle cx="286" cy="183" r="5"/><circle cx="428" cy="185" r="5"/><circle cx="571" cy="187" r="5"/><circle cx="718" cy="187" r="5"/></g><g class="'+(moored?'questMooredBoat310':'questApproachBoat310')+'">'+svgBoat251(302,126,255,190)+'<path d="M294 303Q365 298 420 304T565 306" fill="none" stroke="#e1dfc8" stroke-width="2" opacity=".7"/>'+(moored?'<path d="M509 273Q535 283 571 213" stroke="#8b7557" stroke-width="2.5" fill="none"/>':'')+'</g><g fill="none" stroke="#e6e1d3" stroke-width="2" stroke-linecap="round"><path d="M78 83q7-7 14 0q7-7 14 0M160 112q6-6 12 0q6-6 12 0M570 65q5-6 10 0q5-6 10 0"/></g></svg>';
- }
  function questResetView285(){tavernSelected287=-1;tavernClue287=false;clearTimeout(questSpeech286);clearTimeout(questTimer285);questSerial285++;questView285='map';questPreviewStep284=-1;mapPanel250.dataset.quest285='map'}
  function questBack285(){questResumePreview296=-1;questResetView285();renderMap250();renderGear92()}
  function questTravel285(preview=false){
@@ -3700,8 +3686,11 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    quest284.started=true;quest284.location297=0;ad250.treasureHunt=false;mapNotice250='Expédition en cours · L’Anse Blanche';w.saveFish();saveResume240(true);
   }
   questView285='departure';renderMap250();renderGear92();
-  const serial=++questSerial285;
-  questTimer285=setTimeout(()=>questIntroNext310('departure',serial),questIntroTime310.departure);
+  const serial=++questSerial285,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const valid=()=>serial===questSerial285&&focused90&&portScene251==='adventure';
+  const arrive=()=>{if(!valid())return;questView285='scene';renderMap250();renderGear92()};
+  if(reduce){arrive();return}
+  questTimer285=setTimeout(()=>{if(!valid())return;questView285='crossing';renderMap250();renderGear92();questTimer285=setTimeout(arrive,2850)},950);
  }
  // V287 – exact tavern artwork, character hit areas in original illustration coordinates.
  const tavernAssetKey287='livequest-tavern-anse-blanche-art-v1';
@@ -3773,22 +3762,13 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
   clearTimeout(questSpeech286);
   const preview=questPreviewStep284>=0;
   mapPanel250.replaceChildren();mapPanel250.dataset.quest285=questView285;
-  const top=node250('div');top.className='questHeader285';top.append(node250('small',preview?'APERÇU · AUCUN GAIN':'CARNET D’AVENTURES'),node250('strong','L’Anse Blanche'));if(questView285!=='scene'&&!questIntroSteps310.includes(questView285))mapPanel250.append(top);
-  if(questIntroSteps310.includes(questView285)){
-   const stage=questView285,message=questIntroText310[stage];
-   if(message){
-     const card=node250('div');card.className='questNarration310';card.style.setProperty('--intro-duration311',questIntroTime310[stage]+'ms');
-     const paragraph=node250('p');paragraph.setAttribute('aria-label',message);const live=node250('span');live.setAttribute('aria-hidden','true');paragraph.append(live);card.append(paragraph);mapPanel250.append(card);
-     const chars=Array.from(message);let i=0;
-     const tick=()=>{if(!card.isConnected||questView285!==stage)return;i=Math.min(chars.length,i+1);live.textContent=chars.slice(0,i).join('');if(i<chars.length)questSpeech286=setTimeout(tick,34)};
-     if(matchMedia('(prefers-reduced-motion: reduce)').matches)live.textContent=message;else questSpeech286=setTimeout(tick,350);
-     return
-   }
-   const visual=node250('div');visual.className='questTravel285';visual.style.setProperty('--intro-duration311',questIntroTime310[stage]+'ms');
+  const top=node250('div');top.className='questHeader285';top.append(node250('small',preview?'APERÇU · AUCUN GAIN':'CARNET D’AVENTURES'),node250('strong','L’Anse Blanche'));if(questView285!=='scene')mapPanel250.append(top);
+  if(questView285==='departure'||questView285==='crossing'){
+   const visual=node250('div');visual.className='questTravel285';
    if(questView285==='departure'){visual.innerHTML='<svg viewBox="0 0 600 400" role="img" aria-label="La carte au trésor se rapproche">'+chartArt257()+'<circle cx="465" cy="134" r="20" fill="none" stroke="#ad493c" stroke-width="3" class="questPulse285"/></svg>'}
-   else if(questView285==='approach'||questView285==='moored'){visual.innerHTML=questHarborArt310(questView285==='moored')}
    else{visual.innerHTML='<svg viewBox="0 0 800 450" role="img" aria-label="Le chalutier de Théo traverse la mer"><rect width="800" height="450" fill="#9dcbd8"/><circle cx="630" cy="78" r="37" fill="#f3d9a0"/><path d="M0 224Q170 194 360 224T800 216V450H0Z" fill="#619caf"/><path d="M0 251Q190 239 420 258T800 248V450H0Z" fill="#397f9c"/><path d="M580 224L640 176L685 201L724 156L800 199V249H580Z" fill="#aeb69e"/><path d="M635 205L724 156L800 199V230H635Z" fill="#d5d0b4"/><g fill="none" stroke="#a9d2d7" opacity=".65" stroke-width="3"><path d="M0 300Q80 286 160 300T320 300T480 300T640 300T800 300M0 365Q100 349 200 365T400 365T600 365T800 365M0 423Q100 405 200 423T400 423T600 423T800 423"/></g><g class="questBoat285"><path d="M-45 312Q-5 302 35 312L65 320Q10 327-45 321Z" fill="#c1dfe0" opacity=".7"/>'+svgBoat251(0,170,235,175)+'</g></svg>'}
-   mapPanel250.append(visual);return
+   mapPanel250.append(visual,node250('p',questView285==='departure'?'Cap sur l’aventure…':'En route vers le vieux port…'));
+   mapPanel250.append(button250('Passer le voyage',()=>{clearTimeout(questTimer285);questSerial285++;questView285='scene';renderMap250();renderGear92()}));return
   }
   if(questView285==='finished'){
    const end=node250('div');end.className='questArrival285';end.innerHTML=questArt284(3);mapPanel250.append(end,node250('h4',preview?'Aperçu terminé':'Trésor retrouvé !'),node250('p',preview?'Aucune récompense ajoutée.':'Boussole du contrebandier · +850 pièces · +300 XP'),button250('Retour à la carte',questBack285));return
