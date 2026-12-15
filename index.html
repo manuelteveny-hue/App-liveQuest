@@ -5027,6 +5027,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
    contestCleaned280=true;return true;
  }
  function contestLoad279(){
+   contestPreloadRiver378();
    if(contestSprites279())return Promise.resolve(true);
    if(contestSpriteLoading279)return contestSpriteLoading279;
    contestSpriteError279=false;
@@ -5090,93 +5091,37 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  <path d="M46 289H757" stroke="#e5d8c0" stroke-width="3" opacity=".8"/>
  <g fill="#655441" stroke="#493f33" stroke-width="1.5"><rect x="47" y="184" width="13" height="21" rx="3"/><rect x="754" y="173" width="13" height="21" rx="3"/></g><g fill="#efcb83"><rect x="50" y="188" width="7" height="13" rx="2"/><rect x="757" y="177" width="7" height="13" rx="2"/></g><path d="M53 184v-8M760 173v-14q0-12 12-10" fill="none" stroke="#493f33" stroke-width="2.5"/>
  </g><g data-trawler-lamps368 opacity="0" pointer-events="none"><circle cx="53" cy="195" r="28" fill="url(#trawlerGlow368)"/><circle cx="760" cy="184" r="28" fill="url(#trawlerGlow368)"/><rect x="63" y="183" width="34" height="39" rx="4" fill="#f9c978" opacity=".58"/><rect x="107" y="180" width="34" height="41" rx="4" fill="#f9c978" opacity=".58"/></g></g>`}
- const riverArt372='./fishing-contest-river-371.webp?v=372',riverFloat372='./fishing-contest-river-float-371.png?v=372',riverK372=800/1536;
- const riverActors372=[
-   {x:244,y:286.5,box:[335,260,611,566],tip:[584,309],grip:[476,421],bob:473},
-   {x:382,y:286.5,box:[622,266,853,566],tip:[829,305],grip:[749,411],bob:769},
-   {x:518,y:286.5,box:[887,279,1124,566],tip:[1102,316],grip:[1010,420],bob:1048}
- ];
- function contestRiverTone372(night,warm){return 'brightness('+ (1-.47*night-.10*warm).toFixed(3)+') saturate('+(1-.30*night).toFixed(3)+') sepia('+(.14*night+.19*warm).toFixed(3)+') hue-rotate('+ (15*night-8*warm).toFixed(2)+'deg)'}
+ // V378: River is a scene skin, not a second contest engine.
+ const riverLayers378={land:'./fishing-contest-river-land-374.webp?v=378',front:'./fishing-contest-river-front-374.webp?v=378',water:'./fishing-contest-river-water-374.webp?v=378'};
+ const riverArtWarm378=[];
+ function contestPreloadRiver378(){
+   if(riverArtWarm378.length)return;
+   for(const src of Object.values(riverLayers378)){const img=new Image();img.src=src;riverArtWarm378.push(img)}
+ }
  function contestFitRiver370(){
    const v=portVector251;
-   // The original illustration is the only visible background; keep existing harbor nodes hidden
-   // so the shared lighting and gameplay code can still find its expected elements.
-   for(const el of Array.from(v.children))if(el.localName!=='defs')el.setAttribute('display','none');
-   const host=contestSvg277('g',{'data-river370':'','data-raster372':'','pointer-events':'none'});
-   host.innerHTML='<defs><filter id="riverFeather372" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2"/></filter><clipPath id="riverWheelClip372"><ellipse cx="731.3" cy="149.5" rx="22.4" ry="33.1"/></clipPath><clipPath id="riverWheelOcclusion372"><rect x="700" y="112" width="64" height="58"/></clipPath><mask id="riverDuckMask372" maskUnits="userSpaceOnUse" x="6" y="260" width="113" height="58"><rect x="17" y="270" width="91" height="44" rx="6" fill="white" filter="url(#riverFeather372)"/></mask></defs><image href="'+riverArt372+'" x="0" y="0" width="800" height="400" preserveAspectRatio="none"/><g clip-path="url(#riverWheelOcclusion372)"><g clip-path="url(#riverWheelClip372)"><image data-river-wheel372 href="'+riverArt372+'" x="0" y="0" width="800" height="400" preserveAspectRatio="none"/></g></g><g mask="url(#riverDuckMask372)"><image data-river-ducks372 href="'+riverArt372+'" x="0" y="0" width="800" height="400" preserveAspectRatio="none"/></g><g data-river-falls372 stroke="#e4ffff" fill="none" stroke-linecap="round" opacity=".18"><path d="M778 146q-3 10-5 22m9-18q-3 12-5 22m8-18q-2 9-4 18" stroke-width="1.1"/></g><g data-river-water372 fill="none" stroke="#c5f8ee" stroke-width=".8" stroke-linecap="round" opacity=".19"><path d="M28 245q8-2 16 0M125 333q12-2 25 0M305 378q13-2 27 0M588 336q10-2 23 0M625 380q11-2 22 0"/></g>';
+   // Same dynamic sky, sea, camera, HUD and sprite engine as the harbor.
+   for(const selector of ['[data-harbor-islands283]','[data-harbor-moored283]','[data-harbor-quay283]','[data-town-lights285]','[data-lights277]','[data-traffic277]'])v.querySelector(selector)?.setAttribute('display','none');
+   const host=contestSvg277('g',{'data-river370':'','data-river-layered378':'','pointer-events':'none'});
+   host.innerHTML='<defs><pattern id="riverWaterTile378" patternUnits="userSpaceOnUse" width="375" height="60.9375"><image href="'+riverLayers378.water+'" width="375" height="60.9375" preserveAspectRatio="none"/></pattern><linearGradient id="riverFrontFade378" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="black"/><stop offset="22%" stop-color="white"/><stop offset="100%" stop-color="white"/></linearGradient><mask id="riverFrontMask378" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#riverFrontFade378)"/></mask></defs><rect data-river-extension378 fill="#087d98"/><rect data-river-texture378 fill="url(#riverWaterTile378)"/><g data-river-stage378><image href="'+riverLayers378.land+'" width="800" height="333.333333" preserveAspectRatio="xMinYMin meet"/><g data-river-current378 fill="none" stroke="#d1f6ed" stroke-width=".8" opacity=".18" stroke-linecap="round"><path d="M66 233q9-2 18 0M350 229q11-2 25 0M533 207q10-2 20 0M420 251q10-2 22 0"/></g></g><g data-river-foreground378><image data-river-frontimg378 href="'+riverLayers378.front+'" width="800" height="66.666667" preserveAspectRatio="xMinYMin meet"/></g>';
    v.append(host);return host;
  }
- function contestRiverActor372(g,body,i){
-   const a=riverActors372[i],k=riverK372,[l,t,r,b]=a.box.map(n=>n*k),id='riverActorMask372_'+i;
-   // Feathered original-art patches retain painted outlines and overlap the stationary source.
-   body.innerHTML='<defs><mask id="'+id+'" maskUnits="userSpaceOnUse" x="'+(l-a.x-12)+'" y="'+(t-a.y-12)+'" width="'+(r-l+24)+'" height="'+(b-t+24)+'"><rect x="'+(l-a.x)+'" y="'+(t-a.y)+'" width="'+(r-l)+'" height="'+(b-t)+'" rx="8" fill="white" filter="url(#riverFeather372)"/></mask></defs><g mask="url(#'+id+')"><image data-river-actor372 href="'+riverArt372+'" x="'+(-a.x)+'" y="'+(-a.y)+'" width="800" height="400" preserveAspectRatio="none"/></g><image data-sprite279 display="none"/>';
-   g.querySelector('[data-float]').innerHTML='<image href="'+riverFloat372+'" x="-15" y="-28" width="30" height="30" preserveAspectRatio="xMidYMid meet"/>';
-   g.querySelector('[data-tag]').setAttribute('transform','translate(0 2) scale(.86)');
- }
- function contestRiverMotion372(a,p,night,warm){
-   const actor=riverActors372[p.id],f=p.phase,t=p.age,effort=['qte','qteFeedback','resistance','windup','aiFight'].includes(f);
-   const idle=Math.sin(performance.now()/690+p.id*1.7)*.30;
-   const angle=f==='cast'?-3.2*Math.sin(Math.min(1,t/Math.max(.25,p.span))*Math.PI):effort?-1.8+1.25*Math.sin(t*12):f==='success'||f==='celebrate'?-1.9*Math.sin(Math.min(1,t/.65)*Math.PI):f==='bite'?1.5*Math.sin(Math.min(1,t/.4)*Math.PI):idle;
-   const sy=effort?1+.008*Math.sin(t*10):1;
-   a.riverPatch372.setAttribute('transform','rotate('+angle.toFixed(3)+') scale(1 '+sy.toFixed(4)+')');
-   a.riverPatch372.style.filter=contestRiverTone372(night,warm);
-   const rad=angle*Math.PI/180,c=Math.cos(rad),sn=Math.sin(rad);
-   const point=pt=>{const x=pt[0]*riverK372-actor.x,y=(pt[1]*riverK372-actor.y)*sy;return [x*c-y*sn,x*sn+y*c]};
-   return {tip:point(actor.tip),grip:point(actor.grip),bob:actor.bob*riverK372-actor.x};
- }
- function contestRiverArt370(){
-   const trees=(x,y,n,sc=1)=>'<g transform="translate('+x+' '+y+') scale('+sc+')">'+Array.from({length:n},(_,i)=>{const a=i*2.39,xx=Math.cos(a)*(9+i%5*4),yy=Math.sin(a)*(8+i%4*3);return '<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+(9+i%4*2)+'" fill="'+['#315f44','#427d48','#568a43','#6d9d43','#84ad48'][i%5]+'"/>'}).join('')+'</g>';
-   const grass=(x,y,sc)=>'<g transform="translate('+x+' '+y+') scale('+sc+')" stroke-linecap="round" fill="none"><path d="M0 0Q-16-26-19-40M0 0Q-5-26 0-48M0 0Q9-26 17-38M0 0Q17-17 26-22" stroke="#688b36" stroke-width="3"/><path d="M-5-12Q-12-27-12-36M6-9Q13-30 20-30" stroke="#a5b84d" stroke-width="2"/></g>';
-   const crate=(x,y,w=42,h=31)=>'<g transform="translate('+x+' '+y+')" stroke="#8a572e" stroke-width="1.1" stroke-linejoin="round"><path d="M0 3L8-2H'+(w+4)+'L'+w+' 3Z" fill="#d9a05f"/><path d="M'+w+' 3L'+(w+4)+'-2V'+(h-5)+'L'+w+' '+h+'Z" fill="#966033"/><rect y="3" width="'+w+'" height="'+(h-3)+'" rx="1" fill="#bd8047"/><path d="M3 9H'+(w-3)+'M3 17H'+(w-3)+'M3 '+(h-5)+'H'+(w-3)+'" stroke="#9e6436"/><path d="M4 5L'+(w-4)+' '+(h-3)+'M'+(w-4)+' 5L4 '+(h-3)+'" stroke="#e1ae6f" stroke-width="4"/><rect x="2" y="5" width="'+(w-4)+'" height="'+(h-7)+'" fill="none" stroke="#d09a59" stroke-width="2"/></g>';
-   const fish=(x,y,sc)=>'<g transform="translate('+x+' '+y+') scale('+sc+')" fill="#225f86"><path d="M-11 0Q-3-7 10 0Q0 8-11 0L-18-6V6Z"/><circle cx="7" cy="-1" r="1.3" fill="#fff"/><path d="M-2-3L1-7 5-3" fill="#2f7599"/></g>';
-   return `<defs><linearGradient id="riverWater370" x2="0" y2="1"><stop stop-color="#348e9b"/><stop offset=".45" stop-color="#147a91"/><stop offset="1" stop-color="#126476"/></linearGradient><linearGradient id="riverHill370" x2=".3" y2="1"><stop stop-color="#bed361"/><stop offset="1" stop-color="#6f9c40"/></linearGradient><linearGradient id="riverStone370" x2="0" y2="1"><stop stop-color="#ebd3a6"/><stop offset="1" stop-color="#a69172"/></linearGradient><linearGradient id="riverWall370" x2="0" y2="1"><stop stop-color="#bda68a"/><stop offset="1" stop-color="#766f5b"/></linearGradient></defs>
-   <g data-river-land370>
-   <path d="M-200 177V120Q-40 56 70 99T250 94T430 96T610 89T1000 91V200Z" fill="#5b9851"/>
-   `+Array.from({length:35},(_,i)=>trees(i*30-80,113+Math.sin(i*1.8)*17,10,.65+(i%4)*.13)).join('')+`
-   <path d="M-120 167Q46 105 145 121T300 149Q390 92 490 108T665 148Q800 106 940 136V212H-120Z" fill="url(#riverHill370)"/>
-   <path d="M-60 167Q72 132 147 139T300 177M363 155Q464 114 572 144T752 173" fill="none" stroke="#d5dd86" stroke-width="7" opacity=".52"/>
-   <g transform="translate(194 87)"><path d="M0 10L32-10 65 11V48H0Z" fill="#eacfa4"/><path d="M-7 12L30-15 69 7 62 13 30-7 0 17Z" fill="#ce6c38"/><path d="M30-15L49-12 77 7 69 12 30-7Z" fill="#b85b30"/><rect x="12" y="21" width="8" height="12" fill="#527e8b"/><rect x="39" y="22" width="8" height="12" fill="#527e8b"/><path d="M5 43H60" stroke="#bfa280" stroke-width="3"/></g>
-   `+Array.from({length:9},(_,i)=>'<g transform="translate('+(i<4?85+i*16:393+(i-4)*16)+' '+(139+Math.sin(i*1.7)*9)+')"><ellipse rx="7" ry="4" fill="#fff0d3"/><circle cx="6" cy="-1" r="2.5" fill="#b5a284"/><path d="M-3 3v3M3 3v3" stroke="#8f785f" stroke-width="1.5"/></g>').join('')+`
-   <g stroke="#826c42" stroke-width="2.3" fill="none"><path d="M355 129Q432 141 490 152T595 170"/><path d="M355 135Q432 147 490 158T595 176"/>`+Array.from({length:12},(_,i)=>'<path d="M'+(355+i*21)+' '+(125+i*4.1)+'v15"/>').join('')+`</g>
-   `+trees(105,131,18,1.3)+trees(315,154,20,1.5)+trees(592,130,20,1.45)+trees(660,122,16,1.7)+`
-   <path d="M-100 204Q25 169 105 175T270 180T420 183T580 179T780 181L950 210V500H-100Z" fill="url(#riverWater370)"/>
-   <g opacity=".65">`+Array.from({length:135},(_,i)=>{const x=(i*137.51)%1060-130,y=188+(i*47.7)%258,w=7+(i*31.7)%48;return '<path d="M'+x.toFixed(1)+' '+y.toFixed(1)+'q'+(w*.45).toFixed(1)+' -3 '+w.toFixed(1)+' 0l-'+(w*.4).toFixed(1)+' 2z" fill="'+['#78b5aa','#277c8a','#0d6178','#a1bba2','#4e9fa8'][i%5]+'" opacity="'+(.25+i%4*.13)+'"/>'}).join('')+`</g>
-   <g data-river-ripples370 opacity=".60">`+Array.from({length:16},(_,i)=>'<path d="M'+(22+i*61%810)+' '+(218+i*31%168)+'q11-3 25 0t21 0" fill="none" stroke="#96d3c9" stroke-width="1.2" stroke-linecap="round"/>').join('')+`</g>
-   <g transform="translate(-18 0)"><path d="M-20 174Q105 80 218 168L218 206H175Q123 123 67 205H-20Z" fill="#776f64"/><path d="M-20 165Q105 69 218 160L218 190H182Q119 111 58 196L-20 209Z" fill="url(#riverStone370)" stroke="#998970" stroke-width="1.5"/><path d="M-20 162Q105 64 218 156" stroke="#f4e3bf" stroke-width="5" fill="none"/><path d="M58 197Q119 112 182 190" stroke="#826d59" stroke-width="3" fill="none"/>`+Array.from({length:15},(_,i)=>{const a=Math.PI+i*Math.PI/14,cx=120,cy=197;return '<path d="M'+(cx+63*Math.cos(a)).toFixed(1)+' '+(cy+63*Math.sin(a)).toFixed(1)+'L'+(cx+79*Math.cos(a)).toFixed(1)+' '+(cy+79*Math.sin(a)).toFixed(1)+'" stroke="#a28d71" stroke-width="1.8"/>'}).join('')+`<path d="M-15 185L31 164 72 145M-4 198L38 181M175 150L214 172" fill="none" stroke="#9e896f" stroke-width="1.5"/></g>
-   <g transform="translate(684 62)"><path d="M0 23L57-9 129 19V127H0Z" fill="#dfba86" stroke="#a88c65" stroke-width="1.5"/><path d="M-12 21L57-18 140 17 130 27 57-5 0 30Z" fill="#d96e36" stroke="#a7512b" stroke-width="2"/><path d="M96-1V-27H111V7" fill="#c6a083" stroke="#a98971" stroke-width="1.5"/><path d="M94-27H113V-22H94Z" fill="#e0b48d"/>
-   `+Array.from({length:38},(_,i)=>{const x=(i*29)%124,y=38+(i*17)%83;return '<path d="M'+x+' '+y+'h'+(8+i%4*4)+'v3h-'+(8+i%4*4)+'z" fill="'+['#ccaa7b','#f2d3a2','#c5a17a'][i%3]+'" opacity=".65"/>'}).join('')+`
-   <g fill="#345a6b" stroke="#bc8957" stroke-width="3"><rect x="24" y="41" width="15" height="22" rx="1"/><rect x="91" y="40" width="15" height="22" rx="1"/></g><g stroke="#e2bb8a" stroke-width="1.5"><path d="M31.5 42V62M25 51H38M98.5 41V61M92 50H105"/></g><g data-river-window370 fill="#ffd47a" opacity="0"><rect x="26" y="43" width="11" height="18"/><rect x="93" y="42" width="11" height="18"/></g><path d="M60 90Q60 76 74 76T88 90V124H60Z" fill="#886140"/>
-   <g transform="translate(54 105)"><circle r="39" fill="#63482e" stroke="#a87843" stroke-width="6"/><g data-river-wheel370 stroke="#a87b47" fill="none" stroke-width="4">`+Array.from({length:10},(_,i)=>'<path d="M0 0V-35" transform="rotate('+(i*36)+')"/><rect x="-7" y="-43" width="14" height="7" rx="1" transform="rotate('+(i*36)+')" fill="#956338"/>').join('')+`<circle r="35" stroke="#b1834b" stroke-width="3"/><circle r="8" fill="#c08b4d" stroke="#76502e"/></g></g><path d="M95 93H122L112 113 105 145 88 150Q101 130 95 93Z" fill="#9adbd8" opacity=".8"/><g data-river-falls370 stroke="#e5fbef" stroke-width="2" stroke-linecap="round" opacity=".8"><path d="M103 96Q104 121 94 143M109 94Q113 117 101 146M115 96Q119 122 109 141"/></g></g>
-   <g fill="#8f9b72" stroke="#c4bb9b" stroke-width="1.5"><path d="M-12 230l15-22 26-5 24 20-4 9H-12Z"/><path d="M21 242l17-19 25 2 11 15-12 6Z"/><path d="M768 216l19-20 24 5 17 18Z"/></g>
-   `+grass(27,226,1)+grass(43,229,.75)+grass(793,218,1)+`
-   <path d="M118 281L150 252H820L879 281V315H118Z" fill="url(#riverWall370)" stroke="#7b7765" stroke-width="1.5"/>
-   <path d="M118 281L150 252H820L879 281H118Z" fill="#e3cda9" stroke="#b09b7b" stroke-width="1.5"/>
-   <g stroke="#ad9879" stroke-width="1.2" fill="none"><path d="M139 263H842M127 274H864"/>`+Array.from({length:15},(_,i)=>'<path d="M'+(156+i*49)+' 252l-10 11 3 11-11 7"/>').join('')+`</g>
-   <g stroke="#776f5c" stroke-width="1.8" fill="none"><path d="M118 300H879"/>`+Array.from({length:16},(_,i)=>'<path d="M'+(138+i*47)+' 282v18m18 0v15"/>').join('')+`</g>
-   <g fill="#648644">`+Array.from({length:25},(_,i)=>'<path d="M'+(126+i*29)+' '+(310+i%3)+'q6-10 11-5t14 4l-3 5h-20z" opacity="'+(.5+i%3*.15)+'"/>').join('')+`</g>
-   <g stroke="#86562f" stroke-width="5" stroke-linecap="round"><path d="M565 254V83M755 254V83"/></g><g stroke="#edc891" stroke-width="2.7"><path d="M560 91l10 8m-10 0 10-8m180 0 10 8m-10 0 10-8"/></g>
-   <path d="M565 96Q660 113 755 96V139Q660 145 565 139Z" fill="#f8e6bf" stroke="#d3b78a" stroke-width="1.2"/>`+fish(588,121,.8)+fish(731,121,-.8)+`<text x="660" y="119" font-size="12" font-family="Georgia,serif" text-anchor="middle" fill="#345b68" font-weight="700">CONCOURS</text><text x="660" y="132" font-size="10" font-family="Georgia,serif" text-anchor="middle" fill="#345b68" font-weight="700">DE LA RIVIÈRE</text>
-   <path d="M415 184Q495 150 565 96M755 96L808 161" stroke="#745d42" stroke-width="1.4" fill="none"/>`+Array.from({length:7},(_,i)=>{const x=435+i*18,y=175-i*12;return '<path d="M'+x+' '+y+'l14 3-3 14z" fill="'+(i%2?'#f7e6bd':'#d95d40')+'"/>'}).join('')+`
-   `+crate(277,250,42,29)+crate(751,257,39,26)+`
-   <g transform="translate(170 249)"><ellipse cx="16" cy="3" rx="18" ry="5" fill="#73848b" stroke="#d5dbd5" stroke-width="1.8"/><path d="M-1 3L4 30H28L33 3" fill="#8b9b9e" stroke="#667b80" stroke-width="1.5"/><path d="M5 6L9 27M26 6L23 27" stroke="#d5dbd5" stroke-width="2"/><path d="M-2 2Q-8 25 16 24Q39 25 34 3" stroke="#d1d7d1" stroke-width="1.5" fill="none"/></g>
-   <g transform="translate(324 256)"><rect width="38" height="26" rx="4" fill="#286d9b"/><rect x="-1" y="-1" width="40" height="8" rx="3" fill="#f4e7ca"/><path d="M9 0V-4H28V0" stroke="#5b717a" stroke-width="2" fill="none"/><rect x="15" y="6" width="8" height="6" rx="1" fill="#c8d6d5"/></g>
-   <g transform="translate(449 255)"><rect width="38" height="28" rx="4" fill="#c94c35"/><rect x="-1" y="0" width="40" height="6" rx="2" fill="#e57c58"/><path d="M11 0V-6H26V0" stroke="#913b2b" stroke-width="3" fill="none"/><rect x="15" y="5" width="8" height="6" rx="1" fill="#e9ddc0"/></g>
-   <g transform="translate(598 246)"><rect x="-31" y="10" width="36" height="31" rx="2" fill="#d7d6cf"/><text x="-13" y="32" fill="#5c5b55" font-size="19" font-weight="800" text-anchor="middle">2</text><rect x="5" y="-10" width="43" height="51" rx="2" fill="#eec35d"/><path d="M12-7H43" stroke="#ffe294" stroke-width="2"/><text x="26" y="24" font-size="19" fill="#9d773d" text-anchor="middle">❧</text><rect x="48" y="16" width="34" height="25" rx="2" fill="#cb8b55"/><text x="65" y="35" fill="#75492e" font-size="18" font-weight="800" text-anchor="middle">3</text><g transform="translate(26 -21)"><path d="M-10-12H10V0Q9 11 0 11Q-9 11-10 0Z" fill="#f3bd38" stroke="#b4802d" stroke-width="1.5"/><path d="M-10-9H-17V-4Q-17 3-9 4M10-9H17V-4Q17 3 9 4" fill="none" stroke="#f6ca52" stroke-width="3"/><path d="M-6-9V-1" stroke="#fff0a0" stroke-width="2.5"/><path d="M0 11V16M-8 17H8" stroke="#af7028" stroke-width="3"/><rect x="-10" y="18" width="20" height="5" rx="1" fill="#62432d"/></g></g>
-   <g transform="translate(707 200) rotate(7)"><path d="M4 44L-2 80M28 44L33 80" stroke="#946138" stroke-width="4"/><rect width="42" height="61" rx="2" fill="#b88247"/><rect x="4" y="4" width="34" height="52" fill="#294b54"/><path d="M10 19q8-10 18 0q-10 8-18 0l-4-4v8zM9 31h24M9 39h24M9 47h18" stroke="#e7e5d7" stroke-width="1.3" fill="none"/></g>
-   <g transform="translate(684 274)"><rect x="0" y="-11" width="10" height="12" rx="2" fill="#ad4e3d"/><rect x="-1" y="-13" width="12" height="3" rx="1" fill="#e7d5a5"/><rect x="1" y="-7" width="8" height="4" fill="#f6e8cd"/></g>
-   <g transform="translate(791 254)"><path d="M-8 0H19L16 22H-5Z" fill="#c24c35"/><path d="M-2 0L-4-12Q-1-18 4-10L8 0M8 0L13-15Q18-19 21-10L16 0" fill="#d0dce0" stroke="#5b8193"/><circle cx="0" cy="-11" r="1" fill="#284c62"/><circle cx="17" cy="-12" r="1" fill="#284c62"/></g>
-   </g><g data-river-ducks370 transform="translate(45 304)"><ellipse rx="24" ry="5" cy="7" fill="none" stroke="#a2d9d2" stroke-width="1.3"/><ellipse cx="-4" cy="0" rx="16" ry="9" fill="#e5c4a0"/><path d="M-20-4L-28-9 -24 2 -12 3" fill="#5c5542"/><ellipse cx="9" cy="-10" rx="8" ry="10" fill="#33785c"/><path d="M14-10L23-8 14-5Z" fill="#f0bc51"/><circle cx="12" cy="-13" r="1.3" fill="#fff"/><path d="M3-2Q10 1 17-2" stroke="#f1ede0" stroke-width="2" fill="none"/><g transform="translate(42 7)"><ellipse rx="13" ry="7" fill="#d9a353"/><circle cx="5" cy="-7" r="7" fill="#e8b65b"/><path d="M10-8l7 3-7 3z" fill="#c67b37"/><circle cx="7" cy="-9" r="1" fill="#634728"/></g></g>
-   <g data-river-foreground370>`+Array.from({length:6},(_,i)=>{const x=i<3?10+i*27:700+(i-3)*34,y=356+i%3*13;return '<g transform="translate('+x+' '+y+')"><ellipse rx="20" ry="7" fill="#6c9d43"/><path d="M0 0L20-2M0 0L-15 4" stroke="#a9be5b" stroke-width="1"/>'+(i%2===0?'<g fill="#ffe2c5" stroke="#d99d8d" stroke-width=".8"><path d="M0-2Q-13-2-12-9Q-6-12 0-2Q-6-17 0-18Q6-15 0-2Q12-14 13-7Q13-2 0-2Z"/><circle cy="-3" r="3" fill="#e4b54e"/></g>':'')+'</g>'}).join('')+grass(787,405,1.6)+grass(755,399,1.3)+`</g>
-   <g data-river-willow370 transform="translate(-15 -5)"><path d="M-22 146Q17 39 85-14H52Q-4 37-30 92Z" fill="#6f5635"/>`+Array.from({length:27},(_,i)=>{const x=-30+i*7,y=4+(i*17)%47,dy=35+(i*19)%72;return '<path d="M'+x+' '+y+'q'+(i%2?'-10':'8')+' '+(dy*.55)+' 0 '+dy+'" stroke="'+['#467c37','#84a640','#a9bd4c'][i%3]+'" stroke-width="'+(2+i%4)+'" fill="none" stroke-linecap="round"/>'}).join('')+`</g><rect data-river-tint370 x="-1600" y="-2000" width="4000" height="4000" fill="#142e54" opacity="0"/>`;
+ function contestRiverLayout378(el,c){
+   // The playable world is always 800 units across, feet at y=286.
+   // Decor scales uniformly when a wider camera needs it; the gameplay sprites never do.
+   const k=Math.max(1,c.wid/800),left=400-400*k,top=286-286*k,stageBottom=top+333.333333*k;
+   const bottom=c.y+c.hei,frontH=66.666667*k,frontY=Math.max(stageBottom,bottom-frontH),gap=Math.max(0,frontY-stageBottom);
+   el.querySelector('[data-river-stage378]').setAttribute('transform','translate('+left+' '+top+') scale('+k+')');
+   for(const name of ['extension','texture']){
+     const r=el.querySelector('[data-river-'+name+'378]');r.setAttribute('x',c.x-1);r.setAttribute('y',stageBottom-1);r.setAttribute('width',c.wid+2);r.setAttribute('height',Math.max(0,bottom-stageBottom+2));
+   }
+   const front=el.querySelector('[data-river-foreground378]');front.setAttribute('transform','translate('+left+' '+frontY+') scale('+k+')');
+   const img=front.querySelector('image');if(gap>2)img.setAttribute('mask','url(#riverFrontMask378)');else img.removeAttribute('mask');
  }
  function contestRiverFrame370(s,night,warm,lamps){
    const el=s.river370,t=performance.now()/1000;
-   el.style.filter=contestRiverTone372(night,warm);
-   const wheel=el.querySelector('[data-river-wheel372]'),angle=(t*8)%360;
-   wheel?.setAttribute('transform','translate(731.3 149.5) scale(1 1.478) rotate('+angle.toFixed(2)+') scale(1 .67659) translate(-731.3 -149.5)');
-   el.querySelector('[data-river-ducks372]')?.setAttribute('transform','translate('+ (Math.sin(t*.56)*1.1).toFixed(2)+' '+(Math.sin(t*1.35)*.65).toFixed(2)+')');
-   el.querySelector('[data-river-falls372]')?.setAttribute('opacity',(.10+.11*(1+Math.sin(t*5))/2).toFixed(2));
-   const water=el.querySelector('[data-river-water372]');water?.setAttribute('transform','translate('+(Math.sin(t*.7)*3).toFixed(2)+' 0)');water?.setAttribute('opacity',(.10+.12*(1+Math.sin(t*.9))/2).toFixed(2));
+   el.style.filter='brightness('+(1-.47*night-.10*warm).toFixed(3)+') saturate('+(1-.30*night).toFixed(3)+') sepia('+(.14*night+.19*warm).toFixed(3)+') hue-rotate('+(15*night-8*warm).toFixed(2)+'deg)';
+   const current=el.querySelector('[data-river-current378]');current?.setAttribute('transform','translate('+(Math.sin(t*.7)*3).toFixed(2)+' 0)');current?.setAttribute('opacity',(.10+.10*(1+Math.sin(t*.9))/2).toFixed(2));
  }
  function contestFitTrawler368(){const v=portVector251;for(const selector of ['[data-harbor-islands283]','[data-harbor-moored283]','[data-harbor-quay283]','[data-town-lights285]','[data-lights277]'])v.querySelector(selector)?.setAttribute('display','none');const host=contestSvg277('g',{'data-trawler-host368':'','pointer-events':'none'});host.innerHTML=contestTrawlerArt368();v.append(host);return host}
  function contestRock368(s,lamps){const t=performance.now()/1000,dy=Math.sin(t*1.7)*1.9,angle=Math.sin(t*1.05)*.72;const tr='translate(0 '+dy.toFixed(2)+') rotate('+angle.toFixed(3)+' 400 286)';s.trawler368.setAttribute('transform',tr);s.trawler368.querySelector('[data-trawler-lamps368]').setAttribute('opacity',lamps.toFixed(3));for(const a of s.people){const base=a.g.getAttribute('data-base368');a.g.setAttribute('transform',tr+' '+base);a.foreground368.setAttribute('transform',tr+' '+base)}}
@@ -5184,10 +5129,10 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
    if(contestScene277||!contestSprites279())return;portArtKey251='contest-live-277';shopPlaceholder254.hidden=true;portImage251.onload=null;portImage251.onerror=null;portImage251.hidden=true;portVector251.style.display='';portVector251.setAttribute('viewBox','0 0 800 400');portVector251.setAttribute('aria-label','Trois pêcheurs animés au concours du port');
    portVector251.innerHTML=contestHarbor277();const river370=contest277.kind368==='river'?contestFitRiver370():null;const trawler368=contestAtSea368()?contestFitTrawler368():null;if(river370)portVector251.setAttribute('aria-label','Trois pêcheurs au bord de la rivière, près du moulin');if(trawler368)portVector251.setAttribute('aria-label','Trois pêcheurs animés à bord du chalutier en pleine mer');
    const people=contest277.people.map((p,i)=>{
-     const x=river370?riverActors372[i].x:[244,393,543][i],footY=river370?riverActors372[i].y:286,g=contestSvg277('g',{transform:'translate('+x+' '+footY+')','data-contest-instant300':''});
+     const x=[244,393,543][i],g=contestSvg277('g',{transform:'translate('+x+' 286)','data-contest-instant300':''});
      g.innerHTML='<ellipse data-ripple cx="3" cy="68" rx="23" ry="5" fill="none" stroke="#bce5ef" stroke-width="2" opacity=".65"/><path data-line d="" stroke="#f4f2dc" stroke-width="1.15" fill="none"/><g data-float><path d="M0 -10v5" stroke="#e85139" stroke-width="3" stroke-linecap="round"/><ellipse cy="0" rx="7" ry="8" fill="#e84f3b"/><path d="M-7 0Q0 4 7 0V-1Q0-8-7-1Z" fill="#fff4e0"/></g><g data-body></g><path data-rod stroke="#483022" stroke-width="4" fill="none" stroke-linecap="round"/><path data-rodlight stroke="#bb8a55" stroke-width="1.4" fill="none" stroke-linecap="round"/><g data-catch opacity="0"></g><g data-emotion font-family="sans-serif" font-size="23" font-weight="800" fill="#ffe068" text-anchor="middle"><text data-mark x="26" y="-171"></text></g><g data-tag transform="translate(0 42)" pointer-events="none"><rect x="-65" y="-225" width="130" height="57" rx="12" fill="#101f31" fill-opacity=".98" stroke="'+contestColors277[i]+'" stroke-width="2"/><path d="M-49 -225H49" stroke="'+contestColors277[i]+'" stroke-width="3" stroke-linecap="round"/><text x="0" y="-207" fill="'+contestColors277[i]+'" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="800" letter-spacing=".5">'+(i===0?'TOI':p.name.toUpperCase())+'</text><g transform="translate(-24 -188) scale(1.35)" fill="#f3e7d2"><path d="M-6 0Q0 -5 7 0Q0 5 -6 0L-11 -4V4Z"/><circle cx="4" cy="-1" r=".8" fill="#21364c"/></g><text data-scoretag x="12" y="-177" fill="#fff5df" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="900">0</text></g><text data-flash x="0" y="30" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="800" fill="#fff5db" stroke="#163650" stroke-width="3" paint-order="stroke"></text>';
      const body=g.querySelector('[data-body]');body.innerHTML='<ellipse cy="2" rx="26" ry="4" fill="#30251d" opacity=".22"/><image data-sprite279 preserveAspectRatio="xMidYMid meet"/>';
-     if(river370)contestRiverActor372(g,body,i);portVector251.append(g);return {g,body,riverPatch372:g.querySelector('[data-river-actor372]'),sprite:g.querySelector('[data-sprite279]'),rod:g.querySelector('[data-rod]'),rodlight:g.querySelector('[data-rodlight]'),line:g.querySelector('[data-line]'),float:g.querySelector('[data-float]'),ripple:g.querySelector('[data-ripple]'),caught:g.querySelector('[data-catch]'),mark:g.querySelector('[data-mark]'),flash:g.querySelector('[data-flash]'),scoretag:g.querySelector('[data-scoretag]'),pose:'',fishIndex:-1};
+     portVector251.append(g);return {g,body,sprite:g.querySelector('[data-sprite279]'),rod:g.querySelector('[data-rod]'),rodlight:g.querySelector('[data-rodlight]'),line:g.querySelector('[data-line]'),float:g.querySelector('[data-float]'),ripple:g.querySelector('[data-ripple]'),caught:g.querySelector('[data-catch]'),mark:g.querySelector('[data-mark]'),flash:g.querySelector('[data-flash]'),scoretag:g.querySelector('[data-scoretag]'),pose:'',fishIndex:-1};
    });
    // All three lines, floats and landed fish share a foreground layer ABOVE every character.
    const foreground=contestSvg277('g',{'pointer-events':'none','data-foreground280':'true','data-contest-instant300':''});
@@ -5233,16 +5178,14 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  }
  function contestFrame280(){
    if(!contestScene277)return;const rect=portVisual251.getBoundingClientRect();if(!rect.width||!rect.height)return;
-   const ratio=rect.width/rect.height;
-   const rw=Math.min(800,Math.max(520,400*ratio)),rh=rw/ratio,rx=(800-rw)/2,ry=rh<=400?(400-rh)*.82:(400-rh)/2;
-   const c=contestScene277.river370?{x:rx,y:ry,wid:rw,hei:rh,skyScale:(178-ry)/123,seaScale:1.91}:contestCamera289(rect.width,rect.height),{x,y,wid,hei,skyScale,seaScale}=c;
+   const c=contestCamera289(rect.width,rect.height),{x,y,wid,hei,skyScale,seaScale}=c;
    const view=[x,y,wid,hei].map(v=>v.toFixed(2)).join(' ');
    if(portVector251.getAttribute('viewBox')===view&&contestScene277.camera299)return;
    portVector251.setAttribute('viewBox',view);
    portVector251.querySelector('[data-sky-map289]').setAttribute('transform','translate('+x+' '+(178-83*skyScale)+') scale('+(wid/480)+' '+skyScale+')');const starsSource=portVector251.querySelector('[data-sky-map289] use[href*="stars"]');if(starsSource)starsSource.setAttribute('visibility','hidden');
    portVector251.querySelector('[data-sea-map289]').setAttribute('transform','translate('+x+' '+(178-83*seaScale)+') scale('+(wid/480)+' '+seaScale+')');
    contestScene277.count.setAttribute('transform','translate(0 '+(y+hei*.15-20)+')');
-   contestScene277.qteY289=y+hei*.28;contestScene277.camera299=c;
+   contestScene277.qteY289=y+hei*.28;contestScene277.camera299=c;if(contestScene277.river370)contestRiverLayout378(contestScene277.river370,c);
  }
  function contestCelestial297(s){
    const f=lastCoastFrame25,rect=portVisual251.getBoundingClientRect();if(!f||!rect.width||!rect.height)return;
@@ -5281,24 +5224,22 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
      const key=contestPose279(p),set=pack[contestSpriteKeys279[p.id]],sprite=set[key]||set.wait,scale=contestSpriteScale282[p.id][key]||contestSpriteScale282[p.id].wait,angle=f==='cast'?-7*(1-Math.min(1,age/.24)):effort?1.6*Math.sin(age*12):0;
      if(a.pose!==key){a.sprite.setAttribute('href',sprite.src);a.sprite.setAttribute('x',(-sprite.foot[0]*scale).toFixed(2));a.sprite.setAttribute('y',(-sprite.foot[1]*scale).toFixed(2));a.sprite.setAttribute('width',(sprite.w*scale).toFixed(2));a.sprite.setAttribute('height',(sprite.h*scale).toFixed(2));a.pose=key}
      a.sprite.setAttribute('transform','rotate('+angle.toFixed(2)+')');const tone='brightness(calc(1 - .16 * var(--harborSunset288,0) - .48 * var(--harborNight288,0))) contrast(calc(1 + .16 * var(--harborNight288,0))) saturate(calc(1 - .30 * var(--harborNight288,0))) sepia(calc(.26 * var(--harborSunset288,0) + .16 * var(--harborNight288,0))) hue-rotate(calc(-9deg * var(--harborSunset288,0) + 17deg * var(--harborNight288,0)))';if(a.sprite.style.filter!==tone)a.sprite.style.filter=tone;
-     let [gx,gy]=contestSpriteAnchor279(sprite,sprite.grip,scale,angle,[15,-70]);
-     let [tipX,tipY]=contestSpriteAnchor279(sprite,sprite.tip,scale,angle,[gx+45,gy-65]);
-     let [catchX,catchY]=contestSpriteAnchor279(sprite,sprite.catch,scale,angle,[gx+18,gy-15]);
-     const riverMotion=a.riverPatch372?contestRiverMotion372(a,p,night,warm288):null;
-     if(riverMotion){[gx,gy]=riverMotion.grip;[tipX,tipY]=riverMotion.tip;catchX=gx+10;catchY=gy-8;}
+     const [gx,gy]=contestSpriteAnchor279(sprite,sprite.grip,scale,angle,[15,-70]);
+     const [tipX,tipY]=contestSpriteAnchor279(sprite,sprite.tip,scale,angle,[gx+45,gy-65]);
+     const [catchX,catchY]=contestSpriteAnchor279(sprite,sprite.catch,scale,angle,[gx+18,gy-15]);
      // The rods are in the original sprite poses. Animate the independent line and float, never draw a second rod.
      a.rod.setAttribute('opacity','0');a.rodlight.setAttribute('opacity','0');
      const release=.18,air=f==='cast'?Math.max(0,Math.min(1,(age-release)/Math.max(.01,p.span-release))):1,launched=f!=='cast'||age>=release;
-     const bobX=(riverMotion?riverMotion.bob:3+Math.sin(p.id)*2)+(f==='cast'?0:Math.sin(age*1.7)*1.7)+(s.river370?Math.sin(m.elapsed*1.1+p.id)*5:0),waterY=riverMotion?77:69,bobY=waterY+(f==='bite'?17:effort?4*Math.sin(age*12):f==='cast'?0:Math.sin(age*2.2)*1.3);
+     const bobX=3+Math.sin(p.id)*2+(f==='cast'?0:Math.sin(age*1.7)*1.7)+(s.river370?Math.sin(m.elapsed*1.1+p.id)*5:0),waterY=69,bobY=waterY+(f==='bite'?17:effort?4*Math.sin(age*12):f==='cast'?0:Math.sin(age*2.2)*1.3);
      const fx=f==='cast'?tipX+(bobX-tipX)*air:bobX,fy=f==='cast'?tipY+(waterY-tipY)*air-Math.sin(air*Math.PI)*43:bobY;
      const landed=success&&p.fish,q=landed?Math.min(1,age/.45):0,fishX=landed?bobX+(catchX+7-bobX)*q:fx,fishY=landed?bobY+(catchY+19-bobY)*q-Math.sin(q*Math.PI)*18:fy;
      const ctrlX=f==='cast'?(tipX+fishX)/2:tipX+8,ctrlY=(tipY+fishY)/2;
-     a.line.setAttribute('d','M'+tipX.toFixed(2)+' '+tipY.toFixed(2)+' Q'+ctrlX.toFixed(2)+' '+ctrlY.toFixed(2)+' '+fishX.toFixed(2)+' '+fishY.toFixed(2));a.line.setAttribute('opacity',(fishing&&launched&&(riverMotion||sprite.tip))||(landed&&q<.95)?'1':'0');
+     a.line.setAttribute('d','M'+tipX.toFixed(2)+' '+tipY.toFixed(2)+' Q'+ctrlX.toFixed(2)+' '+ctrlY.toFixed(2)+' '+fishX.toFixed(2)+' '+fishY.toFixed(2));a.line.setAttribute('opacity',(fishing&&launched&&sprite.tip)||(landed&&q<.95)?'1':'0');
      a.float.setAttribute('transform','translate('+fx.toFixed(2)+' '+fy.toFixed(2)+')');a.float.setAttribute('opacity',fishing&&launched&&f!=='bite'?'1':'0');
-     const splash=f==='wait'&&age<.30,wet=fishing&&f!=='cast';a.ripple.setAttribute('cx',bobX);a.ripple.setAttribute('cy',waterY+3);a.ripple.setAttribute('rx',splash?8+age*95:(riverMotion?30:18)+Math.sin(age*5)*3);a.ripple.setAttribute('opacity',wet?(splash?String(1-age*1.1):'.65'):'0');
+     const splash=f==='wait'&&age<.30,wet=fishing&&f!=='cast';a.ripple.setAttribute('cx',bobX);a.ripple.setAttribute('cy',waterY+3);a.ripple.setAttribute('rx',splash?8+age*95:18+Math.sin(age*5)*3);a.ripple.setAttribute('opacity',wet?(splash?String(1-age*1.1):'.65'):'0');
      if(landed){if(a.fishIndex!==p.fish.index){a.caught.innerHTML=fishArt93(p.fish.index);a.fishIndex=p.fish.index}const size=.68+Math.min(.48,rank94(p.fish.index)*.075);a.caught.setAttribute('transform','translate('+fishX.toFixed(2)+' '+fishY.toFixed(2)+') rotate('+(90+Math.sin(age*12)*9).toFixed(2)+') scale('+size.toFixed(2)+')');a.caught.setAttribute('opacity','1')}else a.caught.setAttribute('opacity','0');
      const mark=f==='bite'?'!':joy?'✦':key==='idle'&&p.id!==0?'♪':lose?'…':'';
-     a.mark.textContent=mark;a.mark.setAttribute('fill',mark==='♪'?'#fff':f==='bite'||joy?'#ffe068':'#f9eee2');a.mark.setAttribute('y',riverMotion?'-145':'-119');a.mark.setAttribute('x','30');
+     a.mark.textContent=mark;a.mark.setAttribute('fill',mark==='♪'?'#fff':f==='bite'||joy?'#ffe068':'#f9eee2');a.mark.setAttribute('y','-119');a.mark.setAttribute('x','30');
      a.flash.textContent=p.flashAge>0?p.flash:'';const tag=String(p.score);if(a.scoretag.textContent!==tag)a.scoretag.textContent=tag;
    }
    const player=m.people[0],live=m.state==='running',showRing=live&&['qte','qteFeedback'].includes(player.phase),showResistance=live&&player.phase==='resistance';
