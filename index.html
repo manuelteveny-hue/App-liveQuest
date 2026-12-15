@@ -3757,7 +3757,7 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    const choose=(drink)=>{
      if(busy||!dialog.isConnected||!tavernCurrent287())return;busy=true;
      const balance=preview?questPreviewPurse296:stats.coins,result=barBuy303(b,drink,balance);
-     if(result.ok){if(preview)questPreviewPurse296+=result.delta;else stats.coins+=result.delta;persist()}
+     if(result.ok){if(preview)questPreviewPurse296+=result.delta;else stats.coins+=result.delta;end();persist();return}
      status.textContent='État : '+levelText();show(result.message,result.delta);
      actions.replaceChildren(btn('Merci, au revoir',end),btn('Autre chose ?',()=>{if(tavernCurrent287())tavernTalk287(id,preview)},true));
    };
