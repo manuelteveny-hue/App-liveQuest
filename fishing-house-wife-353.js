@@ -152,7 +152,12 @@ function activate(id,arrive,celebration){
  if(dock){dock.style.animation='none';dock.style.opacity='0'}
  const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  let departure=null,lastTheo=null,lastWife=null,nightMode=null,nightStart=0,nightTracks=null,dayStart=arrive?13.8:0;
- const hearts=q('[data-hearts364]');
+ const hearts=q('[data-hearts364]'),doorGlow=q('[data-door-glow365]');
+  let doorLevel=0,lastLightFrame=performance.now();
+  const lightNight=()=>clamp(Number(svg?.dataset.homeGlow365)||0);
+  const nearDoor=(x,y)=>Math.exp(-(((x-333)/55)**2+((y-264)/19)**2));
+  function lightActor(el,x,y,inside){const n=lightNight(),local=inside?1:nearDoor(x,y),amount=n*local;el.style.filter=(inside?'':'url(#homeActorGrade362) ')+'brightness('+(1+amount*(inside ? .16 : 1.04)).toFixed(3)+') sepia('+(amount*.29).toFixed(3)+') saturate('+(1+amount*.14).toFixed(3)+')'}
+  function lightDoor(now){const dt=Math.min(.1,Math.max(0,(now-lastLightFrame)/1000));lastLightFrame=now;const approach=Math.max(...[lastTheo,lastWife].filter(Boolean).map(s=>nearDoor(s.x,s.y)),0);const goal=lightNight()*(.13+.72*approach);doorLevel=reduced?goal:lerp(doorLevel,goal,1-Math.exp(-dt*3.4));doorGlow?.setAttribute('opacity',doorLevel.toFixed(3))}
  function startDeparture(done){
   if(!root.isConnected||!boat||!dock)return false;
   if(departure)return true;
@@ -186,7 +191,7 @@ function activate(id,arrive,celebration){
   if(s.pose!=='hidden'){if(person==='theo')lastTheo={...s};else lastWife={...s}}
   if(s.pose==='hidden'){show(el,false);return}show(el,true);
   const parent=s.inside?indoor:s.y>274?ground:outdoor;if(el.parentNode!==parent)parent.appendChild(el);
-  set(el,'translate('+s.x+' '+s.y+')');
+  set(el,'translate('+s.x+' '+s.y+')');lightActor(el,s.x,s.y,s.inside);
   const face=el.querySelector('[data-face]'),running=s.pose==='run',walk=s.pose==='walk'||running,step=walk&&!reduced?Math.sin(sec*Math.PI*2*(running?3.5:person==='theo'?2.15:1.75)):0;
   const dir=person==='wife'?(s.pose==='walk'||s.pose==='idle'||s.pose==='watch'||s.pose==='throw'?-s.dir:s.dir):s.dir;
   el.querySelector('[data-shadow]').setAttribute('opacity',s.inside?'0':'1');
@@ -210,7 +215,7 @@ function activate(id,arrive,celebration){
   show(el,opacity>0);if(opacity<=0)return;
   el.setAttribute('opacity',String(opacity));
   el.querySelector('[data-pair-shadow]').setAttribute('opacity',inside?'0':'1');
-  set(el,'translate('+x+' 264)');
+  set(el,'translate('+x+' 264)');lightActor(el,x,264,inside);
   for(const p of el.querySelectorAll('[data-pair-pose]'))show(p,p.getAttribute('data-pair-pose')===pose);
   const phase=pose==='hands'&&!reduced?Math.sin(sec*Math.PI*3.1):0,breath=pose==='hands'?-Math.abs(phase)*.7:Math.sin(sec*3)*.35;
   set(el.querySelector('[data-pair-face]'),'scale(-1 1) translate(0 '+breath+') rotate('+(phase*.45)+' 0 -4)');
@@ -259,6 +264,7 @@ function activate(id,arrive,celebration){
 }
 const start=performance.now();
  function frame(now){
+  if(root.isConnected)lightDoor(now);
   if(!root.isConnected){if(departureHandler===startDeparture)departureHandler=null;return}
   if(departure){
    const d=departure,age=(now-d.now)/1000;show(hearts,false);show(po,false);show(pi,false);show(q('[data-skip360]'),false);show(q('[data-weeds360]'),false);
@@ -322,6 +328,6 @@ window.houseWife353=(bg,arrive=false)=>{
  return '<g data-house-life358="'+id+'" pointer-events="none" aria-label="Retour à la maison">'+defs+activityDefs+
  '<g data-indoor358 clip-path="url(#houseOpenings358)">'+pair('inside')+'</g>'+bgImage(bg,'houseWall358')+bgImage(bg,'housePlants358')+
  '<g data-pot364 transform="translate(218 368)" filter="url(#homePropGrade364)"><ellipse cx="46" cy="0" rx="19" ry="3" fill="#392f23" opacity=".18"/><g clip-path="url(#wifePot358)">'+water+'</g></g>'+
- '<g data-outdoor358>'+actor('wife')+actor('theo')+pair('outside')+'</g>'+bgImage(bg,'houseRail358')+skipFx360+gardenFx360+'<g data-ground360></g><g data-hearts364 display="none" pointer-events="none" fill="#eb8891" stroke="#b95062" stroke-width=".65"><path d="M0 5C-3 2-9-2-9-6C-9-12-3-13 0-8C3-13 9-12 9-6C9-2 3 2 0 5Z"/><path transform="translate(13 -9) scale(.52)" fill="#ffd2cb" d="M0 5C-3 2-9-2-9-6C-9-12-3-13 0-8C3-13 9-12 9-6C9-2 3 2 0 5Z"/></g></g>';
+ '<defs><radialGradient id="homeDoorPool365"><stop stop-color="#ffdc96" stop-opacity=".69"/><stop offset=".48" stop-color="#ffc375" stop-opacity=".34"/><stop offset="1" stop-color="#ffbb6c" stop-opacity="0"/></radialGradient><radialGradient id="homeDoorAir365"><stop stop-color="#ffdf9a" stop-opacity=".38"/><stop offset="1" stop-color="#ffbc6b" stop-opacity="0"/></radialGradient></defs><g data-door-glow365 opacity="0" pointer-events="none"><ellipse cx="354" cy="265" rx="77" ry="13" fill="url(#homeDoorPool365)"/><ellipse cx="342" cy="223" rx="32" ry="49" fill="url(#homeDoorAir365)"/></g><g data-outdoor358>'+actor('wife')+actor('theo')+pair('outside')+'</g>'+bgImage(bg,'houseRail358')+skipFx360+gardenFx360+'<g data-ground360></g><g data-hearts364 display="none" pointer-events="none" fill="#eb8891" stroke="#b95062" stroke-width=".65"><path d="M0 5C-3 2-9-2-9-6C-9-12-3-13 0-8C3-13 9-12 9-6C9-2 3 2 0 5Z"/><path transform="translate(13 -9) scale(.52)" fill="#ffd2cb" d="M0 5C-3 2-9-2-9-6C-9-12-3-13 0-8C3-13 9-12 9-6C9-2 3 2 0 5Z"/></g></g>';
 };
 })();
