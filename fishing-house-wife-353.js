@@ -97,12 +97,13 @@ const theoStandingLegs361='<g stroke-linejoin="round" stroke-linecap="round">'+
  '<path d="M-14 -1.4H0M2 -1.4H14" stroke="#c99b35" stroke-width="1.4"/></g>';
 const activePose=(person,pose)=>{
  const sprite=img(person==='theo'?'theoWalk':'wifeIdle',H[person]);
- const upper=pose==='throw'&&person==='theo'?'<g clip-path="url(#homeCore360)">'+sprite+'</g><g data-swing360 clip-path="url(#homeArm360)">'+sprite+'</g>':'<g clip-path="url(#homeBody360)">'+sprite+'</g>';
- return (person==='theo'?theoStandingLegs361:'<g clip-path="url(#homeLower360)">'+sprite+'</g>')+'<g data-upper360>'+upper+'</g>';
+ const upper=(pose==='throw'||pose==='repair')&&person==='theo'?'<g clip-path="url(#homeCore360)">'+sprite+'</g><g data-swing360 clip-path="url(#homeArm360)">'+sprite+'</g>':'<g clip-path="url(#homeBody360)">'+sprite+'</g>';
+ const prop=pose==='tea'?'<g data-home-prop394 transform="translate(22 -45)"><path d="M-5 -5H5L4 3H-4Z" fill="#eee2c9" stroke="#796a50" stroke-width=".8"/><path d="M5 -3q6 -1 4 3q-1 2 -5 1" fill="none" stroke="#eee2c9" stroke-width="1.5"/><path d="M-1 -8q-2 -3 1 -5" fill="none" stroke="#fff1d2" stroke-width=".8" opacity=".7"/></g>':pose==='read'?'<g transform="translate(20 -44)"><path d="M-9 -5L0 -3 9 -5V5L0 7 -9 5Z" fill="#f3e5c4" stroke="#825b38" stroke-width="1.1"/><path d="M0 -3V7M-6 -2l4 1m4 0 4 -1" stroke="#ac9473" stroke-width=".8"/></g>':pose==='repair'?'<g data-home-prop394 transform="translate(25 -52) rotate(25)"><path d="M0 5V-10" stroke="#9b663d" stroke-width="2.5"/><path d="M-5 -11H5" stroke="#64696c" stroke-width="4" stroke-linecap="round"/></g>':'';
+ return (person==='theo'?theoStandingLegs361:'<g clip-path="url(#homeLower360)">'+sprite+'</g>')+'<g data-upper360>'+upper+prop+'</g>';
 };
 const walking=(person)=>{const who=person==='wife'?'Wife':'Theo',name=person==='wife'?'wifeWalk':'theoWalk',sprite=img(name,H[person]);return '<g data-leg="left" clip-path="url(#house'+who+'Left358)">'+sprite+'</g><g data-leg="right" clip-path="url(#house'+who+'Right358)">'+sprite+'</g><g clip-path="url(#house'+who+'Upper358)">'+sprite+'</g>'};
 const actor=person=>'<g data-actor358="'+person+'" display="none"><g data-shadow>'+shadow+'</g><g data-face><g data-pose="walk">'+walking(person)+'</g>'+
-(person==='wife'?'<g data-pose="idle" display="none">'+img('wifeIdle',H.wife)+'</g><g data-pose="sit" display="none">'+oldImg('sit',-38,-77,83,77)+'</g><g data-pose="water" display="none"><g data-pour clip-path="url(#wifeWaterBody358)">'+water+'</g><g data-drops fill="#a5dcee"><ellipse cx="25" cy="-35" rx=".8" ry="2"/><ellipse cx="30" cy="-30" rx=".8" ry="1.8"/><ellipse cx="34" cy="-27" rx=".7" ry="1.6"/></g></g>':'<g data-pose="idle" display="none">'+activePose('theo','idle')+'</g>'+['weed','lean','talk','throw','watch'].map(p=>'<g data-pose="'+p+'" display="none">'+activePose(person,p)+'</g>').join(''))+(person==='wife'?'<g data-pose="throw" display="none">'+activePose(person,'throw')+'</g><g data-pose="watch" display="none">'+img('wifeIdle',H.wife)+'</g>':'')+'</g></g>';
+(person==='wife'?'<g data-pose="idle" display="none">'+img('wifeIdle',H.wife)+'</g><g data-pose="sit" display="none">'+oldImg('sit',-38,-77,83,77)+'</g><g data-pose="water" display="none"><g data-pour clip-path="url(#wifeWaterBody358)">'+water+'</g><g data-drops fill="#a5dcee"><ellipse cx="25" cy="-35" rx=".8" ry="2"/><ellipse cx="30" cy="-30" rx=".8" ry="1.8"/><ellipse cx="34" cy="-27" rx=".7" ry="1.6"/></g></g>':'<g data-pose="idle" display="none">'+activePose('theo','idle')+'</g>'+['weed','lean','talk','throw','watch','tea','repair'].map(p=>'<g data-pose="'+p+'" display="none">'+activePose(person,p)+'</g>').join(''))+(person==='wife'?'<g data-pose="throw" display="none">'+activePose(person,'throw')+'</g><g data-pose="watch" display="none">'+img('wifeIdle',H.wife)+'</g>'+['tea','read'].map(p=>'<g data-pose="'+p+'" display="none">'+activePose(person,p)+'</g>').join(''):'')+'</g></g>';
 const pairHands=()=>{const sprite=img('hands',100);return [0,1,2,3].map(i=>'<g data-hand-leg="'+i+'" clip-path="url(#houseHandsLeg'+i+'358)">'+sprite+'</g>').join('')+'<g clip-path="url(#houseHandsUpper358)">'+sprite+'</g>'};
 const pair=where=>'<g data-pair358="'+where+'" display="none"><g data-pair-shadow><ellipse cy="0" rx="25" ry="2.8" fill="#38291f" opacity=".17"/></g><g data-pair-face>'+
 ['hug','kiss','highfive','hands'].map(p=>'<g data-pair-pose="'+p+'" display="none">'+(p==='hands'?pairHands():img(p,100))+'</g>').join('')+'</g></g>';
@@ -126,7 +127,17 @@ const theoRoom360=[
  key(43,150,356,false,'walk',1),key(46,275,382,false,'walk',1),key(49,390,387,false,'walk',1),key(54,515,391,false,'watch',1),
  key(56,515,391,false,'throw',1),key(59,515,391,false,'watch',1),key(65,515,391,false,'throw',1),key(68,515,391,false,'watch',1),key(73,515,391,false,'throw',1),key(76,515,391,false,'walk',-1),
  key(79,390,387,false,'walk',-1),key(82,275,382,false,'walk',-1),...stairsUp360(84),...home360(280,90)];
-const throws360=[{t:56.75,x:515},{t:60.75,x:465},{t:65.75,x:515},{t:70.75,x:465},{t:73.75,x:515}];
+// V394 — alternate a second, non-identical day with terrace tea, reading,
+ // maintenance and a walk to the shore; all tracks reuse the original depth masks.
+ const wifeDay394=[
+ key(0,250,264,true,'idle',1),key(3,250,264,true,'walk',1),key(7,333,264,true,'walk',1),key(7.4,333,264,false,'walk',1),
+ key(12,450,266,false,'tea',1),key(22,450,266,false,'walk',1),key(25,510,266,false,'read',1),key(36,510,266,false,'walk',-1),
+ ...stairsDown360(43),key(52,310,380,false,'walk',1),key(57,440,387,false,'watch',1),key(69,440,387,false,'walk',-1),key(77,205,340,false,'walk',1),...stairsUp360(77),...home360(250,91)];
+ const theoDay394=[
+ key(0,280,264,true,'idle',1),key(3,280,264,true,'walk',1),key(6,333,264,true,'walk',1),key(6.4,333,264,false,'walk',1),
+ key(12,487,266,false,'tea',-1),key(22,487,266,false,'walk',1),key(27,605,264,false,'repair',1),key(36,605,264,false,'walk',-1),
+ ...stairsDown360(42),key(51,345,382,false,'walk',1),key(57,487,388,false,'watch',1),key(69,487,388,false,'walk',-1),key(78,205,340,false,'walk',1),...stairsUp360(78),...home360(280,92)];
+ const throws360=[{t:56.75,x:515},{t:60.75,x:465},{t:65.75,x:515},{t:70.75,x:465},{t:73.75,x:515}];
 const skipFx360='<g data-skip360 display="none"><circle data-stone360 r="1.7" fill="#d2c3a5" stroke="#67594c" stroke-width=".5"/>'+[0,1,2].map(i=>'<g data-ring360="'+i+'" display="none"><ellipse fill="none" stroke="#e0f1ee" stroke-width=".85"/><ellipse fill="none" stroke="#c0e0df" stroke-width=".55"/></g>').join('')+'</g>';
 const gardenFx360='<g data-weeds360 display="none" transform="translate(126 358)" stroke="#668048" fill="none" stroke-width="1.2" stroke-linecap="round"><path d="M0 0q-4 -5 -5 -7M0 0q4 -7 5 -9M0 0q0 -6 -1 -10"/><path d="M8 1q-3 -5 -3 -7M8 1q4 -5 5 -6"/></g>';
 const welcome=[key(0,333,264,false,'idle',1),key(6.6,333,264,false,'walk',1),key(7.5,343,264,false,'walk',1)];
@@ -200,7 +211,7 @@ function activate(id,arrive,celebration){
   const parent=s.inside?indoor:s.y>274?ground:outdoor;if(el.parentNode!==parent)parent.appendChild(el);
   set(el,'translate('+s.x+' '+s.y+')');lightActor(el,s.x,s.y,s.inside);
   const face=el.querySelector('[data-face]'),running=s.pose==='run',walk=s.pose==='walk'||running,step=walk&&!reduced?Math.sin(sec*Math.PI*2*(running?3.5:person==='theo'?2.15:1.75)):0;
-  const dir=person==='wife'?(s.pose==='walk'||s.pose==='idle'||s.pose==='watch'||s.pose==='throw'?-s.dir:s.dir):s.dir;
+  const dir=person==='wife'?(s.pose==='walk'||s.pose==='idle'||s.pose==='watch'||s.pose==='throw'||s.pose==='tea'||s.pose==='read'?-s.dir:s.dir):s.dir;
   el.querySelector('[data-shadow]').setAttribute('opacity',s.inside?'0':'1');
   for(const p of el.querySelectorAll('[data-pose]'))show(p,p.getAttribute('data-pose')===(running?'walk':s.pose));
   set(face,'scale('+dir+' 1) translate(0 '+(-Math.abs(step)*(running?3:1))+') rotate('+(running?9+step*2:step*.65)+' 0 -3)');
@@ -209,6 +220,9 @@ function activate(id,arrive,celebration){
   if(s.pose==='weed')tilt=48+Math.sin(sec*3.1)*12;
   if(s.pose==='lean')tilt=10+Math.sin(sec*1.6)*1.3;
   if(s.pose==='talk')tilt=3+Math.sin(sec*3.4)*3;
+  if(s.pose==='tea')tilt=-3+Math.sin(sec*1.6)*2;
+  if(s.pose==='read')tilt=5+Math.sin(sec*.7)*1.5;
+  if(s.pose==='repair'){tilt=9+Math.sin(sec*4)*6;rotate(swing,-22+Math.sin(sec*6)*22,10,-60)}
   if(s.pose==='throw'){const phase=Math.max(0,Math.min(1,(sec-(s.t||0))/1.1));tilt=8*Math.sin(phase*Math.PI*2);rotate(swing,-48*Math.sin(phase*Math.PI),10,-60)}
   rotate(upper,reduced?0:tilt,0,-34);
   const pivot=person==='wife'?-26:-33;
@@ -315,7 +329,7 @@ const start=performance.now();
    heart364(x,151,greetings%3!==0?sec-7.85:-1);
   }else{
    show(po,false);show(pi,false);
-   const night=svg?.dataset.homeNight364==='true';
+   const night=svg?.dataset.homeNight364==='true'||svg?.dataset.homeRain394==='true';
    if(night!==nightMode){
     const was=nightMode;nightMode=night;
     if(night){nightStart=sec;nightTracks={wife:nightPath364(lastWife,250),theo:nightPath364(lastTheo,280)}}
@@ -324,11 +338,11 @@ const start=performance.now();
    if(night)nightDraw364(sec);
    else{
     const elapsed=Math.max(0,sec-dayStart),tt=elapsed%duration360;
-    drawActor(w,'wife',sample(room,tt),tt);
-    drawActor(t,'theo',sample(theoRoom360,tt),tt);
-    drawHomeFx360(tt);
-    const loop=Math.floor(elapsed/duration360),heartAge=loop%2===0?tt-19.2:tt-55.6;
-    heart364(loop%2===0?477:490,loop%2===0?157:279,heartAge);
+    const loop=Math.floor(elapsed/duration360),alternate=loop%2===0;
+    drawActor(w,'wife',sample(alternate?wifeDay394:room,tt),tt);
+    drawActor(t,'theo',sample(alternate?theoDay394:theoRoom360,tt),tt);
+    if(alternate){show(q('[data-skip360]'),false);show(q('[data-weeds360]'),false)}else drawHomeFx360(tt);
+    heart364(alternate?470:477,157,alternate?tt-15.5:tt-19.2);
    }
    sortGround364();
   }
