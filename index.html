@@ -3331,6 +3331,27 @@ function setupExtra82(root,w){
    const c=contacts237[id];if(!c)return '';
    const ink='#493b36',eye='#3c342f',p=(d,fill,stroke=ink,sw=1.5)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"/>',ln=(d,col=ink,sw=1.5)=>p(d,'none',col,sw),el=(x,y,rx,ry,fill)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'"/>',k=c.kind;
    let art='<svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" fill="'+c.bg+'"/>'+el(48,49,35,39,'#ffffff14');
+   // Chérie: same 96px flat bust language as all contacts, matched to house sprite.
+   if(k==='wife'){
+     const hair='#63402e',light='#946446',skin=c.skin,red='#b64f3c';
+     art+=p('M23 45Q14 34 22 20Q27 11 41 11Q53 5 64 12Q78 18 76 35L72 50Q79 55 73 66Q67 72 58 66L30 69Q18 65 21 55Z',hair);
+     art+=p('M7 96Q10 80 25 75L38 69H58L71 75Q86 80 89 96Z','#e7c89b',ink,1.8);
+     art+=p('M38 60L37 72Q48 81 59 72L57 60Z',skin)+p('M38 60L38 68Q47 75 58 68L57 60Z',c.shade,'none');
+     art+=p('M27 42Q21 39 21 46Q21 55 29 55M67 42Q75 38 75 47Q73 55 67 55',skin);
+     art+=p('M29 30Q33 18 48 18Q63 18 68 31L67 49Q65 60 57 65Q48 72 39 65Q30 60 28 49Z',skin,ink,1.8);
+     art+=p('M62 30Q69 38 66 50Q64 61 57 65Q52 69 47 68Q59 60 61 50Z',c.shade,'none');
+     art+=p('M25 42Q19 27 30 18Q40 10 54 15Q67 15 73 29L70 43Q63 40 60 28Q54 22 51 21Q42 29 31 34L29 46Z',hair);
+     art+=ln('M30 22Q39 15 47 17M65 27Q68 34 68 39',light,1.8);
+     art+=p('M23 29Q39 13 70 23L73 29Q45 21 25 35Z',red,ink,1.3);
+     art+=p('M43 18Q33 6 39 5Q47 6 49 15Q53 4 60 7Q63 12 51 19Z',red,ink,1.2)+el(49,18,3.8,3.2,'#d67550');
+     art+=ln('M27 39Q22 48 28 57M69 43Q76 51 69 59',light,1.5);
+     art+=ln('M34 39Q38 37 43 39M53 39Q58 37 62 39',ink,1.7);
+     art+=el(39,44,2.1,2.7,eye)+el(57,44,2.1,2.7,eye)+el(34,53,3.4,1.8,'#d58b75')+el(62,53,3.3,1.8,'#d58b75');
+     art+=ln('M48 43L46 51Q48 53 51 51','#a56e50',1.3)+ln('M41 57Q48 63 55 57','#98544d',1.6);
+     art+=p('M27 75L34 73L39 84H57L62 73L69 76L65 86L67 96H29L31 86Z','#426278',ink,1.5);
+     art+=el(37,84,2,2,'#d6ac6c')+el(59,84,2,2,'#d6ac6c')+ln('M42 89H54V95H42Z','#7693a2',1);
+     return art+'</svg>';
+   }
    if(k==='unknown')return art+p('M10 96Q13 75 29 69Q18 60 20 39Q22 12 48 9Q75 12 77 39Q79 60 66 69Q83 77 87 96Z','#2e424e','#26333d',2)+p('M31 29Q48 17 65 29L69 51Q65 67 48 73Q31 67 27 51Z','#1e2b35','#354957',1.8)+ln('M33 78L48 88L64 78','#50616b',2)+el(41,43,2.1,1.3,'#9ba9a6')+el(55,43,2.1,1.3,'#9ba9a6')+'</svg>';
    if(k==='wife'||k==='hippie'||k==='medium')art+=p('M21 39Q16 15 36 11Q55 3 70 17Q80 28 75 51L78 78Q63 86 55 74L28 80Q16 69 21 39Z',c.hair);
    if(k==='mum')art+=el(72,20,11,12,c.hair);
