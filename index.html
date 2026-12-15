@@ -5015,9 +5015,39 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  <path d="M46 289H757" stroke="#e5d8c0" stroke-width="3" opacity=".8"/>
  <g fill="#655441" stroke="#493f33" stroke-width="1.5"><rect x="47" y="184" width="13" height="21" rx="3"/><rect x="754" y="173" width="13" height="21" rx="3"/></g><g fill="#efcb83"><rect x="50" y="188" width="7" height="13" rx="2"/><rect x="757" y="177" width="7" height="13" rx="2"/></g><path d="M53 184v-8M760 173v-14q0-12 12-10" fill="none" stroke="#493f33" stroke-width="2.5"/>
  </g><g data-trawler-lamps368 opacity="0" pointer-events="none"><circle cx="53" cy="195" r="28" fill="url(#trawlerGlow368)"/><circle cx="760" cy="184" r="28" fill="url(#trawlerGlow368)"/><rect x="63" y="183" width="34" height="39" rx="4" fill="#f9c978" opacity=".58"/><rect x="107" y="180" width="34" height="41" rx="4" fill="#f9c978" opacity=".58"/></g></g>`}
+ const riverArt372='./fishing-contest-river-371.webp?v=372',riverFloat372='./fishing-contest-river-float-371.png?v=372',riverK372=800/1536;
+ const riverActors372=[
+   {x:244,y:286.5,box:[335,260,611,566],tip:[584,309],grip:[476,421],bob:473},
+   {x:382,y:286.5,box:[622,266,853,566],tip:[829,305],grip:[749,411],bob:769},
+   {x:518,y:286.5,box:[887,279,1124,566],tip:[1102,316],grip:[1010,420],bob:1048}
+ ];
+ function contestRiverTone372(night,warm){return 'brightness('+ (1-.47*night-.10*warm).toFixed(3)+') saturate('+(1-.30*night).toFixed(3)+') sepia('+(.14*night+.19*warm).toFixed(3)+') hue-rotate('+ (15*night-8*warm).toFixed(2)+'deg)'}
  function contestFitRiver370(){
-   const v=portVector251;for(const selector of ['[data-harbor-islands283]','[data-harbor-moored283]','[data-harbor-quay283]','[data-town-lights285]','[data-lights277]','[data-traffic277]'])v.querySelector(selector)?.setAttribute('display','none');
-   const host=contestSvg277('g',{'data-river370':'','pointer-events':'none'});host.innerHTML=contestRiverArt370();v.append(host);return host;
+   const v=portVector251;
+   // The original illustration is the only visible background; keep existing harbor nodes hidden
+   // so the shared lighting and gameplay code can still find its expected elements.
+   for(const el of Array.from(v.children))if(el.localName!=='defs')el.setAttribute('display','none');
+   const host=contestSvg277('g',{'data-river370':'','data-raster372':'','pointer-events':'none'});
+   host.innerHTML='<defs><filter id="riverFeather372" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="3.2"/></filter><clipPath id="riverWheelClip372"><ellipse cx="731.3" cy="149.5" rx="22.4" ry="33.1"/></clipPath><clipPath id="riverWheelOcclusion372"><rect x="700" y="112" width="64" height="58"/></clipPath><mask id="riverDuckMask372" maskUnits="userSpaceOnUse" x="6" y="260" width="113" height="58"><rect x="17" y="270" width="91" height="44" rx="6" fill="white" filter="url(#riverFeather372)"/></mask></defs><image href="'+riverArt372+'" x="0" y="0" width="800" height="400" preserveAspectRatio="none"/><g clip-path="url(#riverWheelOcclusion372)"><g clip-path="url(#riverWheelClip372)"><image data-river-wheel372 href="'+riverArt372+'" x="0" y="0" width="800" height="400" preserveAspectRatio="none"/></g></g><g mask="url(#riverDuckMask372)"><image data-river-ducks372 href="'+riverArt372+'" x="0" y="0" width="800" height="400" preserveAspectRatio="none"/></g><g data-river-falls372 stroke="#e4ffff" fill="none" stroke-linecap="round" opacity=".18"><path d="M778 146q-3 10-5 22m9-18q-3 12-5 22m8-18q-2 9-4 18" stroke-width="1.1"/></g><g data-river-water372 fill="none" stroke="#c5f8ee" stroke-width=".8" stroke-linecap="round" opacity=".19"><path d="M28 245q8-2 16 0M125 333q12-2 25 0M305 378q13-2 27 0M588 336q10-2 23 0M625 380q11-2 22 0"/></g>';
+   v.append(host);return host;
+ }
+ function contestRiverActor372(g,body,i){
+   const a=riverActors372[i],k=riverK372,[l,t,r,b]=a.box.map(n=>n*k),id='riverActorMask372_'+i;
+   // Feathered original-art patches retain painted outlines and overlap the stationary source.
+   body.innerHTML='<defs><mask id="'+id+'" maskUnits="userSpaceOnUse" x="'+(l-a.x-12)+'" y="'+(t-a.y-12)+'" width="'+(r-l+24)+'" height="'+(b-t+24)+'"><rect x="'+(l-a.x)+'" y="'+(t-a.y)+'" width="'+(r-l)+'" height="'+(b-t)+'" rx="8" fill="white" filter="url(#riverFeather372)"/></mask></defs><g mask="url(#'+id+')"><image data-river-actor372 href="'+riverArt372+'" x="'+(-a.x)+'" y="'+(-a.y)+'" width="800" height="400" preserveAspectRatio="none"/></g><image data-sprite279 display="none"/>';
+   g.querySelector('[data-float]').innerHTML='<image href="'+riverFloat372+'" x="-15" y="-28" width="30" height="30" preserveAspectRatio="xMidYMid meet"/>';
+   g.querySelector('[data-tag]').setAttribute('transform','translate(0 2) scale(.86)');
+ }
+ function contestRiverMotion372(a,p,night,warm){
+   const actor=riverActors372[p.id],f=p.phase,t=p.age,effort=['qte','qteFeedback','resistance','windup','aiFight'].includes(f);
+   const idle=Math.sin(performance.now()/690+p.id*1.7)*.30;
+   const angle=f==='cast'?-3.2*Math.sin(Math.min(1,t/Math.max(.25,p.span))*Math.PI):effort?-1.8+1.25*Math.sin(t*12):f==='success'||f==='celebrate'?-1.9*Math.sin(Math.min(1,t/.65)*Math.PI):f==='bite'?1.5*Math.sin(Math.min(1,t/.4)*Math.PI):idle;
+   const sy=effort?1+.008*Math.sin(t*10):1;
+   a.riverPatch372.setAttribute('transform','rotate('+angle.toFixed(3)+') scale(1 '+sy.toFixed(4)+')');
+   a.riverPatch372.style.filter=contestRiverTone372(night,warm);
+   const rad=angle*Math.PI/180,c=Math.cos(rad),sn=Math.sin(rad);
+   const point=pt=>{const x=pt[0]*riverK372-actor.x,y=(pt[1]*riverK372-actor.y)*sy;return [x*c-y*sn,x*sn+y*c]};
+   return {tip:point(actor.tip),grip:point(actor.grip),bob:actor.bob*riverK372-actor.x};
  }
  function contestRiverArt370(){
    const trees=(x,y,n,sc=1)=>'<g transform="translate('+x+' '+y+') scale('+sc+')">'+Array.from({length:n},(_,i)=>{const a=i*2.39,xx=Math.cos(a)*(9+i%5*4),yy=Math.sin(a)*(8+i%4*3);return '<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+(9+i%4*2)+'" fill="'+['#315f44','#427d48','#568a43','#6d9d43','#84ad48'][i%5]+'"/>'}).join('')+'</g>';
@@ -5065,7 +5095,13 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
    <g data-river-willow370 transform="translate(-15 -5)"><path d="M-22 146Q17 39 85-14H52Q-4 37-30 92Z" fill="#6f5635"/>`+Array.from({length:27},(_,i)=>{const x=-30+i*7,y=4+(i*17)%47,dy=35+(i*19)%72;return '<path d="M'+x+' '+y+'q'+(i%2?'-10':'8')+' '+(dy*.55)+' 0 '+dy+'" stroke="'+['#467c37','#84a640','#a9bd4c'][i%3]+'" stroke-width="'+(2+i%4)+'" fill="none" stroke-linecap="round"/>'}).join('')+`</g><rect data-river-tint370 x="-1600" y="-2000" width="4000" height="4000" fill="#142e54" opacity="0"/>`;
  }
  function contestRiverFrame370(s,night,warm,lamps){
-   const el=s.river370,t=performance.now()/1000;const wheel=el.querySelector('[data-river-wheel370]');wheel?.setAttribute('transform','rotate('+(t*11%360).toFixed(2)+')');el.querySelector('[data-river-ripples370]')?.setAttribute('transform','translate('+(Math.sin(t*.6)*4).toFixed(2)+' 0)');el.querySelector('[data-river-ducks370]')?.setAttribute('transform','translate('+(45+Math.sin(t*.21)*17).toFixed(2)+' '+(304+Math.sin(t*1.2)*.7).toFixed(2)+')');el.querySelector('[data-river-falls370]')?.setAttribute('opacity',(.68+Math.sin(t*4)*.15).toFixed(2));el.querySelector('[data-river-tint370]')?.setAttribute('opacity',Math.min(.62,night*.54+warm*.08).toFixed(3));el.querySelector('[data-river-window370]')?.setAttribute('opacity',lamps.toFixed(2));
+   const el=s.river370,t=performance.now()/1000;
+   el.style.filter=contestRiverTone372(night,warm);
+   const wheel=el.querySelector('[data-river-wheel372]'),angle=(t*8)%360;
+   wheel?.setAttribute('transform','translate(731.3 149.5) scale(1 1.478) rotate('+angle.toFixed(2)+') scale(1 .67659) translate(-731.3 -149.5)');
+   el.querySelector('[data-river-ducks372]')?.setAttribute('transform','translate('+ (Math.sin(t*.56)*1.1).toFixed(2)+' '+(Math.sin(t*1.35)*.65).toFixed(2)+')');
+   el.querySelector('[data-river-falls372]')?.setAttribute('opacity',(.10+.11*(1+Math.sin(t*5))/2).toFixed(2));
+   const water=el.querySelector('[data-river-water372]');water?.setAttribute('transform','translate('+(Math.sin(t*.7)*3).toFixed(2)+' 0)');water?.setAttribute('opacity',(.10+.12*(1+Math.sin(t*.9))/2).toFixed(2));
  }
  function contestFitTrawler368(){const v=portVector251;for(const selector of ['[data-harbor-islands283]','[data-harbor-moored283]','[data-harbor-quay283]','[data-town-lights285]','[data-lights277]'])v.querySelector(selector)?.setAttribute('display','none');const host=contestSvg277('g',{'data-trawler-host368':'','pointer-events':'none'});host.innerHTML=contestTrawlerArt368();v.append(host);return host}
  function contestRock368(s,lamps){const t=performance.now()/1000,dy=Math.sin(t*1.7)*1.9,angle=Math.sin(t*1.05)*.72;const tr='translate(0 '+dy.toFixed(2)+') rotate('+angle.toFixed(3)+' 400 286)';s.trawler368.setAttribute('transform',tr);s.trawler368.querySelector('[data-trawler-lamps368]').setAttribute('opacity',lamps.toFixed(3));for(const a of s.people){const base=a.g.getAttribute('data-base368');a.g.setAttribute('transform',tr+' '+base);a.foreground368.setAttribute('transform',tr+' '+base)}}
@@ -5073,10 +5109,10 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
    if(contestScene277||!contestSprites279())return;portArtKey251='contest-live-277';shopPlaceholder254.hidden=true;portImage251.onload=null;portImage251.onerror=null;portImage251.hidden=true;portVector251.style.display='';portVector251.setAttribute('viewBox','0 0 800 400');portVector251.setAttribute('aria-label','Trois pêcheurs animés au concours du port');
    portVector251.innerHTML=contestHarbor277();const river370=contest277.kind368==='river'?contestFitRiver370():null;const trawler368=contestAtSea368()?contestFitTrawler368():null;if(river370)portVector251.setAttribute('aria-label','Trois pêcheurs au bord de la rivière, près du moulin');if(trawler368)portVector251.setAttribute('aria-label','Trois pêcheurs animés à bord du chalutier en pleine mer');
    const people=contest277.people.map((p,i)=>{
-     const x=[244,393,543][i],g=contestSvg277('g',{transform:'translate('+x+' 286)','data-contest-instant300':''});
+     const x=river370?riverActors372[i].x:[244,393,543][i],footY=river370?riverActors372[i].y:286,g=contestSvg277('g',{transform:'translate('+x+' '+footY+')','data-contest-instant300':''});
      g.innerHTML='<ellipse data-ripple cx="3" cy="68" rx="23" ry="5" fill="none" stroke="#bce5ef" stroke-width="2" opacity=".65"/><path data-line d="" stroke="#f4f2dc" stroke-width="1.15" fill="none"/><g data-float><path d="M0 -10v5" stroke="#e85139" stroke-width="3" stroke-linecap="round"/><ellipse cy="0" rx="7" ry="8" fill="#e84f3b"/><path d="M-7 0Q0 4 7 0V-1Q0-8-7-1Z" fill="#fff4e0"/></g><g data-body></g><path data-rod stroke="#483022" stroke-width="4" fill="none" stroke-linecap="round"/><path data-rodlight stroke="#bb8a55" stroke-width="1.4" fill="none" stroke-linecap="round"/><g data-catch opacity="0"></g><g data-emotion font-family="sans-serif" font-size="23" font-weight="800" fill="#ffe068" text-anchor="middle"><text data-mark x="26" y="-171"></text></g><g data-tag transform="translate(0 42)" pointer-events="none"><rect x="-65" y="-225" width="130" height="57" rx="12" fill="#101f31" fill-opacity=".98" stroke="'+contestColors277[i]+'" stroke-width="2"/><path d="M-49 -225H49" stroke="'+contestColors277[i]+'" stroke-width="3" stroke-linecap="round"/><text x="0" y="-207" fill="'+contestColors277[i]+'" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="800" letter-spacing=".5">'+(i===0?'TOI':p.name.toUpperCase())+'</text><g transform="translate(-24 -188) scale(1.35)" fill="#f3e7d2"><path d="M-6 0Q0 -5 7 0Q0 5 -6 0L-11 -4V4Z"/><circle cx="4" cy="-1" r=".8" fill="#21364c"/></g><text data-scoretag x="12" y="-177" fill="#fff5df" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="900">0</text></g><text data-flash x="0" y="30" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="800" fill="#fff5db" stroke="#163650" stroke-width="3" paint-order="stroke"></text>';
      const body=g.querySelector('[data-body]');body.innerHTML='<ellipse cy="2" rx="26" ry="4" fill="#30251d" opacity=".22"/><image data-sprite279 preserveAspectRatio="xMidYMid meet"/>';
-     portVector251.append(g);return {g,body,sprite:g.querySelector('[data-sprite279]'),rod:g.querySelector('[data-rod]'),rodlight:g.querySelector('[data-rodlight]'),line:g.querySelector('[data-line]'),float:g.querySelector('[data-float]'),ripple:g.querySelector('[data-ripple]'),caught:g.querySelector('[data-catch]'),mark:g.querySelector('[data-mark]'),flash:g.querySelector('[data-flash]'),scoretag:g.querySelector('[data-scoretag]'),pose:'',fishIndex:-1};
+     if(river370)contestRiverActor372(g,body,i);portVector251.append(g);return {g,body,riverPatch372:g.querySelector('[data-river-actor372]'),sprite:g.querySelector('[data-sprite279]'),rod:g.querySelector('[data-rod]'),rodlight:g.querySelector('[data-rodlight]'),line:g.querySelector('[data-line]'),float:g.querySelector('[data-float]'),ripple:g.querySelector('[data-ripple]'),caught:g.querySelector('[data-catch]'),mark:g.querySelector('[data-mark]'),flash:g.querySelector('[data-flash]'),scoretag:g.querySelector('[data-scoretag]'),pose:'',fishIndex:-1};
    });
    // All three lines, floats and landed fish share a foreground layer ABOVE every character.
    const foreground=contestSvg277('g',{'pointer-events':'none','data-foreground280':'true','data-contest-instant300':''});
@@ -5122,9 +5158,11 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  }
  function contestFrame280(){
    if(!contestScene277)return;const rect=portVisual251.getBoundingClientRect();if(!rect.width||!rect.height)return;
-   const c=contestCamera289(rect.width,rect.height),{x,y,wid,hei,skyScale,seaScale}=c;
+   const ratio=rect.width/rect.height;
+   const rw=Math.min(800,Math.max(520,400*ratio)),rh=rw/ratio,rx=(800-rw)/2,ry=rh<=400?(400-rh)*.82:(400-rh)/2;
+   const c=contestScene277.river370?{x:rx,y:ry,wid:rw,hei:rh,skyScale:(178-ry)/123,seaScale:1.91}:contestCamera289(rect.width,rect.height),{x,y,wid,hei,skyScale,seaScale}=c;
    const view=[x,y,wid,hei].map(v=>v.toFixed(2)).join(' ');
-   if(portVector251.getAttribute('viewBox')===view)return;
+   if(portVector251.getAttribute('viewBox')===view&&contestScene277.camera299)return;
    portVector251.setAttribute('viewBox',view);
    portVector251.querySelector('[data-sky-map289]').setAttribute('transform','translate('+x+' '+(178-83*skyScale)+') scale('+(wid/480)+' '+skyScale+')');const starsSource=portVector251.querySelector('[data-sky-map289] use[href*="stars"]');if(starsSource)starsSource.setAttribute('visibility','hidden');
    portVector251.querySelector('[data-sea-map289]').setAttribute('transform','translate('+x+' '+(178-83*seaScale)+') scale('+(wid/480)+' '+seaScale+')');
@@ -5168,22 +5206,24 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
      const key=contestPose279(p),set=pack[contestSpriteKeys279[p.id]],sprite=set[key]||set.wait,scale=contestSpriteScale282[p.id][key]||contestSpriteScale282[p.id].wait,angle=f==='cast'?-7*(1-Math.min(1,age/.24)):effort?1.6*Math.sin(age*12):0;
      if(a.pose!==key){a.sprite.setAttribute('href',sprite.src);a.sprite.setAttribute('x',(-sprite.foot[0]*scale).toFixed(2));a.sprite.setAttribute('y',(-sprite.foot[1]*scale).toFixed(2));a.sprite.setAttribute('width',(sprite.w*scale).toFixed(2));a.sprite.setAttribute('height',(sprite.h*scale).toFixed(2));a.pose=key}
      a.sprite.setAttribute('transform','rotate('+angle.toFixed(2)+')');const tone='brightness(calc(1 - .16 * var(--harborSunset288,0) - .48 * var(--harborNight288,0))) contrast(calc(1 + .16 * var(--harborNight288,0))) saturate(calc(1 - .30 * var(--harborNight288,0))) sepia(calc(.26 * var(--harborSunset288,0) + .16 * var(--harborNight288,0))) hue-rotate(calc(-9deg * var(--harborSunset288,0) + 17deg * var(--harborNight288,0)))';if(a.sprite.style.filter!==tone)a.sprite.style.filter=tone;
-     const [gx,gy]=contestSpriteAnchor279(sprite,sprite.grip,scale,angle,[15,-70]);
-     const [tipX,tipY]=contestSpriteAnchor279(sprite,sprite.tip,scale,angle,[gx+45,gy-65]);
-     const [catchX,catchY]=contestSpriteAnchor279(sprite,sprite.catch,scale,angle,[gx+18,gy-15]);
+     let [gx,gy]=contestSpriteAnchor279(sprite,sprite.grip,scale,angle,[15,-70]);
+     let [tipX,tipY]=contestSpriteAnchor279(sprite,sprite.tip,scale,angle,[gx+45,gy-65]);
+     let [catchX,catchY]=contestSpriteAnchor279(sprite,sprite.catch,scale,angle,[gx+18,gy-15]);
+     const riverMotion=a.riverPatch372?contestRiverMotion372(a,p,night,warm288):null;
+     if(riverMotion){[gx,gy]=riverMotion.grip;[tipX,tipY]=riverMotion.tip;catchX=gx+10;catchY=gy-8;}
      // The rods are in the original sprite poses. Animate the independent line and float, never draw a second rod.
      a.rod.setAttribute('opacity','0');a.rodlight.setAttribute('opacity','0');
      const release=.18,air=f==='cast'?Math.max(0,Math.min(1,(age-release)/Math.max(.01,p.span-release))):1,launched=f!=='cast'||age>=release;
-     const bobX=3+Math.sin(p.id)*2+(f==='cast'?0:Math.sin(age*1.7)*1.7)+(s.river370?Math.sin(m.elapsed*1.1+p.id)*5:0),waterY=69,bobY=waterY+(f==='bite'?17:effort?4*Math.sin(age*12):f==='cast'?0:Math.sin(age*2.2)*1.3);
+     const bobX=(riverMotion?riverMotion.bob:3+Math.sin(p.id)*2)+(f==='cast'?0:Math.sin(age*1.7)*1.7)+(s.river370?Math.sin(m.elapsed*1.1+p.id)*5:0),waterY=riverMotion?77:69,bobY=waterY+(f==='bite'?17:effort?4*Math.sin(age*12):f==='cast'?0:Math.sin(age*2.2)*1.3);
      const fx=f==='cast'?tipX+(bobX-tipX)*air:bobX,fy=f==='cast'?tipY+(waterY-tipY)*air-Math.sin(air*Math.PI)*43:bobY;
      const landed=success&&p.fish,q=landed?Math.min(1,age/.45):0,fishX=landed?bobX+(catchX+7-bobX)*q:fx,fishY=landed?bobY+(catchY+19-bobY)*q-Math.sin(q*Math.PI)*18:fy;
      const ctrlX=f==='cast'?(tipX+fishX)/2:tipX+8,ctrlY=(tipY+fishY)/2;
-     a.line.setAttribute('d','M'+tipX.toFixed(2)+' '+tipY.toFixed(2)+' Q'+ctrlX.toFixed(2)+' '+ctrlY.toFixed(2)+' '+fishX.toFixed(2)+' '+fishY.toFixed(2));a.line.setAttribute('opacity',(fishing&&launched&&sprite.tip)||(landed&&q<.95)?'1':'0');
+     a.line.setAttribute('d','M'+tipX.toFixed(2)+' '+tipY.toFixed(2)+' Q'+ctrlX.toFixed(2)+' '+ctrlY.toFixed(2)+' '+fishX.toFixed(2)+' '+fishY.toFixed(2));a.line.setAttribute('opacity',(fishing&&launched&&(riverMotion||sprite.tip))||(landed&&q<.95)?'1':'0');
      a.float.setAttribute('transform','translate('+fx.toFixed(2)+' '+fy.toFixed(2)+')');a.float.setAttribute('opacity',fishing&&launched&&f!=='bite'?'1':'0');
-     const splash=f==='wait'&&age<.30,wet=fishing&&f!=='cast';a.ripple.setAttribute('cx',bobX);a.ripple.setAttribute('cy',waterY+3);a.ripple.setAttribute('rx',splash?8+age*95:18+Math.sin(age*5)*3);a.ripple.setAttribute('opacity',wet?(splash?String(1-age*1.1):'.65'):'0');
+     const splash=f==='wait'&&age<.30,wet=fishing&&f!=='cast';a.ripple.setAttribute('cx',bobX);a.ripple.setAttribute('cy',waterY+3);a.ripple.setAttribute('rx',splash?8+age*95:(riverMotion?30:18)+Math.sin(age*5)*3);a.ripple.setAttribute('opacity',wet?(splash?String(1-age*1.1):'.65'):'0');
      if(landed){if(a.fishIndex!==p.fish.index){a.caught.innerHTML=fishArt93(p.fish.index);a.fishIndex=p.fish.index}const size=.68+Math.min(.48,rank94(p.fish.index)*.075);a.caught.setAttribute('transform','translate('+fishX.toFixed(2)+' '+fishY.toFixed(2)+') rotate('+(90+Math.sin(age*12)*9).toFixed(2)+') scale('+size.toFixed(2)+')');a.caught.setAttribute('opacity','1')}else a.caught.setAttribute('opacity','0');
      const mark=f==='bite'?'!':joy?'✦':key==='idle'&&p.id!==0?'♪':lose?'…':'';
-     a.mark.textContent=mark;a.mark.setAttribute('fill',mark==='♪'?'#fff':f==='bite'||joy?'#ffe068':'#f9eee2');a.mark.setAttribute('y','-119');a.mark.setAttribute('x','30');
+     a.mark.textContent=mark;a.mark.setAttribute('fill',mark==='♪'?'#fff':f==='bite'||joy?'#ffe068':'#f9eee2');a.mark.setAttribute('y',riverMotion?'-145':'-119');a.mark.setAttribute('x','30');
      a.flash.textContent=p.flashAge>0?p.flash:'';const tag=String(p.score);if(a.scoretag.textContent!==tag)a.scoretag.textContent=tag;
    }
    const player=m.people[0],live=m.state==='running',showRing=live&&['qte','qteFeedback'].includes(player.phase),showResistance=live&&player.phase==='resistance';
