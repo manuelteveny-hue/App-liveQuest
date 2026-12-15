@@ -3637,7 +3637,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  function questLocation297(){const preview=questPreviewStep284>=0;return (preview?questPreviewLocation297:quest284.location297)??(preview?questPreviewStep284:quest284.step)}
  function questVisit297(i){if(questPreviewStep284>=0){questPreviewLocation297=i;questPreviewStep284=Math.max(questPreviewStep284,i)}else{quest284.location297=i;quest284.step=Math.max(quest284.step,i);w.saveFish();saveResume240(true)}tavernSelected287=-1;clearTimeout(questSpeech286);renderMap250();renderGear92()}
  function questSea297(){if(!focused90)return;tab92='inventory';setPortScene251('sea',true);renderGear92();saveResume240(true)}
- function questJournal297(){if(questPreviewStep284>=0||questResumePreview296>=0)return questPreviewJournal297;const j=quest284.journal297||(quest284.journal297={people:[],places:[]});if(!Array.isArray(j.people))j.people=[];if(!Array.isArray(j.places))j.places=[];return j}
+ function questJournal297(){if(questPreviewStep284>=0||questResumePreview296>=0)return questPreviewJournal297;const j=quest284.journal297||(quest284.journal297={people:[],places:[]});if(!Array.isArray(j.people))j.people=[];if(!Array.isArray(j.places))j.places=[];if(j.people.includes('Élise · Conservatrice'))j.people=[...new Set(j.people.map(n=>n==='Élise · Conservatrice'?'Anatole · Conservateur':n))];return j}
  function questDiscover297(type,value){const j=questJournal297();if(j[type].includes(value))return;j[type].push(value);if(questPreviewStep284<0)w.saveFish()}
  function questProgress297(step){const row=node250('div');row.className='questProgress297';row.setAttribute('aria-label','Étape '+(step+1)+' sur 4');for(let i=0;i<4;i++){const dot=node250('span');dot.dataset.state=i<step?'done':i===step?'current':'pending';row.append(dot)}return row}
  const questNotice297=node250('div');questNotice297.className='questNotice297';questNotice297.hidden=true;tabs264.after(questNotice297);
@@ -3647,8 +3647,8 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  quest284.step=Math.max(0,Math.min(3,Math.floor(Number(quest284.step)||0)));
  const questNames284=['Le trésor de l’Anse Blanche','Le secret des îles Émeraude','L’Étoile du Nord','L’or des mers du Nord','L’île qui n’existait pas','La légende du poisson d’or'];
  const questScenes284=[
- ['La taverne du vieux port','Moira','Ces glyphes… J’ai déjà vu ces glyphes dans les archives du musée maritime. Demande à Élise, la conservatrice. Et évite les deux joueurs de cartes !','Je vais au musée.'],
- ['Le musée maritime','Élise · Conservatrice','Cette carte date de 1924… Tiens, ce numéro 029 me rappelle quelque chose. Nous avons conservé plusieurs objets de cette époque. Promenez-vous un peu, vous en apprendrez peut-être plus ici.','Cap sur le phare.'],
+ ['La taverne du vieux port','Moira','Ces glyphes… J’ai déjà vu ces glyphes dans les archives du musée maritime. Demande à Anatole, le conservateur. Et évite les deux joueurs de cartes !','Je vais au musée.'],
+ ['Le musée maritime','Anatole · Conservateur','Cette carte date de 1924… Tiens, ce numéro 029 me rappelle quelque chose. Nous avons conservé plusieurs objets de cette époque. Promenez-vous un peu, vous en apprendrez peut-être plus ici.','Cap sur le phare.'],
  ['L’île du phare oublié','Auguste · Gardien','Je suis retraité depuis vingt ans. Je suis resté pour le café et la vue. À marée basse, la grotte derrière les trois rochers s’ouvre. Suivez le sentier.','Explorer la grotte.'],
  ['La grotte de l’Anse Blanche','Théo','Une vieille caisse, des pièces et une boussole gravée. Voilà donc ce que Moira appelait « un petit détour ».','Ouvrir le coffre']
  ];
@@ -3692,8 +3692,8 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  let museumArt298='';try{const a=localStorage.getItem('livequest-museum-art298');if(a&&/^data:image\/webp;base64,/.test(a))museumArt298=a}catch{}
  function museumImport298(){const input=node250('input');input.type='file';input.accept='image/*';input.onchange=()=>{const f=input.files?.[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{try{if(Math.abs(img.naturalWidth/img.naturalHeight-2)>.15){alert('Choisis la version panoramique du musée (2:1).');return}const c=document.createElement('canvas');c.width=Math.min(1728,img.naturalWidth);c.height=Math.round(c.width*img.naturalHeight/img.naturalWidth);c.getContext('2d').drawImage(img,0,0,c.width,c.height);museumArt298=c.toDataURL('image/webp',.85);try{localStorage.setItem('livequest-museum-art298',museumArt298)}catch{}if(questActive297()&&questLocation297()===1){renderMap250();renderGear92()}}finally{URL.revokeObjectURL(url)}};img.onerror=()=>URL.revokeObjectURL(url);img.src=url};input.click()}
  const museumObjects298=[
- {id:'curator',name:'Élise · Conservatrice',x:1240,y:555,rx:110,ry:105,copy:questScenes284[1][2]},
- {id:'helmet',name:'Casque de scaphandrier',x:85,y:418,rx:84,ry:108,copy:'Un casque en cuivre de 1910. Théo essaie de le soulever. « Monsieur, ce n’est pas un magasin de déguisements ! » lance Élise.'},
+ {id:'curator',name:'Anatole · Conservateur',x:1240,y:555,rx:110,ry:105,copy:questScenes284[1][2]},
+ {id:'helmet',name:'Casque de scaphandrier',x:85,y:418,rx:84,ry:108,copy:'Un casque en cuivre de 1910. Théo essaie de le soulever. « Monsieur, ce n’est pas un magasin de déguisements ! » lance Anatole.'},
  {id:'chart',name:'Carte et instruments de navigation',x:210,y:704,rx:180,ry:125,copy:'Un sextant, une boussole et une carte marine. Le numéro 029 figure aussi à côté de la croix rouge sur votre propre carte. À quoi correspond-il ?'},
  {id:'photo',name:'Photographie ancienne',x:204,y:381,rx:48,ry:73,copy:'Archives, 1924. Trois rochers se dressent devant un phare isolé. Au dos de la photographie, les mêmes glyphes maritimes que sur votre carte.'},
  {id:'journal',name:'Journal de bord',x:872,y:558,rx:96,ry:55,copy:'Un extrait du journal du contrebandier : « Je ne rejoins la cachette qu’à marée basse, lorsque les trois rochers se découvrent. »'},
@@ -3746,7 +3746,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  {name:'Callum',cx:697,cy:507,rx:99,ry:113,px:610,py:403,pw:160,ph:178,dialog:'Un petit poker, marin ? On joue quelques pièces, rien de sérieux. Enfin, sauf pour Angus, qui a déjà perdu son déjeuner.',event:'poker'},
  {name:'Angus',cx:914,cy:519,rx:106,ry:120,px:817,py:405,pw:186,ph:196,dialog:'Assieds-toi ! Callum bluffe comme une mouette devant une frite. Une petite main de poker ?',event:'poker'},
  {name:'Archibald · Barman',cx:1180,cy:334,rx:113,ry:111,px:1085,py:239,pw:194,ph:204,dialog:'Bienvenue au Vieux Bar du Port ! Une bière de la maison pour 8 pièces ? Elle est presque aussi vieille que Marcel.',event:'beer'},
- {name:'Moira',cx:1396,cy:485,rx:118,ry:126,px:1299,py:374,pw:213,ph:207,dialog:'Attends, mon garçon… J’ai déjà vu ces glyphes dans les archives du musée maritime. Va voir Élise, la conservatrice. Et surtout, ne joue pas aux cartes avec ces deux-là !',clue:true}
+ {name:'Moira',cx:1396,cy:485,rx:118,ry:126,px:1299,py:374,pw:213,ph:207,dialog:'Attends, mon garçon… J’ai déjà vu ces glyphes dans les archives du musée maritime. Va voir Anatole, le conservateur. Et surtout, ne joue pas aux cartes avec ces deux-là !',clue:true}
  ];
  function tavernCurrent287(){return focused90&&portScene251==='adventure'&&questView285==='scene'&&questLocation297()===0}
  function tavernCheck287(){if(tavernAssetState287!=='checking')return;const img=new Image();img.onload=()=>{if(tavernAssetState287!=='checking')return;tavernArt287=tavernPath287;tavernAssetState287='ready';if(tavernCurrent287()){renderMap250();renderGear92()}};img.onerror=()=>{if(tavernAssetState287!=='checking')return;tavernAssetState287='missing';if(tavernCurrent287()){renderMap250();renderGear92()}};img.src=tavernPath287}
