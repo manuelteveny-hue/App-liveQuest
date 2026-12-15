@@ -1583,6 +1583,14 @@ html body.professional{background:#000!important;color:#fff;--lq-bg:#000;--lq-da
 #coastWidget .fishMap250 .mapPiece265[data-found=true]{background:#e8d5a5;color:#426e5d;border-color:#78927c}
 #coastWidget .fishMap250 .mapControls257 button,#coastWidget .fishMap250 .mapClose251{background:#795338;border:1px solid #63452f;color:#fff0c9}
 #coastWidget .fishMap250 .mapControls257 .mapFollow265{background:#547b6e;color:#fff0c9;border-color:#456d60}
+#coastWidget .storyJournal328{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--lq-border,#526778)}
+#coastWidget .storyJournal328 h4{margin:0 0 8px}
+#coastWidget .storyCard328{display:flex;align-items:flex-start;gap:10px;padding:10px;margin:6px 0;border:1px solid var(--lq-border,#40566a);border-radius:9px;background:var(--lq-inset,#172c3c)}
+#coastWidget .storyCard328>div:last-child{flex:1;min-width:0}
+#coastWidget .storyCard328 b,#coastWidget .storyCard328 small{display:block}
+#coastWidget .storyCard328 b{font-size:13px;color:var(--lq-text,#eef5fa)}
+#coastWidget .storyCard328 small{font-size:10px;color:#c5ab7c;margin-top:3px}
+#coastWidget .storyCard328 p{margin:5px 0 0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
 #coastWidget .encounters268{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--lq-border,#526778)}
 #coastWidget .encounters268 h4{margin:0 0 4px;color:var(--lq-text,#eef5fa)}
 #coastWidget .encounters268 .journalNote268{font-size:11px;color:var(--lq-muted,#adbfca);margin:4px 0 10px}
@@ -3955,8 +3963,35 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  }
 
 
+ function storyJournal328(box){
+  if(questActive297())return;
+  const section=node250('section');section.className='storyJournal328';section.append(node250('h4','Histoires en cours'));
+  const summaries={
+   julien:{title:'Un nouveau départ',steps:['Julien a rencontré quelqu’un, mais le prénom lui rappelle son ex.','Le premier café s’est bien passé : Julien essaie de tourner la page.','Une balade est prévue dimanche. Julien retrouve l’envie de sortir.','Julien a revu sa rencontre et semble enfin aller mieux.']},
+   inquiry:{title:'L’Étoile du Nord',steps:['L’inspecteur Morel enquête sur un cargo disparu et demande à Théo ce qu’il a aperçu en mer.','Le dernier message radio du cargo ne correspond pas à son heure de départ.','Une photo d’archives relie le cargo à un naufrage survenu trente ans plus tôt.','Un veilleur du port a aperçu une mystérieuse coque noire dans la brume.','Le dossier doit être classé, mais le numéro du chalutier figure dans le dernier message radio. Morel compte sur Théo.']},
+   neighbour:{title:'Les enquêtes du voisin',steps:['Une poubelle sortie le mauvais jour perturbe le voisin.','Le voisin surveille les travaux du rond-point avec ses jumelles.','Un nouveau parfum éveille les soupçons du voisin.','Un mystérieux message signé « capitaine » nourrit ses soupçons.','Le voisin interroge le quartier, sans résultat certain.','Le mystère est résolu : le capitaine appartient à un groupe de marche.']},
+   hippie:{title:'Les mystères du large',steps:['Luna rapporte une légende de navire sans équipage.','Des témoignages relient d’étranges lumières au bateau fantôme.','Un marin raconte avoir aperçu une soucoupe au-dessus de lui.','Luna attend le témoignage de Théo sur les phénomènes du large.']}
+  };
+  const names={ghost:'un bateau fantôme',ufo:'un OVNI',nessie:'une créature au long cou',kraken:'une créature à tentacules'};
+  const sightings=Object.keys(names).filter(id=>Number(phoneStory242.sightings[id])>0);
+  const lunaHistory=phoneData237.journal268.filter(e=>e.who==='hippie'&&e.kind==='phone');
+  const rows=[];
+  for(const [id,arc] of Object.entries(phoneArcs242)){
+   const state=phoneStory242.arcs[id];const step=Math.min(arc.parts.length,Math.max(0,Math.floor(Number(state?.step)||0)));
+   const info=summaries[id];const isLuna=id==='hippie';
+   if(!step&&!(isLuna&&(sightings.length||lunaHistory.length)))continue;
+   let desc=step?(info?.steps[step-1]||arc.parts[step-1][0]):'Luna partage des témoignages sur des phénomènes étranges en mer.';
+   if(isLuna&&sightings.length)desc+=' Théo a aperçu : '+sightings.map(x=>names[x]).join(', ')+'.';
+   rows.push({who:arc.who,title:info?.title||contacts237[arc.who]?.name||id,desc,done:!isLuna&&step>=arc.parts.length,step,total:arc.parts.length});
+  }
+  rows.sort((a,b)=>Number(a.done)-Number(b.done));
+  if(!rows.length)section.append(node250('p','Les histoires apparaîtront ici au fil des appels. Aucun indice ne sera révélé avant d’être découvert.'));
+  for(const item of rows){const row=node250('article');row.className='storyCard328';const portrait=node250('div');portrait.className='encounterPortrait268';portrait.innerHTML=portrait237(item.who);const body=node250('div');const title=node250('b',item.title),status=node250('small',contacts237[item.who]?.name+' · '+(item.done?'Dernier chapitre entendu':'En cours'));body.append(title,status,node250('p',item.desc));row.append(portrait,body);section.append(row)}
+  box.append(section);
+ }
  function journalUI268(box){
-  const section=node250('section');section.className='encounters268';section.append(node250('h4','Carnet des rencontres'));
+  if(questActive297())return;
+  const section=node250('section');section.className='encounters268';section.append(node250('h4','Conversations et contacts'));
   const all=phoneData237.journal268,groups=new Map();
   for(let i=all.length-1;i>=0;i--){const entry=all[i];if(!groups.has(entry.who))groups.set(entry.who,[]);groups.get(entry.who).push(entry)}
   section.append(Object.assign(node250('p',groups.size+' personnage'+(groups.size===1?'':'s')+' · '+all.length+' échange'+(all.length===1?'':'s')+' archivé'+(all.length===1?'':'s')), {className:'journalNote268'}));
@@ -4036,7 +4071,8 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  if(tab92==='records'){recordsUI269(box);const footer=node250('div');footer.style.cssText='text-align:center;padding:20px 0 8px';const reset=button250('Recommencer de zéro',()=>{if(!confirm('Recommencer toute la partie de pêche ? Niveau, XP, pièces, prises, équipement, aventures et records seront effacés. Tes autres données LiveQuest seront conservées.'))return;root.dataset.resetFishing327='true';if(!w.resetFishing327()){delete root.dataset.resetFishing327;alert('Impossible de réinitialiser la sauvegarde sur cet appareil.');return}reset.disabled=true;location.reload()});reset.style.cssText='background:transparent;color:inherit;opacity:.62;font-size:11px;font-weight:400;border:0;text-decoration:underline;text-underline-offset:3px;padding:12px 10px';footer.append(reset);contents92.append(footer);return}
  questUI284(box);if(questActive297())return;if(mapNotice250)line(mapNotice250);
  const o=ad250.order;if(o&&o.until>Date.now()){line('Commande de René · '+Math.ceil((o.until-Date.now())/60000)+' min · Prime '+o.bonus+' pièces');for(const [i,q] of o.items)line(species[i][0]+' : '+Math.min(q,stock231(species[i][0]))+'/'+q);box.append(button250('Livrer la commande',deliverOrder250,!o.items.every(([i,q])=>stock231(species[i][0])>=q)))}else line(ad250.orderLast||(o?'Commande expirée. René rappellera.':'René pourra te proposer une commande par téléphone.'));
- const journal=node250('section');journal.className='questJournal297';questJournalRender297(journal);box.append(journal);
+ storyJournal328(box);journalUI268(box);
+ const journal=node250('section');journal.className='questJournal297';const j=questJournal297();if(j.people.length||j.places.length){questJournalRender297(journal);box.append(journal)}
  }
  function adventureTick250(dt){const o=ad250.order;if(o&&tab92==='adventure'){const m=Math.max(0,Math.ceil((o.until-Date.now())/60000));if(m!==orderMinute250){orderMinute250=m;renderGear92()}}if(gull250){gull250.age+=dt;if(gull250.age>2.6)gull250=null}if(secret250){secret250.age+=dt;if(secret250.age>6)secret250=null}if(secretWait250>0&&portScene251==='sea'){secretWait250=Math.max(.001,secretWait250-dt);if(secretWait250<=.001){if(w.requestFishingMystery280?.(ad250.mysteryKind320|| (Math.random()<.65?'ghost':'ufo'),true)){secretWait250=0;ad250.secretWait=0;delete ad250.mysteryKind320;inc250('secrets');w.saveFish();say90('Une présence étrange se dessine au loin…')}else secretWait250=1}}else if(secretWait250<=0&&phoneDialog236.hidden&&!phoneIncoming236&&root.dataset.phase==='night'&&Math.random()<dt*.003&&w.requestFishingMystery280?.(Math.random()<.65?'ghost':'ufo')){inc250('secrets');w.saveFish()} }
  let boatArt250=null;
