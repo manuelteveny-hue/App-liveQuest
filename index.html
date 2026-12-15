@@ -3686,6 +3686,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  // V351 — original house illustration, layered docking.
  const houseArtUrl351='./fishing-house-art-350.webp?v=351';
  const housePreload351=new Image();housePreload351.src=houseArtUrl351;
+ const houseGrassUrl379='./fishing-house-grass-379.webp?v=379';const houseGrassPreload379=new Image();houseGrassPreload379.src=houseGrassUrl379;if(houseGrassPreload379.decode)houseGrassPreload379.decode().catch(()=>{});
  let houseDockPending351=false;
  const houseStyle351=document.createElement('style');houseStyle351.textContent=
  '#coastWidget.fishFocus90 .coastFrame90[data-port-scene251="house"][data-house-exterior351="true"] #landscapeToggle{visibility:hidden;height:auto;min-height:0;max-height:none;aspect-ratio:1.65;width:100%;box-sizing:border-box}'+
@@ -3821,31 +3822,12 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
    const boat='<g class="houseDock351'+(arrive?' houseArrive351':'')+'" pointer-events="none">'+wake+'<g class="houseBob351" filter="url(#houseBoatGrade351)">'+svgBoat251(0,-105.9,160,105.9)+'</g></g>';
    // Extend the original edge colors, never duplicate or reflect the landscape.
    const extension='<svg x="0" y="-32" width="800" height="32" viewBox="0 0 800 2" preserveAspectRatio="none" overflow="hidden"><image href="'+houseArtUrl351+'" width="800" height="400" preserveAspectRatio="none" pointer-events="none"/></svg><svg x="0" y="400" width="800" height="64" viewBox="0 398 800 2" preserveAspectRatio="none" overflow="hidden"><image href="'+houseArtUrl351+'" width="800" height="400" preserveAspectRatio="none" pointer-events="none"/></svg>';
-   // V373 — illustrated coastal tufts, anchored in scene coordinates.
+   // V379 — transparent painted meadow, synchronized from the first frame.
    const light372=root.fishLight209, phase372=coastPhases[light372?.from]||root.dataset.scene||'day', next372=coastPhases[light372?.to]||phase372;
    const pal372=homePal362[phase372]||homePal362.day, end372=homePal362[next372]||pal372, t372=homeClamp362(light372?.mix||0);
    const m372=pal372.map((v,i)=>homeMix362(v,end372[i],t372));
    const grade372=[m372[0],0,0,0,m372[3]/255,0,m372[1],0,0,m372[4]/255,0,0,m372[2],0,m372[5]/255,0,0,0,1,0].map(v=>v.toFixed(3)).join(' ');
-   const seed372=i=>{const n=Math.sin(i*127.1+31.7)*43758.5453;return n-Math.floor(n)};
-   const palette372=['#536d53','#70845f','#82916a','#9a9e74','#697e5b','#aba47d','#405c4c'];
-   const sites372=[[66,413,1.15],[108,421,.9],[155,417,1.05],[203,427,.73],[263,429,.62],[329,435,.58],[418,433,.65],[484,425,.78],[549,420,.82],[605,415,1.06],[667,421,1.18],[727,410,1.22],[778,419,.94]];
-   const f372=n=>n.toFixed(1);
-   const tufts372=sites372.map(([x,y,scale],j)=>{
-    let leaves='';
-    for(let k=0;k<11;k++){
-     const i=j*19+k, angle=(k-5)/5, bx=x+(seed372(i+100)-.5)*15*scale, by=y+(seed372(i+180)-.5)*5;
-     const h=(10+seed372(i+220)*15)*(1-.18*Math.abs(angle))*scale;
-     const dx=(angle*(14+seed372(i+310)*16)+3)*scale, w=(1.5+seed372(i+410)*2.5)*scale;
-     const tx=bx+dx,ty=by-h;
-     leaves+='<path d="M'+f372(bx-w/2)+' '+f372(by)+' C'+f372(bx+dx*.13-w)+' '+f372(by-h*.56)+' '+f372(tx-dx*.29-w*.5)+' '+f372(ty+h*.12)+' '+f372(tx)+' '+f372(ty)+' C'+f372(tx-dx*.18+w*.6)+' '+f372(ty+h*.43)+' '+f372(bx+dx*.22+w)+' '+f372(by-h*.16)+' '+f372(bx+w/2)+' '+f372(by)+'Z" fill="'+palette372[(k+j*3)%palette372.length]+'"/>';
-    }
-    if(j%3===0){
-     const top=y-34*scale, tip=x+12*scale;
-     leaves+='<path d="M'+x+' '+y+' Q'+(x+2*scale)+' '+(y-22*scale)+' '+tip+' '+top+'" stroke="#b5ac80" stroke-width=".8" fill="none" stroke-linecap="round"/><ellipse cx="'+tip+'" cy="'+(top+2*scale)+'" rx="1.5" ry="'+(4.2*scale)+'" fill="#b9ac82" transform="rotate(22 '+tip+' '+(top+2*scale)+')"/>';
-    }
-    return '<g opacity="'+(.83+seed372(j+500)*.15).toFixed(2)+'">'+leaves+'</g>';
-   }).join('');
-   const meadow367='<defs><filter id="homePropGrade364" color-interpolation-filters="sRGB" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix type="matrix" values="'+grade372+'"/></filter><linearGradient id="houseBankFade367" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#6c805f" stop-opacity="0"/><stop offset=".23" stop-color="#71805d" stop-opacity=".85"/><stop offset=".48" stop-color="#657852"/><stop offset="1" stop-color="#435b48"/></linearGradient></defs><g data-house-meadow372="" pointer-events="none" filter="url(#homePropGrade364)"><path d="M0 390 Q48 381 95 390 T185 398 Q235 398 280 404 T390 407 Q450 408 505 402 T610 393 Q670 385 718 391 T800 385 V464 H0Z" fill="url(#houseBankFade367)"/><path d="M0 417 Q68 402 132 413 T260 425 Q340 432 405 429 T535 418 Q605 408 670 413 T800 405 V464 H0Z" fill="#50694e" opacity=".54"/>'+tufts372+'</g>';
+   const meadow367='<defs><filter id="homePropGrade364" color-interpolation-filters="sRGB" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix type="matrix" values="'+grade372+'"/></filter></defs><image data-house-meadow379="" href="'+houseGrassUrl379+'" x="-8" y="316" width="816" height="132" preserveAspectRatio="none" pointer-events="none" filter="url(#homePropGrade364)"/>';
    return defs+extension+backdrop+ripple+boat+'<image href="'+houseArtUrl351+'" width="800" height="400" preserveAspectRatio="none" clip-path="url(#houseForeground351)" pointer-events="none"/>'+(typeof window.houseWife353==='function'?window.houseWife353(houseArtUrl351,arrive):'')+meadow367;
  }
  function goHouse284(preview=false){if(!house284.unlocked&&!preview)return;if(portScene251!=='house')houseDockPending351=true;housePreview284=preview&&!house284.unlocked;houseView284='outside';houseSite284='';houseTab284();tab92='house';setPortScene251('house',true);renderGear92();if(!housePreview284)saveResume240(true)}
