@@ -3704,9 +3704,10 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
 #coastWidget .portScene251 .portHead251{display:none!important}
 #coastWidget .portScene251:is([data-mode="house"],[data-mode="records"]) .portFoot251{display:none!important}
 #coastWidget.fishFocus90 .coastFrame90[data-port-scene251="house"] #landscapeToggle{visibility:hidden;height:auto;min-height:0;max-height:none;aspect-ratio:16/9;width:100%;box-sizing:border-box}
-#coastWidget.fishFocus90 .coastFrame90[data-port-scene251="house"][data-house-exterior351="true"] #landscapeToggle{aspect-ratio:2/1}
+#coastWidget.fishFocus90 .coastFrame90[data-port-scene251="house"][data-house-exterior351="true"] #landscapeToggle{aspect-ratio:1.45;max-height:485px}
 #coastWidget.fishFocus90 .coastFrame90[data-port-scene251="records"] #landscapeToggle{height:auto;min-height:0;max-height:none;aspect-ratio:16/9;width:100%;box-sizing:border-box}
 #coastWidget .portScene251:is([data-mode="house"],[data-mode="records"]) .portVisual251>svg{object-fit:fill}
+#coastWidget .portScene251[data-mode="house"] :is([data-outdoor358],[data-ground360]) > :is([data-actor358],[data-pair358]){filter:url(#homeActorGrade362)}
 #coastWidget .portScene251:is([data-mode="house"],[data-mode="records"]) .portVisual251>img{object-fit:cover;object-position:center}
 #coastWidget:not([data-contest-session280="true"]) .portScene251[data-mode="contest"] .portVisual251>img{object-fit:cover;object-position:center}
 #coastWidget:not([data-contest-session280="true"]) .portScene251[data-mode="contest"] .portVisual251>svg{object-fit:fill}
@@ -3714,6 +3715,94 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
 #coastWidget .portScene251[data-mode="contest"] .portFoot251>span>strong{font-size:13px;font-weight:700;color:#fff4db}
 #coastWidget .portScene251[data-mode="contest"] .portFoot251>span>small{font-size:10px;color:#cbd9df}
 `;document.head.append(cleanSceneStyle352);
+ 
+ // V362 — registered house plates, driven by the existing fishing solar clock.
+ const homePal362={dawn:[.83,.80,.91,12,8,15,.10],day:[1,1,1,0,0,0,0],golden:[1.07,.91,.74,8,4,0,.18],sunset:[.79,.61,.72,18,8,16,.33],night1:[.37,.43,.63,7,12,23,.76],night2:[.20,.29,.45,5,9,20,1],night3:[.15,.23,.39,4,8,17,1],night4:[.29,.37,.53,8,12,23,.86]};
+ const homeCache362=new Map();let homeSource362=null,homeMount362=null;
+ const homeClamp362=x=>Math.max(0,Math.min(1,x)),homeMix362=(a,b,t)=>a+(b-a)*t;
+ function homePixels362(){
+  if(!homeSource362)homeSource362=harborDecode288(houseArtUrl351).then(im=>{
+   const c=document.createElement('canvas');c.width=Math.min(1400,im.naturalWidth);c.height=Math.round(c.width*im.naturalHeight/im.naturalWidth);
+   const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('house canvas unavailable');
+   ctx.drawImage(im,0,0,c.width,c.height);const data=ctx.getImageData(0,0,c.width,c.height);
+   const spots=new Float32Array(c.width*c.height),water=new Float32Array(spots.length);
+   const bulbs=[[488,156,8],[509,165,5],[531,171,6],[547,169,5],[565,166,5],[582,166,7]];
+   const bell=(x,y,cx,cy,rx,ry)=>Math.exp(-(((x-cx)/rx)**2+((y-cy)/ry)**2));
+   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
+    const j=y*c.width+x,X=x*800/c.width,Y=y*400/c.height,i=j*4,R=data.data[i],G=data.data[i+1],B=data.data[i+2];
+    let light=Math.max(.94*bell(X,Y,179,174,23,29),.91*bell(X,Y,327,165,30,31),.83*bell(X,Y,362,193,15,32),.92*bell(X,Y,390,179,12,28));
+    for(const [bx,by,br] of bulbs)light=Math.max(light,bell(X,Y,bx,by,br*1.3,br*1.5));
+    light=Math.max(light,.23*bell(X,Y,520,215,100,60),.16*bell(X,Y,350,240,64,40));
+    spots[j]=light*(.20+.80*homeClamp362((R-B+15)/72)*homeClamp362((R-35)/105));
+    water[j]=Y>244&&B>R*1.15&&G>R*.95?.15*bell(X,Y,628,321,58,66):0;
+   }
+   c.width=c.height=1;return {data,spots,water};
+  }).catch(e=>{homeSource362=null;throw e});
+  return homeSource362;
+ }
+ function homePlate362(phase){
+  if(phase==='day')return Promise.resolve(houseArtUrl351);
+  if(homeCache362.has(phase))return homeCache362.get(phase);
+  const job=homePixels362().then(({data,spots,water})=>{
+   const c=document.createElement('canvas');c.width=data.width;c.height=data.height;
+   const ctx=c.getContext('2d');if(!ctx)throw Error('house canvas unavailable');
+   const out=ctx.createImageData(c.width,c.height),p=homePal362[phase]||homePal362.day;
+   const dusk=phase==='sunset'?1:phase==='golden'?.38:phase==='dawn'?.34:0;
+   for(let i=0,j=0;i<data.data.length;i+=4,j++){
+    const R=data.data[i],G=data.data[i+1],B=data.data[i+2],Y=Math.floor(j/c.width)*400/c.height,glow=spots[j]*p[6],reflect=water[j]*p[6];
+    const sky=Y<145&&B>R*1.08?Math.max(0,1-Math.abs(Y-108)/110):0;
+    out.data[i]=homeMix362(R*p[0]+p[3]+dusk*sky*43,R*.88+29,glow)+reflect*85;
+    out.data[i+1]=homeMix362(G*p[1]+p[4]+dusk*sky*8,G*.77+20,glow)+reflect*46;
+    out.data[i+2]=homeMix362(B*p[2]+p[5]-dusk*sky*8,B*.53+12,glow)+reflect*10;
+    out.data[i+3]=data.data[i+3];
+   }
+   ctx.putImageData(out,0,0);const url=c.toDataURL('image/webp',.90);c.width=c.height=1;
+   return harborDecode288(url).then(()=>url);
+  }).catch(e=>{homeCache362.delete(phase);throw e});
+  homeCache362.set(phase,job);return job;
+ }
+ function homeLightMount362(){
+  const target=portVector251,ns='http://www.w3.org/2000/svg',make=n=>document.createElementNS(ns,n);
+  const layers=Array.from(target.querySelectorAll('image')).filter(e=>e.getAttribute('href')===houseArtUrl351).map(base=>{
+   const over=base.cloneNode(false);over.removeAttribute('data-house-bg351');over.setAttribute('opacity','0');over.setAttribute('pointer-events','none');base.after(over);return {base,over};
+  });
+  const boat=target.querySelector('[data-port-boat]');let boatOverlay=null;
+  if(boat){boatOverlay=boat.cloneNode(false);boatOverlay.removeAttribute('data-port-boat');boatOverlay.setAttribute('data-house-boat-overlay362','');boatOverlay.setAttribute('opacity','0');boat.after(boatOverlay)}
+  const defs=make('defs');defs.innerHTML='<filter id="homeActorGrade362" color-interpolation-filters="sRGB" x="-25%" y="-25%" width="150%" height="150%"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter><clipPath id="homeSky362"><path d="M470 0H800V86L690 107L640 130L620 128L470 102Z"/></clipPath><radialGradient id="homeMoonHalo362"><stop stop-color="#b9d1f6" stop-opacity=".25"/><stop offset="1" stop-color="#b9d1f6" stop-opacity="0"/></radialGradient>';
+  target.prepend(defs);
+  const sky=make('g');sky.setAttribute('clip-path','url(#homeSky362)');sky.setAttribute('pointer-events','none');sky.setAttribute('opacity','0');
+  sky.innerHTML='<g fill="#e1e9fa">'+Array.from({length:26},(_,i)=>'<circle cx="'+(480+(i*79.17)%310)+'" cy="'+(7+(i*23.83)%76)+'" r="'+(.38+(i%5)*.11)+'" opacity="'+(.35+(i%4)*.14)+'"/>').join('')+'</g><g transform="translate(621 37)"><circle r="26" fill="url(#homeMoonHalo362)"/><path d="M4 -9A10 10 0 1 0 9 5A9 9 0 0 1 4 -9Z" fill="#e5eafa" opacity=".91"/></g>';
+  if(layers.length)target.append(sky);
+  homeMount362={target,layers,boat,boatOverlay,sky,matrix:defs.querySelector('feColorMatrix'),key:'',ready:'',boatKey:'',boatReady:'',last:''};
+  homeLightTick362();
+ }
+ function homeLightTick362(){
+  const h=homeMount362;if(!h||portScene251!=='house'||!h.matrix.isConnected)return;
+  const l=root.fishLight209,from=coastPhases[l?.from]||root.dataset.scene||'day',to=coastPhases[l?.to]||from,mix=homeClamp362(l?.mix||0);
+  const a=homePal362[from]||homePal362.day,b=homePal362[to]||a,key=from+'>'+to,night=homeMix362(a[6],b[6],mix),m=a.map((v,i)=>homeMix362(v,b[i],mix));
+  const paintKey=key+'|'+mix.toFixed(3);
+  if(h.last!==paintKey){h.last=paintKey;
+   const am=m.slice(0,3).map((v,i)=>Math.min(1,Math.max(i===2?.55:.38,v)*.88+.12));
+   h.matrix.setAttribute('values',[am[0],0,0,0,m[3]/255,0,am[1],0,0,m[4]/255,0,0,am[2],0,m[5]/255,0,0,0,1,0].map(v=>v.toFixed(3)).join(' '));
+   h.sky.setAttribute('opacity',String(homeClamp362((night-.24)/.76)*.85));
+  }
+  if(h.key!==key){h.key=key;Promise.all([homePlate362(from),homePlate362(to)]).then(([first,second])=>{
+    if(homeMount362!==h||h.key!==key||!h.matrix.isConnected)return;
+    for(const p of h.layers){p.base.setAttribute('href',first);p.over.setAttribute('href',second)}
+    h.ready=key;homeLightTick362();
+   }).catch(()=>{})}
+  if(h.ready===key)for(const p of h.layers){const v=String(from===to?0:mix);if(p.over.getAttribute('opacity')!==v)p.over.setAttribute('opacity',v)}
+  if(h.boat&&h.boatOverlay){
+   for(const attr of ['x','y','width','height','transform']){const v=h.boat.getAttribute(attr);if(v!==null&&h.boatOverlay.getAttribute(attr)!==v)h.boatOverlay.setAttribute(attr,v)}
+   const bk=key+'|'+ad250.boat.paint;
+   if(h.boatKey!==bk){h.boatKey=bk;Promise.all([lightArtwork208(from),lightArtwork208(to)]).then(([first,second])=>{
+    if(homeMount362!==h||h.boatKey!==bk||!h.boat.isConnected)return;
+    h.boat.setAttribute('href',first.boat);h.boatOverlay.setAttribute('href',second.boat);h.boatReady=bk;homeLightTick362();
+   }).catch(()=>{})}
+   if(h.boatReady===bk){const v=String(from===to?0:mix);if(h.boatOverlay.getAttribute('opacity')!==v)h.boatOverlay.setAttribute('opacity',v)}
+  }
+ }
+
  function houseExterior351(arrive){
    const foreground='M0 0H636V154L623 155L616 159L614 177L610 190L610 222L615 225L628 225L635 226L646 225L656 230L664 240L668 249L676 249L676 238L684 237L685 249L689 250L689 278L685 281L685 286L690 289L693 298L692 310L685 315L677 315L672 310L671 300L673 291L678 283L670 281L665 280L665 343L657 346L649 343L649 309L631 287L625 282L618 283L618 322L613 325L606 322L606 290L591 285L585 289L585 329L580 330L575 327L575 288L560 284L548 291L542 327L534 327L530 321L532 286L510 286L497 303L490 320L485 324L480 322L480 285L462 284L461 320L453 324L445 321L445 283L430 282L428 318L415 320L407 316L402 282L385 280L380 317L365 320L350 321L339 334L310 336L295 350L285 350L270 367L255 372L235 380L0 400Z M0 400H800V383L785 377L769 377L760 373L746 370L730 369L713 371L700 380L684 378L672 369L659 367L644 366L637 361L624 360L612 363L606 368L594 368L580 365L566 360L554 357L541 357L530 352L517 351L510 355L501 350L485 352L469 359L457 369L443 372L429 380L407 384L391 386L376 392L350 398Z';
    const defs='<defs><clipPath id="houseForeground351" clipPathUnits="userSpaceOnUse"><path d="'+foreground+'"/></clipPath><filter id="houseBoatGrade351" color-interpolation-filters="sRGB" x="-4%" y="-4%" width="108%" height="108%"><feColorMatrix type="saturate" values=".87"/><feColorMatrix type="matrix" values=".94 0 0 0 .025 0 .97 0 0 .025 0 0 1 0 .025 0 0 0 1 0"/></filter></defs>';
@@ -3732,16 +3821,16 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  function houseArt284(){
   const exterior=houseView284==='outside'&&house284.property===0,paint=ad250.boat.paint;
   const key=exterior?'house351|'+paint+'|'+housePreview284:'house284|'+houseView284+'|'+house284.property+'|'+house284.repairs.join(',')+'|'+housePreview284;
-  if(portArtKey251===key)return;portArtKey251=key;shopPlaceholder254.hidden=true;portImage251.onload=null;portImage251.onerror=null;portImage251.hidden=true;portVector251.style.display='';
+  if(portArtKey251===key)return;homeMount362=null;portArtKey251=key;shopPlaceholder254.hidden=true;portImage251.onload=null;portImage251.onerror=null;portImage251.hidden=true;portVector251.style.display='';
   frame.dataset.houseExterior351=String(exterior);
-  portVector251.setAttribute('viewBox',exterior?'0 0 800 400':'0 0 800 450');
+  portVector251.setAttribute('viewBox',exterior?'90 0 580 400':'0 0 800 450');
   portVector251.setAttribute('preserveAspectRatio','xMidYMid slice');
   portVector251.setAttribute('aria-label',exterior?'La maison de Théo sur pilotis et son chalutier qui accoste derrière la terrasse':houseView284==='inside'?'Salon et ordinateur de Théo':'Maison de Théo');
   if(!exterior){houseDockPending351=false;portVector251.innerHTML=houseSVG284(houseView284==='inside');return}
   const arrive=houseDockPending351;houseDockPending351=false;portVector251.innerHTML=houseExterior351(arrive);
   const backdrop=portVector251.querySelector('[data-house-bg351]'),boat=portVector251.querySelector('[data-port-boat]');
   backdrop?.addEventListener('error',()=>{if(portScene251!=='house'||portArtKey251!==key)return;frame.dataset.houseExterior351='false';portVector251.setAttribute('viewBox','0 0 800 450');portVector251.setAttribute('preserveAspectRatio','xMidYMid meet');portVector251.innerHTML=houseSVG284(false)},{once:true});
-  if(boat)lightArtwork208('day').then(art=>{if(boat.isConnected&&ad250.boat.paint===paint&&portScene251==='house')boat.setAttribute('href',art.boat)}).catch(()=>{});
+  queueMicrotask(()=>{if(portScene251==='house'&&portArtKey251===key&&backdrop?.isConnected)homeLightMount362()});
  }
  function houseHUD284(){portTitle251.textContent=homes284[house284.property][0].toUpperCase();portStatus251.textContent=houseView284==='inside'?'Salon · MarinOS 98':house284.repairs.length+'/5 améliorations';portBack251.hidden=false;portBack251.textContent='Retour en mer';portCast251.hidden=true;portPlay251.hidden=true}
  function houseUI284(){
@@ -4537,7 +4626,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  w.extraTargets=id=>id==='canadair'?[parts.canadair.plane]:id==='angler'&&w.concurrent91?[parts.angler.vessel]:models[id]?[models[id]]:[];
  w.extraStart91=id=>{if(id==='angler'){anglerDeparture247=null;active=id;fish={press:false,age:0,finish:0,result:null,limit:4,ready:false,position:0}}if(id==='canadair'){drop=null;loaded=false;manualPass=-1;dropOrigin=null}};
  w.extraEnd91=id=>{if(models[id])models[id].style.display='none';if(id==='angler'){exit90();anglerDeparture247=null;fish.press=false;fish.finish=0;fish.ready=false;active=''}if(id==='canadair'){drop=null;loaded=false;manualPass=-1;dropOrigin=null}};w.extraReset=id=>{if(id!=='angler')exit90();anglerDeparture247=null;for(const g of Object.values(models))g.style.display='none';if(fish.press)settle(true);fish={press:false,age:0,finish:0,result:null,limit:4,ready:false,position:0};drop=null;loaded=false;manualPass=-1;dropOrigin=null;active=id};
- w.extraTick=dt=>{if(focused90&&(tab92==='house'||portScene251==='house')){if(!phoneDialog236.hidden||phoneIncoming236)phoneTick236(dt);if(!housePreview284)saveResume240();return}if(focused90){if(portScene251==='garage')garageCatTick326(dt);marketExpire243();if(tab92==='adventure'&&!questActive297()&&ad250.order){const m=Math.max(0,Math.ceil((ad250.order.until-Date.now())/60000));if(m!==orderMinute250){orderMinute250=m;renderGear92()}}if(sceneBusy251||['shop','garage','adventure','records'].includes(portScene251)||['shop','garage','adventure','records'].includes(tab92)||portScene251==='contest'&&!ad250.contest||!mapPanel250.hidden||!questChart305.hidden){saveResume240();return}tickFishingSolar209();adventureTick250(dt);if(resumeHold240>0){resumeHold240=Math.max(0,resumeHold240-dt);saveResume240();return}if(portScene251==='sea')phoneTick236(dt);saveResume240();if(portScene251==='sea'&&(phoneIncoming236||!phoneDialog236.hidden))return;if(focusResolved90&&fish.finish<=game92.recastAt){if(recastQueued94)resetCast90();else if(again90.disabled){again90.disabled=false;say90('Touche le paysage pour relancer.')}}focusMotion90+=dt;if(!focusResolved90){if(game92.phase==='cast'||game92.phase==='wait'){focusClock90+=dt;if(focusClock90>=biteAt90){game92.phase='bite';game92.bite=0;say90('Le flotteur plonge ! Appuie maintenant.');phoneRoll237('bite')}else if(focusClock90>=3.2)game92.phase='wait'}else if(game92.phase==='bite'){game92.bite+=dt;if(game92.bite>game92.window)finish92('escape')}else if(game92.phase==='fight'){game92.elapsed+=dt;game92.progress=Math.max(0,game92.progress-dt*[0,.12,.25,.48,.75,.95][rank94(game92.index)]);if(game92.elapsed>=game92.deadline)finish92(rank94(game92.index)>=3&&game92.progress>=game92.target*.65?'break':'escape')}}if(focusMotion90-lastUI92>(fishMobile240?.10:.07)){lastUI92=focusMotion90;updateHUD92()}}if(fish.finish>0)fish.finish=Math.max(0,fish.finish-dt);if(drop!==null)drop+=dt};
+ w.extraTick=dt=>{if(focused90&&(tab92==='house'||portScene251==='house')){if(!document.hidden){tickFishingSolar209();homeLightTick362()}else if(fishSolar209)fishSolar209.last=performance.now();if(!phoneDialog236.hidden||phoneIncoming236)phoneTick236(dt);if(!housePreview284)saveResume240();return}if(focused90){if(portScene251==='garage')garageCatTick326(dt);marketExpire243();if(tab92==='adventure'&&!questActive297()&&ad250.order){const m=Math.max(0,Math.ceil((ad250.order.until-Date.now())/60000));if(m!==orderMinute250){orderMinute250=m;renderGear92()}}if(sceneBusy251||['shop','garage','adventure','records'].includes(portScene251)||['shop','garage','adventure','records'].includes(tab92)||portScene251==='contest'&&!ad250.contest||!mapPanel250.hidden||!questChart305.hidden){saveResume240();return}tickFishingSolar209();adventureTick250(dt);if(resumeHold240>0){resumeHold240=Math.max(0,resumeHold240-dt);saveResume240();return}if(portScene251==='sea')phoneTick236(dt);saveResume240();if(portScene251==='sea'&&(phoneIncoming236||!phoneDialog236.hidden))return;if(focusResolved90&&fish.finish<=game92.recastAt){if(recastQueued94)resetCast90();else if(again90.disabled){again90.disabled=false;say90('Touche le paysage pour relancer.')}}focusMotion90+=dt;if(!focusResolved90){if(game92.phase==='cast'||game92.phase==='wait'){focusClock90+=dt;if(focusClock90>=biteAt90){game92.phase='bite';game92.bite=0;say90('Le flotteur plonge ! Appuie maintenant.');phoneRoll237('bite')}else if(focusClock90>=3.2)game92.phase='wait'}else if(game92.phase==='bite'){game92.bite+=dt;if(game92.bite>game92.window)finish92('escape')}else if(game92.phase==='fight'){game92.elapsed+=dt;game92.progress=Math.max(0,game92.progress-dt*[0,.12,.25,.48,.75,.95][rank94(game92.index)]);if(game92.elapsed>=game92.deadline)finish92(rank94(game92.index)>=3&&game92.progress>=game92.target*.65?'break':'escape')}}if(focusMotion90-lastUI92>(fishMobile240?.10:.07)){lastUI92=focusMotion90;updateHUD92()}}if(fish.finish>0)fish.finish=Math.max(0,fish.finish-dt);if(drop!==null)drop+=dt};
  w.extraTap=(id,e,p)=>{if(id==='angler'&&p&&p.x-fish.position>=-74&&p.x-fish.position<=45&&p.y>=64&&p.y<=146)return enter90();if(id==='canadair'&&loaded&&drop===null){drop=0;loaded=false;manualPass=Math.floor(canadairPos.t/42);dropOrigin={x:canadairPos.x,y:canadairPos.y};return true}return false};
  w.renderFish=el=>{const p=document.createElement('p');p.className='fishStats83';p.textContent='Prises : '+(stats.total+stats.boot)+' · Collection : '+(species.filter(sp=>stats.species[sp[0]]).length+Number(!!stats.boot))+'/'+(species.length+1)+' · Record : '+(stats.record||0)+' kg · Lignes cassées : '+stats.broken+' · Échappées : '+stats.escaped;el.append(p);const record=document.createElement('small');record.textContent='Records : '+stats.records.map(r=>r.name+' '+r.kg+' kg').join(' / ');el.append(record);for(const rarity of rarities94){const heading=document.createElement('h4');heading.textContent=rarity;heading.style.color=rarityColors94[rarities94.indexOf(rarity)];el.append(heading);if(rarity==='Commun'){const row=document.createElement('div');row.className='journalRow81'+(stats.boot?'':' locked83');row.innerHTML='<span class="journalThumb83"><svg viewBox="-10 -10 20 20" width="52">'+bootArt93()+'</svg></span><span><b>'+(stats.boot?'Vieille botte':'Objet inconnu')+'</b><small>'+(stats.boot?stats.boot+' trouvée(s)':'Non découvert')+'</small></span>';el.append(row)}for(const i of ordered94.filter(i=>species[i][3]===rarity)){if(i===10&&stats.bottles232.length){for(const bottle of stats.bottles232.slice().reverse()){const r=document.createElement('div');r.className='journalRow81 journalBottle232';const pic=document.createElement('span');pic.className='journalThumb83';pic.innerHTML='<svg viewBox="-20 -17 40 34" width="66">'+fishArt93(10)+'</svg>';const label=document.createElement('span'),name=document.createElement('b'),meta=document.createElement('small'),quote=document.createElement('small');name.textContent='Bouteille nº '+bottle.number+' · '+bottle.theme;meta.textContent=dateBottle232(bottle)+(bottle.sold?' · Vendue':' · Dans l’inventaire');quote.className='bottleQuote232';quote.textContent='« '+bottle.message+' »';label.append(name,meta,quote);r.append(pic,label);el.append(r)}continue}const sp=species[i],d=stats.species[sp[0]],r=document.createElement('div');r.className='journalRow81'+(d?'':' locked83');const pic=document.createElement('span');pic.className='journalThumb83';pic.innerHTML='<svg viewBox="-20 -17 40 34" width="66">'+fishArt93(i,!d)+'</svg>';const label=document.createElement('span'),name=document.createElement('b'),meta=document.createElement('small');name.textContent=d?sp[0]:object94(i)?'Objet inconnu':'Prise inconnue';meta.textContent=d?label94(i,d):'Non découvert';label.append(name,meta);r.append(pic,label);el.append(r)}}};
  function draw(id,t,duration){const g=models[id];if(!g)return false;if(!w.concurrent91||id==='angler')active=id;g.style.display='';const p=parts[id],u=C(t/duration),night=root.dataset.phase==='night',entry=E(u/.12),exit=E((1-u)/.12),fade=entry*exit;
