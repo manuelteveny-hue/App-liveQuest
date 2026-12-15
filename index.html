@@ -3712,113 +3712,25 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
  function tavernImport287(){
   const input=node250('input');input.type='file';input.accept='image/*';input.onchange=()=>{const file=input.files?.[0];if(!file)return;const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{try{const ratio=img.naturalWidth/img.naturalHeight;if(Math.abs(ratio-1670/941)>.04){alert('Choisis l’illustration horizontale de la taverne, sans recadrage.');return}const canvas=document.createElement('canvas');canvas.width=Math.min(1440,img.naturalWidth);canvas.height=Math.round(canvas.width/ratio);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/webp',.86);if(!data.startsWith('data:image/webp;base64,'))throw Error('WebP indisponible');tavernArt287=data;tavernAssetState287='ready';try{localStorage.setItem(tavernAssetKey287,data)}catch{alert('Illustration chargée pour cette session, mais stockage local indisponible.')}if(tavernCurrent287()){renderMap250();renderGear92()}else if(focused90)renderGear92()}catch{alert('Impossible de charger cette illustration.')}finally{URL.revokeObjectURL(url)}};img.onerror=()=>{URL.revokeObjectURL(url);alert('Image illisible.')};img.src=url};input.click()
  }
- // V303 — Archibald's fictional tavern economy. The preview has its own purse and state.
- const barDrinks303=[
- {id:'beer',name:'Bière du port',price:8,units:1,lines:['Une bière de la maison ? Huit pièces, et le verre est presque propre.','La petite blonde du port, comme d’habitude ? 8 pièces.'],result:['Archibald te sert une bière bien fraîche. Marcel lève son verre sans savoir pourquoi.','Tu dégustes la bière. Une mouette vient réclamer les cacahuètes.']},
- {id:'cider',name:'Cidre des vergers',price:5,units:1,lines:['J’ai reçu un petit cidre des vergers. 5 pièces, c’est moins cher que la bière !'],result:['Le cidre est frais et acidulé. Archibald te raconte une histoire de pommes qui prennent le large.']},
- {id:'rum',name:'Rhum des îles',price:12,units:2,lines:['J’ai quelque chose à vous faire découvrir : un rhum des îles. 12 pièces.'],result:['Un petit verre de rhum aux notes vanillées. Archibald affirme que la recette vient d’un pirate.']},
- {id:'whisky',name:'Whisky écossais',price:16,units:2,lines:['Une bouteille arrivée des Highlands ce matin. Un verre de whisky, 16 pièces ?'],result:['Le whisky a un goût fumé. Callum prétend reconnaître le fût à l’odeur.']},
- {id:'special',name:'Cuvée du capitaine',price:22,units:2,lines:['J’ai gardé une cuvée spéciale pour les voyageurs. 22 pièces, le verre.'],result:['La cuvée est étonnamment bonne. Archibald refuse de révéler le nom du capitaine.']},
- {id:'water',name:'Verre d’eau',price:0,units:0,lines:['Un verre d’eau, ça vous fera du bien. C’est offert par la maison.'],result:['Tu bois de l’eau et reprends tes esprits. Archibald approuve d’un signe de tête.']},
- {id:'tea',name:'Thé du marin',price:3,units:0,lines:['Un thé bien chaud ? 3 pièces. La bouilloire est plus fiable que mon vieux bateau.'],result:['Le thé te réchauffe. Marcel demande si c’est de la soupe.']},
- {id:'scam',name:'Élixir du capitaine',price:29,units:0,lines:['Psst… mon fameux élixir secret du capitaine, exceptionnellement 29 pièces. Vous n’en trouverez nulle part ailleurs !'],result:['C’était de l’eau du robinet dans une bouteille décorée. Archibald détourne les yeux en sifflotant.']},
- {id:'cork',name:'Porte-bonheur marin',price:18,units:0,lines:['Ce bouchon porte-bonheur a traversé sept océans ! 18 pièces, une affaire.'],result:['Tu repars avec un vieux bouchon. Angus reconnaît celui de sa bouteille de la veille.']}
- ];
- const barPick303=(xs,r=Math.random)=>xs[Math.min(xs.length-1,Math.floor(r()*xs.length))];
- function barState303(preview,now=Date.now()){
-   const owner=preview?questPreviewEvents296:quest284;
-   const b=owner.bar303&&typeof owner.bar303==='object'?owner.bar303:(owner.bar303={});
-   b.level=Math.max(0,Math.min(6,Number(b.level)||0));b.count=Math.max(0,Math.floor(Number(b.count)||0));
-   if(Number.isFinite(b.at)&&b.at>0&&b.at<=now){const steps=Math.floor((now-b.at)/120000);b.level=Math.max(0,b.level-steps);b.at+=steps*120000}else b.at=now;
-   return b;
- }
- function barOffer303(b,balance,r=Math.random){
-   const get=id=>barDrinks303.find(d=>d.id===id);
-   if(!Number.isFinite(balance)||balance<3)return {drink:null,stop:true,dialog:barPick303(['Gardez vos dernières pièces, marin. Revenez quand la pêche aura été bonne.','On discutera un peu, mais pas de tournée aujourd’hui. À bientôt !','Pas de souci, marin. Le bar sera toujours là à votre retour.'],r)};
-   if(b.level>=5)return {stop:true,dialog:barPick303(['Non, mon ami. Soyez raisonnable, je ne vous sers plus d’alcool ce soir. Un verre d’eau ?','Terminé pour ce soir ! Je préfère vous revoir demain entier. De l’eau, et puis au revoir.','Vous venez de saluer une chaise. On arrête les boissons fortes. Un verre d’eau ?'],r),drink:get('water')};
-   const affordable=barDrinks303.filter(d=>d.price<=balance&&(b.level>=3||!['scam','cork'].includes(d.id)));
-   let drink;
-   if(!b.count&&!b.lastOffer)drink=get('beer');
-   else if(b.level>=3){const roll=r();drink=roll<.27?get('scam'):roll<.44?get('cork'):roll<.63?get('water'):roll<.77?get('tea'):get('rum')}
-   else {const options=affordable.filter(d=>d.id!==(b.lastOffer||b.last));drink=barPick303(options.length?options:affordable,r)}
-   if(!drink||!affordable.includes(drink)){
-     const paid=affordable.filter(d=>d.price>0),fresh=paid.filter(d=>d.id!==(b.lastOffer||b.last));
-     drink=barPick303(fresh.length?fresh:paid.length?paid:affordable,r);
-   }
-   return {drink,stop:false,dialog:barPick303(drink.lines,r)};
- }
- function barBuy303(b,drink,balance,r=Math.random){
-   if(!drink||!Number.isFinite(balance)||balance<drink.price)return {ok:false,delta:0,message:'Même à crédit, Archibald refuse. Il paraît que Marcel a ruiné le système.'};
-   if(drink.units&&b.level>=5)return {ok:false,delta:0,message:'Non, on arrête là pour ce soir. Je vous offre de l’eau.'};
-   b.count++;b.last=drink.id;b.level=Math.max(0,Math.min(6,b.level+drink.units-(drink.id==='water'?2:drink.id==='tea'?1:0)));b.at=Date.now();
-   return {ok:true,delta:-drink.price,message:barPick303(drink.result,r)};
- }
+ // Restore original Archibald beer-only encounter, with immediate purchase feedback.
  function barDialog303(id,preview,dialog,paragraph,actions,close){
-   const b=barState303(preview);
-   const persist=()=>{if(!preview){w.saveFish();saveResume240(true)}updateHUD92()};
    let busy=false;
-   const levelText=()=>b.level>=5?'Trop éméché':b.level>=3?'Éméché':b.level>=1?'Enjoué':'Sobre';
-   const status=node250('small','État : '+levelText());status.className='barMood303';dialog.insertBefore(status,paragraph);
-   const show=(message,delta=0,animate=false)=>{
-     clearTimeout(questSpeech286);paragraph.onclick=null;paragraph.replaceChildren();paragraph.setAttribute('aria-label',message+(delta?' −'+Math.abs(delta)+' pièces':''));
-     const live=node250('span');paragraph.append(live);const chars=Array.from(message);
-     const finish=()=>{clearTimeout(questSpeech286);live.textContent=message;if(delta){const cost=node250('strong',' −'+Math.abs(delta)+' pièces');cost.style.setProperty('color','#ff777c','important');cost.style.whiteSpace='nowrap';paragraph.append(cost)}};
-     if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
-     let i=0;paragraph.onclick=()=>{paragraph.onclick=null;finish()};const tick=()=>{if(!dialog.isConnected||!tavernCurrent287())return;i=Math.min(chars.length,i+3);live.textContent=chars.slice(0,i).join('');if(i<chars.length)questSpeech286=setTimeout(tick,28);else paragraph.onclick=null};questSpeech286=setTimeout(tick,100);
-   };
    const end=()=>{clearTimeout(questSpeech286);tavernSelected287=-1;dialog.remove()};
-   const btn=(label,fn,primary=false)=>{const a=button250(label,fn);a.className=primary?'questNext285':'questBack286';return a};
-   actions.replaceChildren();
-   const choose=(drink)=>{
-     if(busy||!dialog.isConnected||!tavernCurrent287())return;busy=true;
-     const balance=preview?questPreviewPurse296:stats.coins,result=barBuy303(b,drink,balance);
-     if(result.ok){
-       if(preview)questPreviewPurse296+=result.delta;else stats.coins+=result.delta;
-       end();persist();
-       mapPanel250.querySelector('.barCost303')?.remove();
-       if(result.delta<0&&tavernCurrent287()){
-         const cost=node250('strong','−'+Math.abs(result.delta).toLocaleString('fr-FR')+' pièces');
-         cost.className='barCost303';cost.setAttribute('role','status');
-         Object.assign(cost.style,{position:'absolute',left:'50%',top:'44%',transform:'translate(-50%,-50%)',zIndex:'30',pointerEvents:'none',whiteSpace:'nowrap',font:'800 22px/1.2 system-ui,sans-serif',textShadow:'0 2px 3px #241511,0 0 8px #241511'});
-         cost.style.setProperty('color','#ff777c','important');
-         mapPanel250.append(cost);
-         if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof cost.animate==='function')cost.animate([{opacity:1,transform:'translate(-50%,-50%)'},{opacity:1,transform:'translate(-50%,-65%)',offset:.65},{opacity:0,transform:'translate(-50%,-110%)'}],{duration:1800,easing:'ease-out',fill:'forwards'});
-         setTimeout(()=>cost.remove(),1800);
-       }
-       return
-     }
-     status.textContent='État : '+levelText();show(result.message,result.delta);
-     actions.replaceChildren(btn('Merci, au revoir',end),btn('Autre chose ?',()=>{if(tavernCurrent287())tavernTalk287(id,preview)},true));
-   };
-   const banter=[
-     'C’est vous qui avez amarré ce chalutier dehors ? J’ai cru que le port recevait une épave en livraison.',
-     'Votre chalutier est magnifique. Enfin, de loin. Très loin.',
-     'J’ai vu votre bateau arriver. Même les mouettes ont arrêté de rire par politesse.',
-     'Vous avez pêché quelque chose aujourd’hui ou vous promenez juste votre canne à pêche ?',
-     'Marcel dit qu’il a aperçu un monstre marin. C’était son reflet dans une vitre.',
-     'Angus me doit trois tournées. Il prétend attendre un virement de la marée haute.',
-     'Le chat de votre bateau a l’air plus qualifié que la moitié des marins du port.',
-     'On dit que le vieux phare clignote même quand personne n’est là. Moi, je dis qu’il faudrait changer l’ampoule.',
-     'Le dernier pêcheur qui m’a promis du poisson frais est revenu avec une botte. Je l’ai mise au menu.',
-     'Le vent tourne, marin. Et avec votre bateau, j’espère que le gouvernail aussi.',
-     'Vous savez, les meilleures histoires de pêche commencent souvent par un énorme mensonge.',
-     'Belle journée pour naviguer. Enfin, moi je reste ici, j’ai des chaises à surveiller.'
-   ];
-   const renderOffer=()=>{
-     if((preview?questPreviewPurse296:stats.coins)>=3&&b.lastOffer&&Math.random()<.42){
-       const options=banter.filter(line=>line!==b.lastBanter);const line=barPick303(options);b.lastBanter=line;
-       show('« '+line+' »',0,true);actions.replaceChildren(btn('À bientôt !',end),btn('Autre chose ?',()=>{if(tavernCurrent287())tavernTalk287(id,preview)},true));persist();return;
-     }
+   close.textContent='Non merci';close.onclick=end;
+   const accept=button250('Prendre une bière · 8 pièces',()=>{
+     if(busy||!dialog.isConnected||!tavernCurrent287())return;
+     busy=true;
      const balance=preview?questPreviewPurse296:stats.coins;
-     const offer=barOffer303(b,balance);const d=offer.drink;
-     if(!d){show('« '+offer.dialog+' »',0,true);actions.replaceChildren(btn('À bientôt !',end));persist();return}
-     b.lastOffer=d.id;
-     show('« '+offer.dialog+' »',0,true);
-     const refuse=btn('Non merci',()=>{if(busy||!dialog.isConnected||!tavernCurrent287())return;busy=true;end()});
-     const accept=btn((d.id==='beer'?'Bière':d.name)+' · '+(d.price?d.price+' pièces':'offert'),()=>choose(d),true);
-     actions.replaceChildren(refuse,accept);persist();
-   };
-   actions.classList.add('barChoices303');renderOffer();
+     if(balance<8){clearTimeout(questSpeech286);paragraph.textContent='Même à crédit, Archibald refuse. Il paraît que Marcel a ruiné le système.';paragraph.onclick=null;actions.replaceChildren(close);close.textContent='Au revoir';return}
+     tavernEvent296('beer',preview);end();
+     mapPanel250.querySelector('.barCost303')?.remove();
+     const cost=node250('strong','−8 pièces');cost.className='barCost303';cost.setAttribute('role','status');
+     Object.assign(cost.style,{position:'absolute',left:'50%',top:'44%',transform:'translate(-50%,-50%)',zIndex:'30',pointerEvents:'none',whiteSpace:'nowrap',font:'800 22px/1.2 system-ui,sans-serif',textShadow:'0 2px 3px #241511,0 0 8px #241511'});
+     cost.style.setProperty('color','#ff777c','important');mapPanel250.append(cost);
+     if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof cost.animate==='function')cost.animate([{opacity:1,transform:'translate(-50%,-50%)'},{opacity:1,transform:'translate(-50%,-65%)',offset:.65},{opacity:0,transform:'translate(-50%,-110%)'}],{duration:1800,easing:'ease-out',fill:'forwards'});
+     setTimeout(()=>cost.remove(),1800);
+   });accept.className='questNext285';
+   actions.replaceChildren(close,accept);
  }
  function tavernEvent296(kind,preview){const balance=preview?questPreviewPurse296:stats.coins;let delta=0,message='';if(kind==='beer'){if(balance<8)return 'Même à crédit, Archibald refuse. Il paraît que Marcel a ruiné le système.';delta=-8;message='Tu prends la bière… et montes sur le mauvais chalutier. Retour au bar avec trois caisses de harengs ! −8 pièces.'}else{if(balance<5)return 'Callum refuse de jouer : il te manque quelques pièces.';const stake=5+Math.floor(Math.random()*(Math.min(40,balance)-4));delta=Math.random()<.5?stake:-stake;message=delta>0?'Tu remportes la main ! Angus accuse la chaise de tricher. +'+stake+' pièces.':'Tu perds la main. Callum promet de te rendre tes pièces… dans une autre vie. −'+stake+' pièces.'}if(preview)questPreviewPurse296+=delta;else{stats.coins+=delta;w.saveFish();saveResume240(true)}updateHUD92();return message}
  function tavernTalk287(id,preview){
