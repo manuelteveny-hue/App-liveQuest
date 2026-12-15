@@ -3719,18 +3719,15 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    close.textContent='Non merci';close.onclick=end;
    const accept=button250('Prendre une bière · 8 pièces',()=>{
      if(busy||!dialog.isConnected||!tavernCurrent287())return;
-     busy=true;
+     busy=true;clearTimeout(questSpeech286);paragraph.onclick=null;
      const balance=preview?questPreviewPurse296:stats.coins;
-     if(balance<8){clearTimeout(questSpeech286);paragraph.textContent='Même à crédit, Archibald refuse. Il paraît que Marcel a ruiné le système.';paragraph.onclick=null;actions.replaceChildren(close);close.textContent='Au revoir';return}
-     tavernEvent296('beer',preview);end();
-     mapPanel250.querySelector('.barCost303')?.remove();
-     const cost=node250('strong','−8 pièces');cost.className='barCost303';cost.setAttribute('role','status');
-     Object.assign(cost.style,{position:'absolute',left:'50%',top:'44%',transform:'translate(-50%,-50%)',zIndex:'30',pointerEvents:'none',whiteSpace:'nowrap',font:'800 22px/1.2 system-ui,sans-serif',textShadow:'0 2px 3px #241511,0 0 8px #241511'});
-     cost.style.setProperty('color','#ff777c','important');mapPanel250.append(cost);
-     if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof cost.animate==='function')cost.animate([{opacity:1,transform:'translate(-50%,-50%)'},{opacity:1,transform:'translate(-50%,-65%)',offset:.65},{opacity:0,transform:'translate(-50%,-110%)'}],{duration:1800,easing:'ease-out',fill:'forwards'});
-     setTimeout(()=>cost.remove(),1800);
-   });accept.className='questNext285';
-   actions.replaceChildren(close,accept);
+     if(balance<8){paragraph.textContent='Même à crédit, Archibald refuse. Il paraît que Marcel a ruiné le système.';close.textContent='Au revoir';actions.replaceChildren(close);return}
+     tavernEvent296('beer',preview);
+     const cost=node250('strong','−8 pièces');cost.style.setProperty('color','#ff777c','important');cost.style.fontWeight='800';cost.style.whiteSpace='nowrap';
+     paragraph.replaceChildren(document.createTextNode('Parfait ! Merci, ça vous fera 8 pièces. '),cost);
+     paragraph.setAttribute('aria-label','Parfait ! Merci, ça vous fera 8 pièces. Moins 8 pièces.');
+     const thanks=button250('Merci',end);thanks.className='questNext285';actions.replaceChildren(thanks);
+   });accept.className='questNext285';actions.replaceChildren(close,accept);
  }
  function tavernEvent296(kind,preview){const balance=preview?questPreviewPurse296:stats.coins;let delta=0,message='';if(kind==='beer'){if(balance<8)return 'Même à crédit, Archibald refuse. Il paraît que Marcel a ruiné le système.';delta=-8;message='Tu prends la bière… et montes sur le mauvais chalutier. Retour au bar avec trois caisses de harengs ! −8 pièces.'}else{if(balance<5)return 'Callum refuse de jouer : il te manque quelques pièces.';const stake=5+Math.floor(Math.random()*(Math.min(40,balance)-4));delta=Math.random()<.5?stake:-stake;message=delta>0?'Tu remportes la main ! Angus accuse la chaise de tricher. +'+stake+' pièces.':'Tu perds la main. Callum promet de te rendre tes pièces… dans une autre vie. −'+stake+' pièces.'}if(preview)questPreviewPurse296+=delta;else{stats.coins+=delta;w.saveFish();saveResume240(true)}updateHUD92();return message}
  function tavernTalk287(id,preview){
