@@ -4102,7 +4102,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
    const persist=()=>{if(!preview){w.saveFish();saveResume240(true)}};
    const redraw=()=>{persist();renderMap250();renderGear92()};
    const advance=n=>{state.stage=n;redraw()};
-   const targets=[1,0,2],positions=[600,680,755],symbols=['←','↑','→','↓'];
+   const targets=[2,1,0],positions=[600,665,755],symbols=['←','↑','→','↓'];
    const solved=()=>state.turns.every((v,i)=>v===targets[i]);
    const svg=scene.querySelector('svg');
    const ns='http://www.w3.org/2000/svg';
