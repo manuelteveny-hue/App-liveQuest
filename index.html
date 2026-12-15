@@ -3723,13 +3723,19 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
    if(Number.isFinite(b.at)&&b.at>0&&b.at<=now){const steps=Math.floor((now-b.at)/120000);b.level=Math.max(0,b.level-steps);b.at+=steps*120000}else b.at=now;
    return b;
  }
- function barOffer303(b,r=Math.random){
+ function barOffer303(b,balance,r=Math.random){
    const get=id=>barDrinks303.find(d=>d.id===id);
+   if(!Number.isFinite(balance)||balance<3)return {drink:null,stop:true,dialog:barPick303(['Gardez vos dernières pièces, marin. Revenez quand la pêche aura été bonne.','On discutera un peu, mais pas de tournée aujourd’hui. À bientôt !','Pas de souci, marin. Le bar sera toujours là à votre retour.'],r)};
    if(b.level>=5)return {stop:true,dialog:barPick303(['Non, mon ami. Soyez raisonnable, je ne vous sers plus d’alcool ce soir. Un verre d’eau ?','Terminé pour ce soir ! Je préfère vous revoir demain entier. De l’eau, et puis au revoir.','Vous venez de saluer une chaise. On arrête les boissons fortes. Un verre d’eau ?'],r),drink:get('water')};
+   const affordable=barDrinks303.filter(d=>d.price<=balance&&(b.level>=3||!['scam','cork'].includes(d.id)));
    let drink;
    if(!b.count&&!b.lastOffer)drink=get('beer');
    else if(b.level>=3){const roll=r();drink=roll<.27?get('scam'):roll<.44?get('cork'):roll<.63?get('water'):roll<.77?get('tea'):get('rum')}
-   else {const options=barDrinks303.filter(d=>!['scam','cork'].includes(d.id)&&d.id!==(b.lastOffer||b.last));drink=barPick303(options,r)}
+   else {const options=affordable.filter(d=>d.id!==(b.lastOffer||b.last));drink=barPick303(options.length?options:affordable,r)}
+   if(!drink||!affordable.includes(drink)){
+     const paid=affordable.filter(d=>d.price>0),fresh=paid.filter(d=>d.id!==(b.lastOffer||b.last));
+     drink=barPick303(fresh.length?fresh:paid.length?paid:affordable,r);
+   }
    return {drink,stop:false,dialog:barPick303(drink.lines,r)};
  }
  function barBuy303(b,drink,balance,r=Math.random){
@@ -3790,11 +3796,14 @@ phoneData237.muted=!!phoneData237.muted;phoneData237.queue=Array.isArray(phoneDa
      'Belle journée pour naviguer. Enfin, moi je reste ici, j’ai des chaises à surveiller.'
    ];
    const renderOffer=()=>{
-     if(b.lastOffer&&Math.random()<.42){
+     if((preview?questPreviewPurse296:stats.coins)>=3&&b.lastOffer&&Math.random()<.42){
        const options=banter.filter(line=>line!==b.lastBanter);const line=barPick303(options);b.lastBanter=line;
        show('« '+line+' »',0,true);actions.replaceChildren(btn('À bientôt !',end),btn('Autre chose ?',()=>{if(tavernCurrent287())tavernTalk287(id,preview)},true));persist();return;
      }
-     const offer=barOffer303(b);const d=offer.drink;b.lastOffer=d.id;
+     const balance=preview?questPreviewPurse296:stats.coins;
+     const offer=barOffer303(b,balance);const d=offer.drink;
+     if(!d){show('« '+offer.dialog+' »',0,true);actions.replaceChildren(btn('À bientôt !',end));persist();return}
+     b.lastOffer=d.id;
      show('« '+offer.dialog+' »',0,true);
      const refuse=btn('Non merci',()=>{if(busy||!dialog.isConnected||!tavernCurrent287())return;busy=true;end()});
      const accept=btn((d.id==='beer'?'Bière':d.name)+' · '+(d.price?d.price+' pièces':'offert'),()=>choose(d),true);
