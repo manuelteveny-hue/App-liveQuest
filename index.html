@@ -4298,7 +4298,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
   (ad250.boat.lantern?'<g transform="translate('+(photo?'375 209':'315 200')+')"><path d="M-7 -8Q0 -18 7 -8" fill="none" stroke="#765035" stroke-width="2"/><rect x="-8" y="-8" width="16" height="21" rx="3" fill="#98613b" stroke="#543927"/><rect x="-5" y="-4" width="10" height="13" fill="#ffd585"/><path d="M0 -4V9" stroke="#9f7041"/></g>':'');
   if(!ad250.boat.cat)return;
   // Reuse the exact sea cat atlas and poses, including while its raster cache is loading.
-  const ns='http://www.w3.org/2000/svg',cat=document.createElementNS(ns,'g');cat.setAttribute('data-garage-cat326','');cat.setAttribute('transform',photo?'translate(509 229)':'translate(414 242)');cat.dataset.photo=String(photo);cat.dataset.age='0';
+  const ns='http://www.w3.org/2000/svg',cat=document.createElementNS(ns,'g');cat.setAttribute('data-garage-cat326','');cat.setAttribute('transform',photo?'translate(408 161)':'translate(373 181)');cat.dataset.photo=String(photo);cat.dataset.age='0';
   cat.innerHTML='<svg data-garage-cat-viewport326 x="-34" y="-66" width="68" height="68" viewBox="0 0 112 112" overflow="hidden"><image width="896" height="224" preserveAspectRatio="none"/></svg><image data-garage-cat-raster326 x="-34" y="-66" width="68" height="68" preserveAspectRatio="none" display="none"/>';
   cat.querySelector('svg image').setAttribute('href',catAtlas290);overlay.append(cat);garageCatTick326(0);prepareCatFrames290();
  }
@@ -4306,7 +4306,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
   const cat=portVisual251.querySelector('[data-garage-cat326]');if(!cat)return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,age=reduced?0:(Number(cat.dataset.age)||0)+dt,phase=age%15,photo=cat.dataset.photo==='true';
   cat.dataset.age=String(age);const frame=phase<2?8:phase<5?0:phase<6?1:phase<8?6:phase<12?7:phase<13?4:0;
-  const x=(photo?509:414)-12+12*Math.min(1,phase/2),y=photo?229:242;
+  const x=(photo?408:373)-12+12*Math.min(1,phase/2),y=photo?161:181;
   cat.setAttribute('transform','translate('+x.toFixed(2)+' '+y+')');
   if(cat.dataset.frame===String(frame)&&cat.dataset.raster===String(!!catFrames290))return;
   const viewport=cat.querySelector('[data-garage-cat-viewport326]'),raster=cat.querySelector('[data-garage-cat-raster326]');
