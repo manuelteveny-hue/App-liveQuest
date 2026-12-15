@@ -4109,7 +4109,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  // V2.94 — actual cabin roof and the already validated gunwale position.
  const catSurface294=(x,level)=>level===1?-31.4:catRailY289(x)-.35;
  const catRoofMin294=1,catRoofMax294=6;
- const catPoseScale289=[1,1,.94,.99,1,1.02,1.02,1,1.04,1.06,1.04,1.03,1.02,1,.90,.97];
+ const catPoseScale289=[1,1,.88,.99,1,1.02,1.02,1,1.04,1.06,1.04,1.03,1.02,1,1.02,.97];
  function deckCat287(a,tm,night,enabled){
   const visible=enabled&&focused90&&portScene251==='sea'&&!sceneBusy251&&!document.hidden;
   op(a.cat,visible?1:0);op(a.catRailFront289,visible?1:0);if(a.catHit298)a.catHit298.style.pointerEvents=visible?'all':'none';if(visible)prepareCatFrames290();
