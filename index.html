@@ -2875,6 +2875,7 @@ function startMarineEvents62(){
    world.nightEncounter327=()=>active91.some(e=>['ghost','ufo'].includes(e.id));
     world.mysteryActive327=id=>active91.some(e=>e.id===id);
     world.requestFishingMystery280=(id,story=false)=>{
+      if(world.morelTrafficPause418?.())return false;
       if(!['ghost','ufo','nessie','kraken'].includes(id)||(['ghost','ufo'].includes(id)&&root.dataset.phase!=='night'))return false;
       const sc=scenes.find(e=>e[0]===id);if(!sc)return false;
       const previous=active91.find(e=>e.id===id);if(previous&&!story)return true;if(previous)stop91(previous);
@@ -2884,17 +2885,19 @@ function startMarineEvents62(){
       const e=start91([id,story?({ghost:20,ufo:19,nessie:22,kraken:26}[id]):duration90(id,sc[1]),sc[2]]);e.fishBackground=true;e.noJournal=true;e.story327=story;
       if(id==='ghost'){e.y=ghostLane235;e.t=0}sortFishDepth235();drawOne91(e.id,e.t,e.duration,e);return true;
    };
+   world.morelTrafficClear418=()=>active91.every(e=>e.id==='angler');
    function fishingTrafficTick231(dt){
+     const paused418=!!world.morelTrafficPause418?.();
      if(!fishTraffic231){fishTraffic231=true;fishConcurrentBefore231=world.concurrent91;world.concurrent91=true;fishTrafficClock231=0;fishTrafficNext231=5;
        mountFishDepth235();
        for(const e of active91){if(e.id==='angler')continue;e.fishBackground=true;e.noJournal=true;if(shipMap.has(e.id))e.y=undefined}
        for(const e of active91){if(e.id==='angler'||!shipMap.has(e.id))continue;e.y=shipMap.get(e.id).y-18;setFishLane235(e)}
-       while(active91.filter(e=>e.id!=='angler').length<2){const n=active91.length;spawnTraffic231(true,true);if(active91.length===n)break}
+       while(!paused418&&active91.filter(e=>e.id!=='angler').length<2){const n=active91.length;spawnTraffic231(true,true);if(active91.length===n)break}
      }
      fishTrafficClock231+=dt;
      for(const e of [...active91]){if(e.id==='angler')continue;if(e.story327&&!world.fishingSea327?.())continue;e.t+=dt;if(e.t>=e.duration){stop91(e);continue}drawOne91(e.id,e.t,e.duration,e)}
      const count=active91.filter(e=>e.id!=='angler').length,limit=mobile206?2:4;
-     if(count<limit&&(count<1||fishTrafficClock231>=fishTrafficNext231)){spawnTraffic231();fishTrafficNext231=fishTrafficClock231+7+Math.random()*7}
+     if(!paused418&&count<limit&&(count<1||fishTrafficClock231>=fishTrafficNext231)){spawnTraffic231();fishTrafficNext231=fishTrafficClock231+7+Math.random()*7}
      sortFishDepth235();extras.draw('angler',0,122);
    }
    // Resume the very same angler encounter from its current position instead of its idle fishing segment.
@@ -3138,7 +3141,7 @@ function setupExtra82(root,w){
  for(const {base,overlay} of Object.values(lightLayers209)){const display=base.getAttribute('display')||'inline';if(overlay.getAttribute('display')!==display)overlay.setAttribute('display',display);if(overlay.getAttribute('opacity')!==opacity)overlay.setAttribute('opacity',opacity)}
  }
  const poseHtml93=Object.keys(pose93).map((name)=>{const a=poseMetrics93[name];return img93(name,'data-part="pose_'+name+'" class="fisherImage93" x="'+a.x+'" y="'+a.y+'" width="'+a.w+'" height="'+a.h+'" display="'+(name==='wait'?'inline':'none')+'"')}).join('');
- const observeArt402=()=>{const m=poseMetrics93.wait;return '<svg x="'+m.x+'" y="'+m.y+'" width="'+m.w+'" height="'+m.h+'" viewBox="0 0 92 104" overflow="visible"><defs><clipPath id="morelLookBody402"><path d="M0 0H25V21L44 43 79 49 92 42V104H0Z"/></clipPath></defs>'+img93('wait','x="0" y="0" width="92" height="104" clip-path="url(#morelLookBody402)"')+'<g><path d="M25 29Q20 34 22 42L35 53 53 48 60 39 51 30Z" fill="#e9a80a" stroke="#ad750a" stroke-width="1"/><path d="M42 35Q48 42 57 43L63 37 61 24 44 24Z" fill="#be7447"/><path d="M31 13Q34 5 48 5 65 5 73 18L72 30Q69 39 58 41L44 35 38 29 32 28 29 24 34 20Z" fill="#79513a" stroke="#4b352a" stroke-width="1"/><path d="M31 17Q30 9 38 4 51-4 64 3 75 8 77 19L73 26 63 24 54 21 45 21 35 24 28 22Z" fill="#f3e8d7" stroke="#c7b9a7" stroke-width=".8"/><path d="M30 19Q42 13 54 17T75 22L74 28Q63 23 54 24T30 28Z" fill="#e8dccb" stroke="#c7b9a7" stroke-width=".65"/><path d="M37 9Q47 5 58 8M35 14Q46 10 60 13" fill="none" stroke="#fff9ef" stroke-width="1.1" opacity=".8"/><path d="M40 26Q36 23 34 27L36 33 41 35 44 31Z" fill="#e6a16c" stroke="#97603d" stroke-width=".7"/><path d="M39 28l-2 2 3 2" fill="none" stroke="#a86445" stroke-width=".7"/><path d="M44 35Q53 42 63 39L65 36 62 43 52 46 43 42Z" fill="#5b3e31"/><path d="M26 34Q33 41 45 47L54 43 58 49Q47 58 34 53L24 45Z" fill="#f5bc14" stroke="#c58e12" stroke-width=".85"/><path d="M29 40Q35 48 46 50" fill="none" stroke="#ffdb51" stroke-width="1.5"/></g></svg>'};
+ const observeArt402=()=>{const m=poseMetrics93.wait,h=m.h,width=h*36/88;return '<image x="'+(21-width/2)+'" y="'+m.y+'" width="'+width+'" height="'+h+'" style="image-rendering:pixelated" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAABYCAMAAACqPqUQAAAAeFBMVEVaKw3+3Gmsh1+lWhT12aLbmmeYcElfX1z56cfYs4orK0FXQiT8yx7gjQEnFhHIaifkekaFPBc/QDV4e4aBhJQBAQH7rAAOCw/8sgLKeAA1OC4oKS0zNEsZGCotFg3XhQC1ZwEWEhP9qGr747pxNgfplwGPSAWaUwHTr5t5AAAAKHRSTlP///////////////////////////8A////////////////////////MuguPQAABOZJREFUeNp1l4maoyoQhVFcYrbunntDQVAU1/d/wzkFsWNihv6SiPyeKmohaXH7NMhnh8Pg3GMq9oTLfDYcqmGohgP9A0oPGMMQXlWk9lDGCsWQARqGPP8A0W2kYYC1Ihty/qvSD0rzLPyB7RRwKh+yqtpDYpSgsjzLD4cqxWda+RfICXhJ5MaZ0iobsuxQFFlR0QqR9def/qf/JqKcRiGoqiADo2m6QnT4/9r3X31O/xEJ8SNGQWk2sNihWKHSlz0PotJS3hMMSy/yIquyIssoQjVZZvKG6qbpe+fyXIzO2TyvqrxazTWOoW/yDVHfCyckOSccYQfF7+6Iofw7Jym/AfUyJ+F+hHPgnnFiJv8CI0QvRkyw7sagdnsquf4bhfElxSwEjEkXx7MKSCul1Ygr/+VGPO++85w4XM6vVeCBADMc74VXHHmhwmhbQzFOk57HcWZILsvJE5211mctJqYAKQLkNIyp0aAElmUhnSSJasFp5b1zE54W8EirJNFTyC4tZ6JOJcpABvRZK2MWcRM8ax2sXdss0VhdPKQN70ZfwKhOsNvKGX1Kzh2udHJWuKu0aXkBn0qTgLVkXBCBJMsk7iQS1BdvzbBeCwyQSrRU6iQBJxc4LBMIuOAUg8qMNwFl6HSSY6Uz3aqFfZl8pAwGSmXhYCgZgh5isYTdd7xsFrwQJEFhxk9pzRewyt4YipgJCaaVecAnjgzzUpjZdDSH3JE3j4FNwyPYYP8wR4aQgbVUiOXigqKl0yoLwnPbdeNLmyMbHcpj7jroZcH4bGDu7SwgmiWZSfMeVmjy71AHqyzEVh9eLu/n02wILjM1mSg06d0hJicjLjDVcb6Az+bBbCBalB6/2KM2hk3reQfNSD9MxOIOsZ/n3cHaygSVxJA8nzUKeZ7anZLpdNDQyHZ558vS+DcIOzMxQkjNNV7tlIxUMjSgUe3I1YIeFW8+EReTZKzF5sw8dzBv3pRCA+lQb21Mi5qSdnqB0EQlbI3oSm64KRTpGTWxhQA4pc+AWvQDKj2IGuW3EIXzSPARgcU2FHPCJreQQ7vgPAgHCUZoHd1xY26VQu8LvE8Xdpw3YDrQL1DwgR/Vl0uwhex05hV6tFJogQs2mGQa9deqdgtdJp0FiMdFJ9wJHYTb7gnRNLVcbdwyIW2ahWCtVU/Id46uVxw90xTOz+B213L0aat0MXxsRYj967ouNOMG4h2dYS1A7HjLbrN7fhMC4mC2CUgMcw7dqdHob32HU9WHAyiOE+a0q3E6Ng1tRtPYZg9Z3MarIXy18ajrDxC+EI/Hoz0C8ozUTb1vzjpSDFFgmlVq0+YWC0drLZvzTNV7pVu4D1+wa7yRDbMPjvN9Cl/K0fOj/eQTiwUIZm2zGnyBjnVZlnWUstjnHoIjdVlbW6/2got7czWH8xoesJGhz45bij8njohlbY97iJnHw9EeR/a9Csj/pp6YsZQWr1BaFPi1hPfA4DLHKN6VbBxR6VSEYd+h+70s7/f77yN/Tph9gP5sodPpz2P2Ct3vdgvd/wWtdQ3vAL0n+MaQfYHW2Qt03yiRva9+vymVT8jbe5ruoBgB+1vMgN6VKPq93g7Q/XV3UA7EK1SWpw1EpzIy+KDfOD33EaA0zPGHEMgHJCUynG4SnD5HLILgJAqhoJfTl+sonBP+w38ofwGrxA3rLp19ywAAAABJRU5ErkJggg=="/>'};
  const fishStyles93=[
  {body:'M-10 0C-8-3.6 0-5.3 7-1.6L7 1.6C0 5.3-8 3.6-10 0Z',tail:'M6-1.8L12-5.1 11 0 12 5.1 6 1.8Z',back:'M-9-.8Q-4-4.9 1-4.5Q5-4 7-1.6Q-1-2.2-9-.8Z',fin:'M-2-3.7L2-6 4-3.1ZM0 3L4 5 5 2Z',belly:'M-9 .7Q-2 2.4 7 1.3Q2 5-5 3.1Z',col:'#8CB4CC',shade:'#456C88',light:'#F2E9D8',eye:[-6.8,-1.1]},
  {body:'M-10 0C-9-6-3-8 2-7Q8-6 9-1L9 1Q7 7 1 7Q-8 7-10 0Z',tail:'M8-1.6Q11-4 15-6L13 0 15 6Q10 3 8 1.6Z',back:'M-9-1Q-5-7 1-7Q6-6 9-1Q0-3-9-1Z',fin:'M-4-5L0-9 5-5ZM-1 6L4 9 6 5Z',belly:'M-9 1Q0 3 8 1Q5 7-1 7Q-6 5-9 1Z',col:'#C0B37E',shade:'#7B845F',light:'#F5E9CE',eye:[-6.4,-1.8]},
@@ -3676,7 +3679,7 @@ function setupExtra82(root,w){
   for(let i=0;i<w.drops.length;i++){const d=w.drops[i],u=(i-4)/4;d.setAttribute('cx',u*(2+f*14)*strength);d.setAttribute('cy',-Math.sin(f*Math.PI)*(3+(1-Math.abs(u))*6)*strength);d.setAttribute('opacity',String(1-f))}
  }
  function morelClearBag400(){morelBag400?.remove();morelBag400=null}
- function morelClearScene400(){morelScene400?.layer.remove();morelScene400=null}
+ function morelClearScene400(){morelScene400?.layer.remove();morelScene400=null;morelPending418=false}
  function morelBagReady400(){const row=morelRows399[morelStep399()];if(row?.[4]!=='cash'||!morelEligible399(row))return false;const p=morelState399();return !!p.sunk400&&!p.found.cash}
  function morelSceneNeed400(row,p){if(!row)return '';if(row[4]==='reward'){if(!p.rescueSeen404)return 'rescue';if(!p.customsSeen403)return 'customs';}if(row[4]==='cargo'&&!p.cargoSeen400)return 'cargo';if(row[4]==='container'&&!p.floatSeen400)return 'float';if(row[4]==='cash'&&!p.found.cash){if(!p.floatSeen400)return 'float';if(!p.sunk400)return 'sink'}return ''}
  function morelBeginScene400(kind,p){
@@ -3779,15 +3782,23 @@ function setupExtra82(root,w){
   else{p.floatSeen400=true;p.sunk400=true;say90('Le conteneur MC-47 a disparu sous les vagues.');if(morelBagReady400()&&!focusResolved90&&['cast','wait'].includes(game92.phase))biteAt90=focusClock90+1.8;}
   w.saveFish();phoneGap239=0;phoneDelay239=kind==='sink'?12:1.8;
  }
+ let morelPending418=false;
+ w.morelTrafficPause418=()=>morelPending418||!!morelScene400;
  function morelVisualTick399(dt){
   const atSea=focused90&&portScene251==='sea'&&!sceneBusy251&&!document.hidden&&mapPanel250.hidden&&questChart305.hidden;
-  if(!atSea){if(morelScene400)morelScene400.layer.setAttribute('visibility','hidden');if(morelBag400)morelBag400.setAttribute('visibility','hidden');return false}
+  if(!atSea){morelPending418=false;if(morelScene400)morelScene400.layer.setAttribute('visibility','hidden');if(morelBag400)morelBag400.setAttribute('visibility','hidden');return false}
   const p=morelState399(),row=morelRows399[morelStep399()];
   if(morelScene400&&morelScene400.owner!==p)morelClearScene400();
-  if(morelScene400){const c=morelScene400;c.layer.removeAttribute('visibility');c.t+=Math.max(0,Math.min(.15,dt));morelDrawScene400(c,c.t);if(c.t>=c.duration)morelEndScene400(c);return true}
+  if(morelScene400){morelPending418=false;const c=morelScene400;c.layer.removeAttribute('visibility');c.t+=Math.max(0,Math.min(.15,dt));morelDrawScene400(c,c.t);if(c.t>=c.duration)morelEndScene400(c);return true}
   if(morelEligible399(row)&&!phoneIncoming236&&phoneDialog236.hidden&&game92.phase==='wait'){
-   const need=morelSceneNeed400(row,p);if(need){morelBeginScene400(need,p);return true}
+   const need=morelSceneNeed400(row,p);if(need){
+    if(!morelPending418){morelPending418=true;say90('Théo attend que les derniers navires s’éloignent…')}
+    if(w.morelTrafficClear418&&!w.morelTrafficClear418())return true;
+    if(fishSolar209&&(root.dataset.phase!=='night'||fishSolar209.elapsed<170||fishSolar209.elapsed>270)){fishSolar209.elapsed=220;fishSolar209.last=performance.now();fishSolar209.paint=-1;updateCoast();paintCycle209()}
+    morelBeginScene400(need,p);morelPending418=false;return true
+   }
   }
+  morelPending418=false;
   if(morelBagReady400()){
    if(!morelBag400){morelBag400=morelNode400('g',{'data-morel-floating-bag400':'','pointer-events':'none'},morelFleet400());morelBag400.innerHTML=morelBagArt400()}
    morelBag400.removeAttribute('visibility');const v=morelViewport400(),t=performance.now()/1000,sc=Math.max(.36,Math.min(.72,v.w*.0035));morelBag400.setAttribute('transform','translate('+(v.x+v.w*.64+Math.sin(t*.6)*.8)+' '+(116+Math.sin(t*1.8)*.6)+') rotate('+Math.sin(t)*5+') scale('+sc+')');
@@ -5169,7 +5180,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  function startFishingSolar209(){const now=new Date(),{rise,set}=parisSolar(now),b=coastSchedule53(rise,set),phase=root.dataset.scene||'day',i=Math.max(0,coastPhases.indexOf(phase)),m=lerp25(b[i],b[i+1],.5),offset=m<b[4]?150*(m-b[0])/(b[4]-b[0]):150+150*(m-b[4])/(b[8]-b[4]);solarStop79();fishSolar209={elapsed:offset,last:performance.now(),paint:-1};updateCoast();paintCycle209()}
  function stopFishingSolar209(){fishSolar209=null}
  function paintCycle209(){if(!fishSolar209)return;const t=fishSolar209.elapsed%300,remaining=Math.ceil(t<150?150-t:300-t),time=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');cycleLabel209.textContent=(t<150?'Journée':'Nuit')+' · '+time+' avant '+(t<150?'la nuit':'le jour')}
- function tickFishingSolar209(speed=1){if(!fishSolar209)return;const now=performance.now(),f=fishSolar209;const incoming=phoneIncoming236?.who==='hippie'&&(phoneIncoming236.mystery326||lunaKind326(phoneIncoming236.text)),locked=portScene251==='sea'&&((secretWait250>0&&['ghost','ufo'].includes(ad250.mysteryKind320))||w.nightEncounter327?.()||['ghost','ufo'].includes(incoming)&&root.dataset.phase==='night');if(locked){if(root.dataset.phase!=='night'||f.elapsed<154||f.elapsed>294){f.elapsed=220;f.paint=-1}}else f.elapsed=(f.elapsed+Math.min(1,Math.max(0,(now-f.last)/1000))*speed)%300;f.last=now;const frame=Math.floor(f.elapsed*(speed<1?10:fishMobile240?1:2));if(frame!==f.paint){f.paint=frame;updateCoast();paintCycle209()}}
+ function tickFishingSolar209(speed=1){if(!fishSolar209)return;const now=performance.now(),f=fishSolar209;const incoming=phoneIncoming236?.who==='hippie'&&(phoneIncoming236.mystery326||lunaKind326(phoneIncoming236.text)),locked=portScene251==='sea'&&(!!morelScene400||(secretWait250>0&&['ghost','ufo'].includes(ad250.mysteryKind320))||w.nightEncounter327?.()||['ghost','ufo'].includes(incoming)&&root.dataset.phase==='night');if(locked){if(root.dataset.phase!=='night'||f.elapsed<154||f.elapsed>294){f.elapsed=220;f.paint=-1}}else f.elapsed=(f.elapsed+Math.min(1,Math.max(0,(now-f.last)/1000))*speed)%300;f.last=now;const frame=Math.floor(f.elapsed*(speed<1?10:fishMobile240?1:2));if(frame!==f.paint){f.paint=frame;updateCoast();paintCycle209()}}
  function resetCast90(){const rodReady412=ad250.contest||ensureRod406();gull250=null;recastQueued94=false;fish={press:false,age:0,finish:0,result:null,limit:4,ready:false,position:focusX90};focusClock90=0;biteAt90=((4.0+1.5+Math.random()*5)*(1-gearBonus92('lure'))*(ad250.boat.engine?.9:1))*(stats.equipped.rod==='rod1' ? .88 : stats.equipped.rod==='rod2' ? .92 : 1);game92={phase:'cast',bite:0,window:1.65*(1+gearBonus92('hook'))*(stats.equipped.rod==='rod3'?1.15:1),progress:0,taps:0,target:0,elapsed:0,deadline:0,index:0,lastTap:-1,boot:false};game92.rod406=stats.equipped.rod;selectCatch92();biteAt90=Math.max(3.2,biteAt90);game92.baitBase409=biteAt90;if(morelBagReady400())biteAt90=2.2;else if(!ad250.contest&&portScene251==='sea'&&tab92==='inventory'&&rodReady412){const used=loadBait412();if(used)biteAt90=Math.max(3.2,biteAt90*baitMultiplier409(used));}if(phoneData237.tip){game92.tip250=true;phoneData237.tip=false;if(game92.boot||rank94(game92.index)<2){const previous={index:game92.index,boot:game92.boot};selectCatch92();if(game92.boot||rank94(game92.index)<rank94(previous.index)){game92.index=previous.index;game92.boot=previous.boot}}w.saveFish()}focusResolved90=false;reward90.hidden=true;again90.disabled=true;say90(game92.bait402?'Appât sur la ligne : '+bait402.find(b=>b[0]===game92.bait402)[1]+' · attente réduite.':'Le pêcheur prépare sa canne…');updateHUD92();if(!phone236.hidden)phoneRoll237('cast');saveResume240(true)}
  function enter90(resume=null){if(focused90||active!=='angler')return false;focused90=true;resumeHold240=0;startFishingSolar209();focusX90=Math.max(16,Math.min(367,Number.isFinite(resume?.x)?resume.x:fish.position||270));panel90.hidden=false;mapButton250.hidden=false;resize90(true);phoneStart236();if(Number.isFinite(resume?.solar)){fishSolar209.elapsed=((resume.solar%300)+300)%300;fishSolar209.paint=-1;updateCoast();paintCycle209()}if(!restoreResume240(resume))resetCast90();const screenW=Math.max(1,land.clientWidth),screenH=Math.min(440,Math.max(280,innerHeight*.48)),ratio=screenW/screenH,width=Math.min(480,Math.max(128,96*ratio)),height=width/ratio,left=Math.max(0,Math.min(480-width,focusX90+52-width/2)),top=152-height;zoom90([left,top,width,height].join(' '));land.setAttribute('aria-label','Appuyer quand le flotteur plonge');renderGear92();saveResume240(true);root.scrollIntoView({block:'start',behavior:resume||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return true}
  function exit90(depart=false){if(!focused90)return;const departureX=focusX90;morelClearScene400();morelClearBag400();clearResume240();resumeHold240=0;recastQueued94=false;focused90=false;closeBait409();baitToggle409.hidden=true;if(['garage','contest','shop','adventure','records','house'].includes(tab92))tab92='inventory';housePreview284=false;setPortScene251('sea',true);mapButton250.hidden=true;mapPanel250.hidden=true;gull250=null;secret250=null;phoneStop236();stopFishingSolar209();fish.press=false;fish.finish=0;fish.ready=false;fish.result=null;focusResolved90=false;panel90.hidden=true;resize90(false);zoom90(originalView);updateCoast();land.setAttribute('aria-label','Changer l’heure du paysage');if(depart){if(fishingDirect207){try{sessionStorage.setItem('livequest-angler-departure247',JSON.stringify({x:departureX,at:Date.now()}))}catch{}}else w.resumeAngler247?.(departureX)}}
@@ -5255,7 +5266,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  else if(id==='angler'){
  const x=focused90?focusX90:t>=100&&anglerDeparture247!==null?L(anglerDeparture247,-80,E(C((t-100)/22))):t<24?L(580,270,E(t/24)):t>100?L(270,-80,E((t-100)/22)):270;
  fish.position=x;
- const scene402=focused90&&portScene251==='sea'&&morelScene400?morelScene400:null,look402=scene402?morelEase400(scene402.t/.85)*morelEase400((scene402.duration-scene402.t)/.85):0;
+ const scene402=focused90&&portScene251==='sea'&&morelScene400?morelScene400:null,look402=scene402?1:0;
  const clock=focused90?focusClock90:t-24,tm=focused90?focusMotion90+(scene402?.t||0):t,phase=focused90?game92.phase:(clock<3.2?'cast':'wait'),ready=phase==='bite',fighting=phase==='fight',resolved=focused90&&phase==='result',success=resolved&&(fish.result==='boot'||(fish.result&&typeof fish.result==='object'));
  fish.ready=ready;
  const q=resolved?C(1-fish.finish/3.8):0,empty=resolved&&fish.result==='empty',retrieve=resolved?E(q/.25):0;
@@ -5273,7 +5284,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  const progress=fighting?C(game92.progress/Math.max(1,game92.target)):0,pulse=fighting?Math.max(0,1-(game92.elapsed-game92.lastTap)*7):0;
  tr(p.boat,0,0);tr(p.vessel,0,Math.sin(tm*1.3)*.20,1,Math.sin(tm*.65)*.23);
  const pm=poseMetrics93[pose],breath=pose==='sleep'?Math.sin(tm*1.45)*.13:Math.sin(tm*2.15)*.08;
- tr(p.person,0,breath);op(p.person,1-look402);p.observe402.setAttribute('display',look402>0?'inline':'none');op(p.observe402,look402);tr(p.observe402,0,breath);p.observe402.style.filter='brightness(var(--personLight94,1)) saturate(var(--saturation94,1)) sepia(var(--warm94,0))';
+ tr(p.person,0,breath);op(p.rodAssembly,1-look402);op(p.person,1-look402);p.observe402.setAttribute('display',look402>0?'inline':'none');op(p.observe402,look402);tr(p.observe402,0,breath);p.observe402.style.filter='brightness(var(--personLight94,1)) saturate(var(--saturation94,1)) sepia(var(--warm94,0))';
  const hx=pm.gx,hy=pm.gy+breath,windup=phase==='cast'?E(clock/.8)*(1-E((clock-.85)/.62)):0;
  const strain=fighting?C(.78-.63*progress+.09*Math.sin(tm*8.3)+pulse*.16):ready?.45:resolved&&pose==='lift'?.24:.08;
  const caught=pose==='caught',cast=phase==='cast'?E((clock-.9)/2.3):1;
