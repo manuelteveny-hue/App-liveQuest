@@ -152,11 +152,14 @@ const lerp=(a,b,u)=>a+(b-a)*clamp(u);
 const show=(el,yes)=>{const v=yes?'inline':'none';if(el.getAttribute('display')!==v)el.setAttribute('display',v)};
 const set=(el,v)=>{if(el.getAttribute('transform')!==v)el.setAttribute('transform',v)};
 const rotate=(el,deg,x,y)=>{if(el)set(el,'rotate('+deg+' '+x+' '+y+')')};
-let serial=0,greetings=0,departureHandler=null;
+let serial=0,greetings=0,departureHandler=null,activityHandler432=null;
+// Test playback is local to the mounted scene; never touches saved progress.
+const clips432={tea:[true,12,21],read:[true,25,35],repair:[true,27,35],shore:[true,56,68],sit:[false,12,24],water:[false,36,43],weed:[false,36,43],lean:[false,12,16],talk:[false,18,24],walk:[false,44,55],skip:[false,56,75],return:[false,84,96]};
+window.houseActivity432=id=>activityHandler432?activityHandler432(id):false;
 window.houseDepart362=done=>departureHandler?departureHandler(done):false;
 function activate(id,arrive,celebration){
  const root=document.querySelector('[data-house-life358="'+id+'"]');if(!root)return;
- const q=s=>root.querySelector(s),svg=root.ownerSVGElement;
+ const selectors432=new Map(),q=s=>{if(!selectors432.has(s))selectors432.set(s,root.querySelector(s));return selectors432.get(s)},svg=root.ownerSVGElement;
  const indoor=q('[data-indoor358]'),outdoor=q('[data-outdoor358]'),ground=q('[data-ground360]'),w=q('[data-actor358="wife"]'),t=q('[data-actor358="theo"]'),po=q('[data-pair358="outside"]'),pi=q('[data-pair358="inside"]');
  const pairOutsideClip=q('#housePairOutside359 rect'),pairInsideClip=q('#housePairInside359 rect');
  po.setAttribute('clip-path','url(#housePairOutside359)');pi.setAttribute('clip-path','url(#housePairInside359)');
@@ -170,6 +173,15 @@ function activate(id,arrive,celebration){
  const arrivalMode369=!arrive?'none':Math.random()<.5?'door':arrivalNight369?'inside':Math.random()<.5?'garden':'sit';
  const arrivalWelcome369=arrivalMode369==='garden'?welcomeGarden369:arrivalMode369==='sit'?welcomeSit369:welcome;
  let departure=null,lastTheo=null,lastWife=null,nightMode=null,nightStart=0,nightTracks=null,dayStart=arrive?13.8:0;
+ let manual432=null,skipArrival432=false,virtual432=0,lastReal432=performance.now();
+ function playActivity432(id){
+  if(!root.isConnected||departure)return false;
+  if(id!=='auto'&&!Object.prototype.hasOwnProperty.call(clips432,id))return false;
+  skipArrival432=true;nightMode=null;nightTracks=null;dayStart=virtual432;
+  manual432=id==='auto'?null:{clip:clips432[id],start:virtual432};
+  return true;
+ }
+ activityHandler432=playActivity432;
  const hearts=q('[data-hearts364]'),doorGlow=q('[data-door-glow365]');
   let doorLevel=0,lastLightFrame=performance.now();
   const lightNight=()=>clamp(Number(svg?.dataset.homeGlow365)||0);
@@ -187,7 +199,7 @@ function activate(id,arrive,celebration){
   if(origin.inside){add(333,264,true);add(333,264,false)}
   else if(origin.y>274){add(205,340,false);for(const [x,y] of [[215,326],[225,314],[235,302],[245,290],[255,278],[263,266]])add(x,y,false)}
   add(590,264,false);add(651,264,false);
-  const now=performance.now(),sceneAge=(now-start)/1000;
+  const now=performance.now(),sceneAge=skipArrival432?13.8:virtual432;
   const boardAt=Math.max(elapsed,arrive?4.5-sceneAge:0);
   departure={now,points,boardAt,end:boardAt+1.65,wife:{...wife,pose:wife.pose==='sit'?'sit':'idle'},done,completed:false};
   return true;
@@ -205,17 +217,21 @@ function activate(id,arrive,celebration){
   boat.setAttribute('transform',dir<0?'translate('+boatW+' 0) scale(-1 1)':'');
   if(wake){wake.style.animation='none';wake.style.opacity=String(wakeOpacity);set(wake,dir<0?'translate(-85 0)':'translate(70 0)')}
  }
+ const actorCache432=new WeakMap();
  function drawActor(el,person,s,sec){
+  let cache=actorCache432.get(el);if(!cache){cache=new Map();actorCache432.set(el,cache)}
+  const part=k=>{if(!cache.has(k))cache.set(k,el.querySelector(k));return cache.get(k)};
+  if(!cache.has('poses'))cache.set('poses',[...el.querySelectorAll('[data-pose]')]);
   if(s.pose!=='hidden'){if(person==='theo')lastTheo={...s};else lastWife={...s}}
   if(s.pose==='hidden'){show(el,false);return}show(el,true);
   const parent=s.inside?indoor:s.y>274?ground:outdoor;if(el.parentNode!==parent)parent.appendChild(el);
   set(el,'translate('+s.x+' '+s.y+')');lightActor(el,s.x,s.y,s.inside);
-  const face=el.querySelector('[data-face]'),running=s.pose==='run',walk=s.pose==='walk'||running,step=walk&&!reduced?Math.sin(sec*Math.PI*2*(running?3.5:person==='theo'?2.15:1.75)):0;
+  const face=part('[data-face]'),running=s.pose==='run',walk=s.pose==='walk'||running,step=walk&&!reduced?Math.sin(sec*Math.PI*2*(running?3.5:person==='theo'?2.15:1.75)):0;
   const dir=person==='wife'?(s.pose==='walk'||s.pose==='idle'||s.pose==='watch'||s.pose==='throw'||s.pose==='tea'||s.pose==='read'?-s.dir:s.dir):s.dir;
-  el.querySelector('[data-shadow]').setAttribute('opacity',s.inside?'0':'1');
-  for(const p of el.querySelectorAll('[data-pose]'))show(p,p.getAttribute('data-pose')===(running?'walk':s.pose));
+  const shadow=part('[data-shadow]'),shadowOpacity=s.inside?'0':'1';if(shadow.getAttribute('opacity')!==shadowOpacity)shadow.setAttribute('opacity',shadowOpacity);
+  for(const p of cache.get('poses'))show(p,p.getAttribute('data-pose')===(running?'walk':s.pose));
   set(face,'scale('+dir+' 1) translate(0 '+(-Math.abs(step)*(running?3:1))+') rotate('+(running?9+step*2:step*.65)+' 0 -3)');
-  const upper=el.querySelector('[data-pose="'+s.pose+'"] [data-upper360]'),swing=el.querySelector('[data-pose="'+s.pose+'"] [data-swing360]');
+  const upper=part('[data-pose="'+s.pose+'"] [data-upper360]'),swing=part('[data-pose="'+s.pose+'"] [data-swing360]');
   let tilt=0;
   if(s.pose==='weed')tilt=48+Math.sin(sec*3.1)*12;
   if(s.pose==='lean')tilt=10+Math.sin(sec*1.6)*1.3;
@@ -226,9 +242,9 @@ function activate(id,arrive,celebration){
   if(s.pose==='throw'){const phase=Math.max(0,Math.min(1,(sec-(s.t||0))/1.1));tilt=8*Math.sin(phase*Math.PI*2);rotate(swing,-48*Math.sin(phase*Math.PI),10,-60)}
   rotate(upper,reduced?0:tilt,0,-34);
   const pivot=person==='wife'?-26:-33;
-  rotate(el.querySelector('[data-leg="left"]'),step*(running?22:13),-5,pivot);
-  rotate(el.querySelector('[data-leg="right"]'),-step*(running?22:13),5,pivot);
-  const pour=el.querySelector('[data-pour]'),drops=el.querySelector('[data-drops]');
+  rotate(part('[data-leg="left"]'),step*(running?22:13),-5,pivot);
+  rotate(part('[data-leg="right"]'),-step*(running?22:13),5,pivot);
+  const pour=part('[data-pour]'),drops=part('[data-drops]');
   if(pour)rotate(pour,reduced?0:Math.sin(sec*2.5)*1.5,0,-30);
   if(drops){set(drops,'translate(0 '+((sec*18)%8)+')');drops.setAttribute('opacity',String(1-(sec*2%1)*.7))}
  }
@@ -286,15 +302,15 @@ function activate(id,arrive,celebration){
 const start=performance.now();let lastPaint397=-Infinity;
   const coast=svg?.closest('#coastWidget');
   function frame(now){
-   if(!root.isConnected){if(departureHandler===startDeparture)departureHandler=null;return}
-   if(document.hidden||(!departure&&coast?.classList.contains('paused'))){setTimeout(()=>requestAnimationFrame(frame),200);return}
+   if(!root.isConnected){if(departureHandler===startDeparture)departureHandler=null;if(activityHandler432===playActivity432)activityHandler432=null;return}
+   if(document.hidden||(!departure&&coast?.classList.contains('paused'))){lastReal432=now;setTimeout(()=>requestAnimationFrame(frame),200);return}
    if(!reduced&&now-lastPaint397<30){requestAnimationFrame(frame);return}
-   lastPaint397=now;lightDoor(now);
+   lastPaint397=now;virtual432+=Math.min(reduced?1:.12,Math.max(0,(now-lastReal432)/1000));lastReal432=now;lightDoor(now);
   if(departure){
    const d=departure,age=(now-d.now)/1000;show(hearts,false);show(po,false);show(pi,false);show(q('[data-skip360]'),false);show(q('[data-weeds360]'),false);
    drawActor(w,'wife',d.wife,age);
    if(age<d.boardAt){
-    drawBoat((now-start)/1000);
+    drawBoat(skipArrival432?13.8:virtual432);
     const pos=sample(d.points,age);if(age>=d.points[d.points.length-1].t)pos.pose='idle';
     drawActor(t,'theo',pos,age);
    }else{
@@ -307,16 +323,25 @@ const start=performance.now();let lastPaint397=-Infinity;
    if(age>=d.end){if(!d.completed){d.completed=true;d.done()}return}
    requestAnimationFrame(frame);return;
   }
-  const sec=(now-start)/1000+(reduced&&arrive?13.8:0);drawBoat(sec);
-  if(arrive&&arrivalMode369==='inside'&&sec<13.8){
+  const sec=virtual432+(reduced&&arrive?13.8:0);drawBoat(skipArrival432?Math.max(sec,13.8):sec);
+   if(manual432){
+    const [alternate,from,to]=manual432.clip,tt=from+Math.max(0,virtual432-manual432.start);
+    show(po,false);show(pi,false);show(hearts,false);
+    drawActor(w,'wife',sample(alternate?wifeDay394:room,Math.min(tt,to)),tt);
+    drawActor(t,'theo',sample(alternate?theoDay394:theoRoom360,Math.min(tt,to)),tt);
+    if(alternate){show(q('[data-skip360]'),false);show(q('[data-weeds360]'),false)}else drawHomeFx360(tt);
+    sortGround364();
+    if(tt>=to){manual432=null;dayStart=sec;nightMode=null;window.dispatchEvent(new CustomEvent('houseactivity432end'))}
+   }
+  else if(arrive&&!skipArrival432&&arrivalMode369==='inside'&&sec<13.8){
    show(hearts,false);show(po,false);show(pi,false);
    // She is already indoors and does not see him arrive; he walks through the door alone.
    const wifeState=key(sec,250,264,true,'idle',1);
    if(sec<8.5){show(w,false);lastWife=wifeState}else drawActor(w,'wife',wifeState,sec);
    drawActor(t,'theo',sample(returningInside369,sec),sec);
   }
-  else if(arrive&&sec<7.5){show(hearts,false);drawActor(w,'wife',sample(arrivalWelcome369,sec),sec);drawActor(t,'theo',sample(returning,sec),sec);show(po,false);show(pi,false)}
-  else if(arrive&&sec<13.8){
+  else if(arrive&&!skipArrival432&&sec<7.5){show(hearts,false);drawActor(w,'wife',sample(arrivalWelcome369,sec),sec);drawActor(t,'theo',sample(returning,sec),sec);show(po,false);show(pi,false)}
+  else if(arrive&&!skipArrival432&&sec<13.8){
    show(w,false);show(t,false);
    const pose=sec<9.3?'hug':sec<10.5?celebration:'hands';
    const x=sec<10.5?356:sec<12.35?lerp(356,333,(sec-10.5)/1.85):lerp(333,260,(sec-12.35)/1.45);
