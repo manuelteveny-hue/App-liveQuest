@@ -20,20 +20,20 @@
 @media(prefers-reduced-motion:reduce){.cruiseArt437 canvas{animation:none}}
 
 /* V442 — use the existing treasure-adventure viewport, not a modal. */
-#coastWidget.fishFocus90[data-cruise442="true"] .coastFrame90 #landscapeToggle{visibility:hidden!important;height:auto!important;min-height:0!important;max-height:485px!important;aspect-ratio:1/1!important;width:100%!important;box-sizing:border-box}
+#coastWidget.fishFocus90[data-cruise442="true"] .coastFrame90 #landscapeToggle{display:none!important}
 #coastWidget[data-cruise442="true"] .coastFrame90>:not(#landscapeToggle):not(.cruiseScene442){display:none!important}
 #coastWidget[data-cruise442="true"] .fishPanel90>:not(.cruiseControls442){display:none!important}
 #coastWidget[data-cruise442="true"] .fishPanel90{background:#183438;border-color:#487b76;color:#e5efdf;opacity:1;padding:12px}
-#coastWidget[data-cruiseCut442="true"] .fishPanel90{display:none!important}
-#coastWidget .fishMap250.cruiseScene442{position:absolute;inset:0;width:100%;height:100%;z-index:35;box-sizing:border-box;padding:10px;display:flex;flex-direction:column;gap:7px;overflow:hidden;isolation:isolate;background:#19393d;border:1px solid #628c80;border-radius:12px;box-shadow:inset 0 0 0 2px #365b58;color:#e2eee3;font-family:inherit}
+#coastWidget[data-cruise-cut442="true"] .fishPanel90{display:none!important}
+#coastWidget .fishMap250.cruiseScene442{position:relative;inset:auto;width:100%;height:auto;z-index:35;box-sizing:border-box;padding:10px;display:flex;flex-direction:column;gap:7px;overflow:hidden;isolation:isolate;background:#19393d;border:1px solid #628c80;border-radius:12px;box-shadow:inset 0 0 0 2px #365b58;color:#e2eee3;font-family:inherit}
 #coastWidget .cruiseScene442 .cruiseHead437{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px;padding:0 1px;background:none}
 #coastWidget .cruiseScene442 .cruiseHead437 div{min-width:100px;flex:1}
 #coastWidget .cruiseScene442 .cruiseHead437 small{font:700 9px/1.2 system-ui,sans-serif;letter-spacing:.07em;color:#b9d6bd;margin-bottom:3px;opacity:1}
 #coastWidget .cruiseScene442 .cruiseHead437 h2{font:700 clamp(15px,4vw,19px)/1.15 system-ui,sans-serif;color:#f4dfbc}
 #coastWidget .cruiseScene442 .cruiseDay437{padding:4px 6px;font-size:10px;background:#29483f;border:1px solid #638478;color:#dce9d8}
 #coastWidget .cruiseScene442 .cruiseSmall437{min-height:30px;font:650 10px/1.2 system-ui,sans-serif;padding:4px 6px;background:#29483f;color:#e2eee3;border:1px solid #638478;border-radius:5px}
-#coastWidget .cruiseScene442 .cruiseArt437{flex:1 1 0;min-height:0;max-height:none;display:grid;place-items:center;overflow:hidden;border:0;border-radius:7px;background:#446f83;line-height:0}
-#coastWidget .cruiseScene442 .cruiseArt437 canvas{width:100%;height:100%;max-height:none;object-fit:contain;display:block;image-rendering:pixelated}
+#coastWidget .cruiseScene442 .cruiseArt437{flex:0 0 auto;min-height:0;max-height:none;aspect-ratio:2/1;display:grid;place-items:center;overflow:hidden;border:0;border-radius:7px;background:#446f83;line-height:0}
+#coastWidget .cruiseScene442 .cruiseArt437 canvas{width:100%;height:auto;max-height:none;object-fit:contain;display:block;image-rendering:pixelated}
 #coastWidget .cruiseScene442 .cruiseNarration442{display:flex;flex:0 0 auto;height:auto;min-height:0;max-height:82px;padding:8px 10px;gap:0;overflow:auto;background:#29483fee;border:1px solid #638478;border-radius:5px}
 #coastWidget .cruiseScene442 .cruiseNarration442 p{margin:3px 0 0;flex:auto;overflow:visible;font:12px/1.35 system-ui,sans-serif}
 #coastWidget .cruiseScene442>.cruisePrimary437{width:100%;max-width:none;min-height:37px;align-self:stretch;border:1px solid #6f9c8a;background:#527d68;color:#fff3d4;font:700 12px/1.2 system-ui,sans-serif;border-radius:5px;padding:7px 10px}
