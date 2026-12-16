@@ -36,13 +36,13 @@ let ctx,master,mix,button,timer=0,next=0,measure=0,active=false,resuming=false,s
 const voices=new Set();
 function focused(){return document.body?.classList.contains('fishingOnly207')===true}
 function phoneBusy(){const p=document.querySelector('#coastWidget .fishPhone236'),d=p?.querySelector('.fishPhoneDialog236');return !!(p&&!p.hidden&&(p.dataset.ringing==='true'||(d&&!d.hidden)))}
-function target(){return !enabled||!focused()||document.hidden?0:phoneBusy()?.09:.38}
+function target(){return !enabled||!focused()||document.hidden?0:phoneBusy() ? .09 : .38}
 function setLevel(v){if(!ctx||!master||v===lastGain)return;lastGain=v;const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(v,t,.22)}
 function voice(midi,time,duration,volume,kind){
  const f=440*Math.pow(2,(midi-69)/12),g=ctx.createGain(),pad=kind==='pad';
- const attack=pad?.48:.025,release=pad?.7:.55,end=time+duration+release;
+ const attack=pad ? .48:.025,release=pad ? .7:.55,end=time+duration+release;
  g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(volume,time+attack);
- g.gain.exponentialRampToValueAtTime(volume*(pad?.72:.27),time+Math.max(attack+.015,duration));
+ g.gain.exponentialRampToValueAtTime(volume*(pad ? .72:.27),time+Math.max(attack+.015,duration));
  g.gain.exponentialRampToValueAtTime(.0001,end);g.connect(mix);
  const partials=pad?[[1,1],[2,.10]]:kind==='lead'?[[1,1],[2,.22],[3,.055]]:[[1,1],[2,.12]];
  const group={g,oscs:[]};voices.add(group);
@@ -61,7 +61,7 @@ function init(){if(ctx)return;ctx=new Audio();master=ctx.createGain();mix=ctx.cr
 function updateButton(){
  const head=document.querySelector('#coastWidget .fishHead90'),exit=head?.querySelector('[data-fish-action="exit"]');
  if(!head||!exit)return;
- if(!button||!button.isConnected){button=document.createElement('button');button.type='button';button.className='fishMusic422';button.style.cssText='flex:0 0 auto;min-width:36px;min-height:36px;padding:5px 8px;font-size:15px;line-height:1;opacity:.82;background:#253d50;color:#d0e8f2;border:1px solid #527c90;border-radius:10px';button.addEventListener('click',e=>{e.stopPropagation();enabled=!enabled;try{localStorage.setItem(key,enabled?'on':'off')}catch{}if(enabled)unlock();sync()});exit.before(button)}
+ if(!button||!button.isConnected){button=document.createElement('button');button.type='button';button.className='fishMusic422';button.style.cssText='flex:0 0 auto;min-width:36px;min-height:36px;padding:5px 8px;font-size:15px;line-height:1;opacity:.82;background:#253d50;color:#d0e8f2;border:1px solid #527c90;border-radius:10px';button.addEventListener('click',e=>{e.stopPropagation();enabled=!enabled;try{localStorage.setItem(key,enabled?'on':'off')}catch{}if(enabled)unlock(true);sync()});exit.before(button)}
  const label=enabled?'Couper la musique':'Activer la musique';if(button.getAttribute('aria-label')!==label){button.textContent=enabled?'♫':'♫̸';button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(enabled));button.title=label}
 }
 function schedule(){if(!ctx||ctx.state!=='running'||!active)return;const now=ctx.currentTime;if(next<now+.015)next=now+.06;while(next<now+.2){playBar(measure,next);measure=(measure+1)%chords.length;next+=bar}}
@@ -71,14 +71,14 @@ function sync(){
  if(!should){setLevel(0);if(active){active=false;next=0;clearTimeout(timer);timer=setTimeout(()=>{if(!enabled||!focused()||document.hidden){clearVoices();if(ctx.state==='running'){suspending=true;ctx.suspend().catch(()=>{}).finally(()=>{suspending=false;if(enabled&&focused()&&!document.hidden)unlock()})}}},700)}return}
  clearTimeout(timer);
  if(ctx.state!=='running'){if(!resuming&&!suspending&&ctx.state==='suspended')unlock();return}
- if(!active){active=true;next=ctx.currentTime+.09}
+ if(!active){clearVoices();active=true;next=ctx.currentTime+.09}
  setLevel(target());schedule();
 }
-function unlock(){
- if(!enabled||!focused()||document.hidden||resuming||suspending)return;
+function unlock(fromGesture=false){
+ if(!enabled||!focused()||document.hidden||(resuming&&!fromGesture)||suspending)return;
  try{init();if(ctx.state==='running'){sync();return}resuming=true;ctx.resume().then(()=>{resuming=false;sync()}).catch(()=>{resuming=false})}catch{resuming=false}
 }
-function gesture(){if(enabled&&focused()&&!document.hidden)unlock()}
+function gesture(){if(enabled&&focused()&&!document.hidden)unlock(true)}
 document.addEventListener('pointerdown',gesture,{capture:true,passive:true});
 document.addEventListener('pointerup',gesture,{capture:true,passive:true});
 document.addEventListener('keydown',gesture,true);
