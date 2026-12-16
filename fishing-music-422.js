@@ -1,4 +1,4 @@
-/* Le Petit Pêcheur — Marée tranquille. Original 16-bar score, 72 BPM.
+/* Le Petit Pêcheur — L'Heure bleue. Original 16-bar ambient score, 54 BPM.
    Independent of fishing simulation, persistence and input handling. */
 (()=>{
 'use strict';
@@ -6,58 +6,89 @@ if(window.__fishingMusic422)return;
 window.__fishingMusic422=true;
 const Audio=window.AudioContext||window.webkitAudioContext;
 if(!Audio)return;
-const key='livequest-fishing-music-v1',beat=60/72,bar=beat*4;
+const key='livequest-fishing-music-v1',beat=60/54,bar=beat*4;
 let enabled=true;try{enabled=localStorage.getItem(key)!=='off'}catch{}
+// Eight slowly evolving chords; one harmony every two bars.
 const chords=[
- [48,55,59,64],[47,55,59,62],[45,52,55,60],[41,48,52,57],
- [50,57,60,65],[43,50,55,62],[48,55,59,64],[43,50,57,62],
- [45,52,55,60],[40,47,55,59],[41,48,52,57],[48,55,59,64],
- [50,57,60,65],[43,50,55,62],[48,55,57,64],[48,55,59,64]
+ [48,55,59,64,67],[48,55,59,64,67],
+ [45,52,55,59,64],[45,52,55,59,64],
+ [41,48,55,57,64],[41,48,55,57,64],
+ [48,55,59,62,64],[48,55,59,62,64],
+ [50,57,60,64,65],[50,57,60,64,65],
+ [45,52,55,59,64],[45,52,55,59,64],
+ [41,48,55,57,64],[41,48,55,57,64],
+ [48,55,59,62,64],[48,55,59,62,64]
 ];
+// Deliberate silence, irregular entrances, no repeating arpeggio or beat.
+// [entrance in beats, MIDI note, length in beats, relative touch]
 const tune=[
- [[0,64,1],[1.5,67,.7],[2.5,69,1.3]],
- [[0,67,1.1],[1.5,62,.7],[2.5,64,1.1]],
- [[0,60,1.4],[2,64,.7],[3,67,.8]],
- [[0,65,1.5],[2,64,.8],[3,60,.8]],
- [[0,62,1.1],[1.5,65,.7],[2.5,69,1.25]],
- [[0,67,1.5],[2,62,.8]],
- [[0,64,1.3],[2,67,.7],[3,72,.8]],
- [[0,69,1.1],[1.5,67,.8],[2.5,62,1.2]],
- [[0,64,1],[1.5,60,.7],[2.5,69,1.2]],
- [[0,67,1.3],[2,64,.7],[3,59,.8]],
- [[0,60,1.3],[2,65,.8],[3,69,.8]],
- [[0,67,1.7],[2.5,64,1.1]],
- [[0,65,.9],[1.5,62,.75],[2.5,69,1.1]],
- [[0,67,1.4],[2,62,.75],[3,65,.7]],
- [[0,64,1.2],[1.5,62,.8],[2.5,60,1.2]],
- [[0,60,2.1]]
+ [[1.05,64,2.4,.83]],
+ [[.75,67,2.5,.72]],
+ [[1.55,69,2.2,.78]],
+ [],
+ [[.5,64,2.8,.74]],
+ [[1.8,60,1.9,.66]],
+ [[.4,62,1.4,.70],[2.65,67,1.15,.62]],
+ [],
+ [[1.2,65,2.5,.79]],
+ [[.55,64,2.6,.68]],
+ [[1.7,59,2.05,.70]],
+ [],
+ [[.8,64,2.7,.76]],
+ [[2.05,60,1.65,.65]],
+ [[.65,62,1.5,.68],[2.8,64,1,.59]],
+ []
 ];
 let ctx,master,mix,button,timer=0,next=0,measure=0,active=false,resuming=false,unlocked=false,lastGain=-1;
 const voices=new Set();
 function focused(){return document.body?.classList.contains('fishingOnly207')===true}
 function phoneBusy(){const p=document.querySelector('#coastWidget .fishPhone236'),d=p?.querySelector('.fishPhoneDialog236');return !!(p&&!p.hidden&&(p.dataset.ringing==='true'||(d&&!d.hidden)))}
-function target(){return !enabled||!focused()||document.hidden?0:phoneBusy() ? .09 : .38}
+function target(){return !enabled||!focused()||document.hidden?0:phoneBusy() ? .065 : .31}
 function setLevel(v){if(!ctx||!master||v===lastGain)return;lastGain=v;const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(v,t,.22)}
 function voice(midi,time,duration,volume,kind){
  const f=440*Math.pow(2,(midi-69)/12),g=ctx.createGain(),pad=kind==='pad';
- const attack=pad ? .48:.025,release=pad ? .7:.55,end=time+duration+release;
+ const attack=pad?2.45:.042,release=pad?2.8:1.55,end=time+duration+release;
  g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(volume,time+attack);
- g.gain.exponentialRampToValueAtTime(volume*(pad ? .72:.27),time+Math.max(attack+.015,duration));
+ g.gain.exponentialRampToValueAtTime(volume*(pad?.80:.20),time+Math.max(attack+.015,duration));
  g.gain.exponentialRampToValueAtTime(.0001,end);g.connect(mix);
- const partials=pad?[[1,1],[2,.10]]:kind==='lead'?[[1,1],[2,.22],[3,.055]]:[[1,1],[2,.12]];
- const group={g,oscs:[]};voices.add(group);
- for(const [ratio,amp] of partials){const o=ctx.createOscillator(),a=ctx.createGain();o.type='sine';o.frequency.value=f*ratio;a.gain.value=amp;o.connect(a);a.connect(g);group.oscs.push(o);o.start(time);o.stop(end+.02);o.onended=()=>{o.disconnect();a.disconnect();if(o===group.oscs[group.oscs.length-1]){g.disconnect();voices.delete(group)}}}
+ // Soft felt-piano approximation: the upper partials decay faster than the fundamental.
+ // Pad uses nearly pure sines with subtle detuning, rather than a rhythmic synth.
+ const partials=pad?[[1,.68],[1.0018,.32],[2,.045]]:[[1,1],[2.002,.22],[3.008,.065],[4.02,.022]];
+ const group={g,oscs:[],remaining:partials.length};voices.add(group);
+ for(const [ratio,amp] of partials){
+  const o=ctx.createOscillator(),a=ctx.createGain();o.type='sine';o.frequency.value=f*ratio;
+  a.gain.setValueAtTime(amp,time);
+  if(!pad&&ratio>1.5)a.gain.exponentialRampToValueAtTime(Math.max(.0001,amp*.035),time+.28+1.1/ratio);
+  o.connect(a);a.connect(g);group.oscs.push(o);o.start(time);o.stop(end+.02);
+  o.onended=()=>{o.disconnect();a.disconnect();if(--group.remaining===0){g.disconnect();voices.delete(group)}};
+ }
 }
 function playBar(i,t){
  const c=chords[i];
- voice(c[0],t,beat*2.7,.105,'bass');
- voice(c[1],t+beat*2,beat*1.6,.045,'bass');
- for(let k=1;k<c.length;k++)voice(c[k],t+beat*.09*k,beat*3.35,.022,'pad');
- [[.5,1],[1.25,2],[2.25,3],[3.25,2]].forEach(([b,n])=>voice(c[n]+12,t+beat*b,beat*.35,.035,'pluck'));
- tune[i].forEach(([b,n,d])=>voice(n,t+b*beat,d*beat,.105,'lead'));
+ if(i%2===0){
+  // One sustained, cross-fading bed; absolutely no repeating bass pulse.
+  c.forEach((n,k)=>voice(n,t+k*.035,bar*2-.45,k===0?.025:.017,'pad'));
+ }
+ tune[i].forEach(([b,n,d,touch])=>voice(n,t+b*beat,d*beat,.083*touch,'piano'));
+}
+function addAmbience(){
+ // Short, quiet stereo room impulse, generated once; no download or audio asset.
+ try{
+  const length=Math.floor(ctx.sampleRate*3.1),impulse=ctx.createBuffer(2,length,ctx.sampleRate);
+  let seed=8731;
+  for(let ch=0;ch<2;ch++){
+   const a=impulse.getChannelData(ch);
+   for(let i=0;i<length;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    a[i]=(seed/4294967296*2-1)*Math.pow(1-i/length,3.8)*Math.min(1,i/(ctx.sampleRate*.025));
+   }
+  }
+  const room=ctx.createConvolver(),wet=ctx.createGain();room.buffer=impulse;wet.gain.value=.24;
+  mix.connect(room);room.connect(wet);wet.connect(master);
+ }catch{} // Dry playback remains available if convolution isn't supported.
 }
 function clearVoices(){for(const v of voices){for(const o of v.oscs)try{o.stop()}catch{}try{v.g.disconnect()}catch{}}voices.clear()}
-function init(){if(ctx&&ctx.state!=='closed')return;ctx=new Audio();lastGain=-1;master=ctx.createGain();mix=ctx.createGain();mix.gain.value=.8;master.gain.value=0;mix.connect(master);master.connect(ctx.destination);ctx.addEventListener('statechange',()=>{if(ctx.state!=='running'){active=false;next=0;clearVoices()}else unlocked=true;sync()})}
+function init(){if(ctx&&ctx.state!=='closed')return;ctx=new Audio();lastGain=-1;master=ctx.createGain();mix=ctx.createGain();mix.gain.value=.8;master.gain.value=0;mix.connect(master);addAmbience();master.connect(ctx.destination);ctx.addEventListener('statechange',()=>{if(ctx.state!=='running'){active=false;next=0;clearVoices()}else unlocked=true;sync()})}
 function playing(){return !!(enabled&&focused()&&!document.hidden&&ctx?.state==='running'&&active)}
 function updateButton(){
  const head=document.querySelector('#coastWidget .fishHead90'),exit=head?.querySelector('[data-fish-action="exit"]');
