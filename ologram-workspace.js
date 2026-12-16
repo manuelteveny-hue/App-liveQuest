@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const root=document.getElementById('ologram'); if(!root)return;
-const key='livequest-ologram-v1', kinds=['projects','tasks','goals','invoices','links','documents'], labels={projects:'Projets',tasks:'Tâches',goals:'Objectifs',invoices:'Facturation',links:'Liens utiles',documents:'Documents'}, tabs=[['home','Accueil'],['projects','Projets'],['tasks','Tâches'],['agenda','Agenda'],['goals','Objectifs'],['reminders','Rappels'],['notes','Notes'],['recovery','Recovery']];
+const key='livequest-ologram-v1', kinds=['projects','tasks','goals','invoices','links','documents','debts'], labels={projects:'Projets',tasks:'Tâches',goals:'Objectifs',invoices:'Facturation',links:'Liens utiles',documents:'Documents',debts:'Dettes'}, tabs=[['home','Accueil'],['projects','Projets'],['tasks','Tâches'],['agenda','Agenda'],['goals','Objectifs'],['reminders','Rappels'],['notes','Notes'],['recovery','Recovery']];
 let data={};let storageError='';try{data=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{storageError='Lecture locale impossible. Exporte tes données avant de réessayer.'}for(const k of kinds)if(!Array.isArray(data[k]))data[k]=[];
 let selectedDetail221=false;let tab='home', selected=day(), cursor=new Date(selected+'T12:00:00'), projectFilter='', editing=null;
 const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a}, btn=(txt,fn,cls='')=>{const b=el('button',cls,txt);b.type='button';b.onclick=fn;return b}, uid=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
@@ -58,7 +58,7 @@ function openProject223(p){if(!p)return;rotateFocus274(p);projectReturn263=tab==
 function quickOpen223(k){projectFilter='';editing=null;if(k==='projects'||k==='invoices'){setTab(k);return}if(k==='planning'){setTab('agenda');return}resource223=k;setTab('resource')}
 function quickGrid223(){const c=card('');dashHeading222(c,'Accès rapides');const g=el('div','og-quick-grid');for(const [k,icon,title] of quick223){const b=btn('',()=>quickOpen223(k));b.append(el('span','',icon),el('b','',title),el('small','','›'));g.append(b)}c.append(g)}
 function priority223(){const c=card('');dashHeading222(c,'En priorité','Projets',()=>{projectFilter='';setTab('projects')});const displayed=new Set(),projects=data.projects.filter(p=>!isClosed(p)&&(p.homePriority||p.priority==='Haute'||data.tasks.some(t=>t.project===p.id&&!isClosed(t)&&(t.homePriority||t.priority==='Haute'))));if(!projects.length)empty(c,'Passe un projet ou une tâche en priorité haute pour le retrouver ici.');for(const p of projects){const wrap=el('div','og-priority-project'),open=btn('',()=>openProject223(p),'og-project-open');open.append(el('b','',p.title),el('span','','›'));wrap.append(open);const tasks=data.tasks.filter(t=>t.project===p.id&&t.status!=='Archivé'),urgent=tasks.filter(t=>!isClosed(t)&&(t.homePriority||t.priority==='Haute')),stat=dashStats222(tasks);dashBar222(wrap,stat);wrap.append(el('small','',stat.total?stat.done+' / '+stat.total+' tâches terminées':'Aucune tâche renseignée'));for(const t of urgent){dashTask222(wrap,t);displayed.add(t.id)}if(!urgent.length)empty(wrap,'Aucune tâche prioritaire à faire.');c.append(wrap)}return displayed}
-function resourcePage223(){const meta=quick223.find(x=>x[0]===resource223),k=resource223,c=card('');dashHeading222(c,meta?.[3]||'Ressources','Accueil',()=>setTab('home'));const links=data.links.filter(x=>x.shortcut===k);for(const x of links){const a=linkNode(x.url);if(a){a.className='og-resource-link';a.textContent='Ouvrir dans Notion · '+x.title+' ↗';c.append(a)}}if(!links.length)empty(c,'Aucune page source importée pour cette rubrique.');if(k==='finance'||k==='payments'){const fmt=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});for(const d of ['Client','Fournisseur']){const items=data.invoices.filter(x=>x.direction===d&&!['Payée','Annulée'].includes(x.status)),known=items.filter(x=>Number.isFinite(x.amount));row(c,d==='Client'?'À encaisser':'À payer',known.length?fmt(known.reduce((n,x)=>n+x.amount,0))+' · '+known.length+' facture(s) renseignée(s)':'Aucun montant renseigné');for(const x of items)row(c,x.title,[x.status,x.amount==null?'Montant non renseigné':fmt(x.amount)].join(' · '))}c.append(btn('Gérer les factures',()=>setTab('invoices'),'og-primary'))}else if(k==='archives'){for(const [kind,title] of [['projects','Projets'],['tasks','Tâches'],['documents','Documents']]){const rows=data[kind].filter(x=>x.status==='Archivé');if(rows.length){const a=card(title);for(const x of rows)row(a,x.title,x.notes||x.status,[],x.url)}}}else{const docs=data.documents.filter(x=>x.shortcut===k);for(const x of docs)row(c,x.title,x.notes||x.status,[],x.url);c.append(btn('Documents et liens',()=>setTab('documents')))}}
+function resourcePage223(){const meta=quick223.find(x=>x[0]===resource223),k=resource223,c=card('');dashHeading222(c,meta?.[3]||'Ressources','Accueil',()=>setTab('home'));if(k==='payments')debtRegistry427(c);if(k==='finance')c.append(btn('Consulter le registre des dettes',()=>quickOpen223('payments'),'og-primary'));const links=data.links.filter(x=>x.shortcut===k);for(const x of links){const a=linkNode(x.url);if(a){a.className='og-resource-link';a.textContent='Ouvrir dans Notion · '+x.title+' ↗';c.append(a)}}if(!links.length)empty(c,'Aucune page source importée pour cette rubrique.');if(k==='finance'||k==='payments'){c.append(el('h2','','Factures enregistrées (suivi séparé)'));const fmt=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});for(const d of ['Client','Fournisseur']){const items=data.invoices.filter(x=>x.direction===d&&!['Payée','Annulée'].includes(x.status)),known=items.filter(x=>Number.isFinite(x.amount));row(c,d==='Client'?'À encaisser':'À payer',known.length?fmt(known.reduce((n,x)=>n+x.amount,0))+' · '+known.length+' facture(s) renseignée(s)':'Aucun montant renseigné');for(const x of items)row(c,x.title,[x.status,x.amount==null?'Montant non renseigné':fmt(x.amount)].join(' · '))}c.append(btn('Gérer les factures',()=>setTab('invoices'),'og-primary'))}else if(k==='archives'){for(const [kind,title] of [['projects','Projets'],['tasks','Tâches'],['documents','Documents']]){const rows=data[kind].filter(x=>x.status==='Archivé');if(rows.length){const a=card(title);for(const x of rows)row(a,x.title,x.notes||x.status,[],x.url)}}}else{const docs=data.documents.filter(x=>x.shortcut===k);for(const x of docs)row(c,x.title,x.notes||x.status,[],x.url);c.append(btn('Documents et liens',()=>setTab('documents')))}}
 
 
 /* Compact production overview; private project delivery remains device-local. */
@@ -503,5 +503,86 @@ function seedBelly304(){
  data.receivedPackages=[...new Set([...(Array.isArray(data.receivedPackages)?data.receivedPackages:[]),marker])];
  persist();
 }
-const observer=new MutationObserver(()=>{if(!root.hidden){agendaPersist110();renderOG()}});observer.observe(root,{attributes:true,attributeFilter:['hidden']});window.addEventListener('storage',e=>{if(e.key===key){try{const next=JSON.parse(e.newValue);if(next&&kinds.every(k=>Array.isArray(next[k])))data=next}catch{}if(!root.hidden)renderOG()}});document.getElementById('eventForm').addEventListener('submit',()=>{if(!root.hidden&&tab==='agenda')queueMicrotask(()=>{selected=calendarSelected96;cursor=new Date(selected+'T12:00:00');renderOG()})});window.addEventListener('hashchange',()=>{readPrivateLink(location.href,true);privateBudgetLink273()});if(!data.projects.length||!data.tasks.length)restoreProjects262();seedNovy262();seedChess271();seedBelly304();renderOG();if(location.hash.includes('ogBudget='))setTimeout(privateBudgetLink273,0);if(location.hash.includes('ogImport='))setTimeout(()=>readPrivateLink(location.href,true),0);
+
+/* Private debt register: the public source contains no creditor names or amounts. */
+const debtMarker427='debt-register-2026-12-16';
+let debtBusy427=false,debtFilter427='open',debtSearch427='';
+const debtMoney427=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+function debtCents427(x){const value=Number(x.amount);return Number.isFinite(value)&&value>=0?Math.round(value*100):0}
+function debtTotals427(rows){return rows.reduce((a,x)=>{const amount=debtCents427(x);if(x.status!=='Annulée'){a.total+=amount;if(x.status==='Payée')a.paid+=amount;else{a.open+=amount;a.count++}}return a},{total:0,paid:0,open:0,count:0})}
+function openDebts427(){view('ologram');projectFilter='';resource223='payments';setTab('resource')}
+async function debtUnlock427(value){
+ if(debtBusy427)throw Error('Import déjà en cours.');
+ const clean=String(value).trim().replace(/[\s-]/g,'');
+ if(!/^[a-f0-9]{64}$/i.test(clean))throw Error('Clé privée incorrecte : 64 caractères attendus.');
+ if(!globalThis.crypto?.subtle)throw Error('Ouvre LiveQuest sur son adresse HTTPS.');
+ debtBusy427=true;
+ try{
+  const hex=x=>Uint8Array.from(x.match(/../g).map(v=>parseInt(v,16)));
+  const k=await crypto.subtle.importKey('raw',hex(clean),'AES-GCM',false,['decrypt']);
+  const response=await fetch('./og-debt-register-01.enc.json',{cache:'no-store'});
+  if(!response.ok)throw Error('Dossier indisponible : actualise LiveQuest.');
+  const packet=await response.json();
+  if(packet.version!==1||packet.algorithm!=='AES-256-GCM'||!/^[a-f0-9]{24}$/i.test(packet.nonce)||typeof packet.ciphertext!=='string')throw Error('Dossier invalide.');
+  let plain;
+  try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:hex(packet.nonce)},k,Uint8Array.from(atob(packet.ciphertext),ch=>ch.charCodeAt(0)))}catch{throw Error('Clé incorrecte ou dossier altéré.')}
+  const incoming=JSON.parse(new TextDecoder().decode(plain));
+  if(incoming.version!==1||!Array.isArray(incoming.debts)||!incoming.debts.length||incoming.debts.length>10000||incoming.debts.some(x=>!x||typeof x.id!=='string'||typeof x.title!=='string'||!x.title.trim()||!Number.isFinite(x.amount)||x.amount<0||x.status!=='À payer'))throw Error('Registre invalide.');
+  const ids=new Set(incoming.debts.map(x=>x.id));if(ids.size!==incoming.debts.length)throw Error('Registre invalide : doublons.');
+  // Match existing local creditor entries by ID or normalized title. Never overwrite local payments.
+  const norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
+  const fresh=incoming.debts.filter(x=>!data.debts.some(y=>y.id===x.id||norm(y.title)===norm(x.title)));
+  if(fresh.length)mergePrivate({version:1,debts:fresh});
+  data.receivedPackages=[...new Set([...(Array.isArray(data.receivedPackages)?data.receivedPackages:[]),debtMarker427])];
+  if(!persist())throw Error(storageError);
+  openDebts427();
+ }finally{debtBusy427=false}
+}
+function debtHash427(){
+ const params=new URLSearchParams(location.hash.slice(1)),value=params.get('ogDebts');if(!value)return;
+ // Do not keep the key in browser history or local storage.
+ params.delete('ogDebts');history.replaceState(null,'',location.pathname+location.search+(params.size?'#'+params.toString():''));
+ openDebts427();if(data.receivedPackages?.includes(debtMarker427))return;
+ debtUnlock427(value).catch(err=>{openDebts427();alert('Import impossible : '+err.message)});
+}
+function debtEdit427(parent,old){
+ const f=el('form','og-form');
+ field(f,'Créancier / poste','title','text',old?.title||'').required=true;
+ field(f,'Montant (€)','amount','number',old?.amount??'').required=true;
+ field(f,'État','status','select',old?.status||'À payer',['À payer','Payée','Annulée']);
+ field(f,'Notes / justificatif','notes','textarea',old?.notes||'');
+ const a=el('div','og-actions'),submit=el('button','og-primary',old?'Enregistrer':'Ajouter');submit.type='submit';a.append(submit,btn('Annuler',()=>{editing=null;renderOG()}));f.append(a);
+ f.onsubmit=e=>{e.preventDefault();const x=Object.fromEntries(new FormData(f)),n=Number(x.amount);x.title=x.title.trim();if(!x.title||!x.amount.trim()||!Number.isFinite(n)||n<0)return;x.amount=Math.round(n*100)/100;
+ if(old)Object.assign(old,x);else data.debts.push({id:uid(),...x});
+ persist();editing=null;renderOG()};parent.append(f)
+}
+function debtRegistry427(parent){
+ const wrap=el('section','og-card');wrap.style.margin='12px 0';wrap.append(el('h2','','Dettes à régler'));parent.append(wrap);
+ const rows=data.debts,totals=debtTotals427(rows),loaded=data.receivedPackages?.includes(debtMarker427);
+ if(!loaded){
+  wrap.append(el('p','','Un registre privé est prêt à être importé. La clé déchiffre les montants uniquement sur cet appareil.'));
+  const f=el('form','og-form'),i=field(f,'Clé privée du registre','key','password');i.required=true;i.autocomplete='off';i.autocapitalize='none';i.spellcheck=false;
+  const b=el('button','og-primary','Charger les dettes');b.type='submit';const msg=el('small','og-status');f.append(b,msg);wrap.append(f);
+  f.onsubmit=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;b.textContent='Déverrouillage…';try{await debtUnlock427(i.value)}catch(err){msg.textContent=err.message;msg.classList.add('og-error')}finally{b.disabled=false;b.textContent='Charger les dettes'}};
+ }
+ if(loaded||rows.length){const summary=el('div','rec-kpis');for(const [label,value] of [['Reste à payer',debtMoney427(totals.open/100)],['Montant recensé',debtMoney427(totals.total/100)],['Déjà réglé',debtMoney427(totals.paid/100)],['Postes à payer',String(totals.count)]]){const k=el('div','rec-kpi');k.append(el('b','',value),el('small','',label));summary.append(k)}wrap.append(summary);}
+ empty(wrap,'Liste déclarative à rapprocher avec les justificatifs et la comptabilité. Ne pas additionner automatiquement aux factures.');
+ wrap.append(btn('+ Ajouter une dette',()=>{editing={k:'debts'};renderOG()},'og-primary'));
+ if(editing?.k==='debts'&&!editing.id)debtEdit427(wrap,null);
+ const filters=el('div','og-form'),search=field(filters,'Rechercher','search','search',debtSearch427),sel=field(filters,'Afficher','filter','select',debtFilter427,['open','all','paid','cancelled']);
+ for(const [i,t] of ['À payer','Toutes','Réglées','Annulées'].entries())sel.options[i].textContent=t;
+ const list=el('div');wrap.append(filters,list);
+ const draw=()=>{list.replaceChildren();let visible=rows.filter(x=>{const state=x.status==='Payée'?'paid':x.status==='Annulée'?'cancelled':'open';return(debtFilter427==='all'||debtFilter427===state)&&(agendaNorm220(x.title).includes(agendaNorm220(debtSearch427))||agendaNorm220(x.notes||'').includes(agendaNorm220(debtSearch427)))}).sort((a,b)=>debtCents427(b)-debtCents427(a)||a.title.localeCompare(b.title,'fr'));
+  if(!visible.length)empty(list,'Aucun poste correspondant.');
+  for(const x of visible){const paid=x.status==='Payée',cancelled=x.status==='Annulée',details=[debtMoney427(debtCents427(x)/100),paid?'Réglée':cancelled?'Annulée':'À payer',x.notes].filter(Boolean).join(' · ');
+   const actions=[btn('Modifier',()=>{editing={k:'debts',id:x.id};renderOG()})];
+   if(!cancelled)actions.push(btn(paid?'Réouvrir':'Régler',()=>{if(!confirm(paid?'Repasser ce poste en dette à payer ?':'Marquer ce poste comme intégralement réglé ?'))return;x.status=paid?'À payer':'Payée';persist();renderOG()}));
+   row(list,x.title,details,actions,'',paid||cancelled);
+   if(editing?.k==='debts'&&editing.id===x.id)debtEdit427(list,x)
+  }
+ };
+ search.oninput=()=>{debtSearch427=search.value;draw()};sel.onchange=()=>{debtFilter427=sel.value;editing=null;draw()};draw();
+}
+
+const observer=new MutationObserver(()=>{if(!root.hidden){agendaPersist110();renderOG()}});observer.observe(root,{attributes:true,attributeFilter:['hidden']});window.addEventListener('storage',e=>{if(e.key===key){try{const next=JSON.parse(e.newValue);if(next&&kinds.every(k=>Array.isArray(next[k])))data=next}catch{}if(!root.hidden)renderOG()}});document.getElementById('eventForm').addEventListener('submit',()=>{if(!root.hidden&&tab==='agenda')queueMicrotask(()=>{selected=calendarSelected96;cursor=new Date(selected+'T12:00:00');renderOG()})});window.addEventListener('hashchange',()=>{readPrivateLink(location.href,true);privateBudgetLink273();debtHash427()});if(!data.projects.length||!data.tasks.length)restoreProjects262();seedNovy262();seedChess271();seedBelly304();renderOG();if(location.hash.includes('ogBudget='))setTimeout(privateBudgetLink273,0);if(location.hash.includes('ogImport='))setTimeout(()=>readPrivateLink(location.href,true),0);if(location.hash.includes('ogDebts='))setTimeout(debtHash427,0);
 })();
