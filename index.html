@@ -4359,11 +4359,6 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
   mapPanel250.append(indicators);
   const status=testing?'TEST · '+stage+'/4 affichés · '+count+'/4 réellement découverts':ad250.treasureFound?'Trésor retrouvé !':quest284.started?'Expédition en cours · touche la carte':count===4?'Carte complète · touche la carte pour partir.':(4-count)+' fragment'+(4-count===1?' restant à découvrir':'s restants à découvrir');
   const label=node250('p',status);label.className='mapCaption265';mapPanel250.append(label);
-  const actions=node250('div');actions.className='mapControls257';
-  if(adventure&&ad250.treasureFound&&!testing)actions.append(button250('Retour au bar',()=>questRevisit393(0)),button250('Visiter le musée',()=>questRevisit393(1)));
-
-  
-  if(actions.childElementCount)mapPanel250.append(actions);
   if(adventure&&!voyageArt343){const importRow=node250('div');importRow.className='mapTest271';importRow.append(button250('Importer les décors du voyage',voyageImport343));mapPanel250.append(importRow)}
   const close=button250('×',()=>{resetMapTest271();if(adventure){openFishTab271('inventory')}else{mapPanel250.hidden=true;resumeHold240=Math.max(resumeHold240,.8)}});close.className='mapClose251';close.setAttribute('aria-label',adventure?'Retour en mer':'Fermer la carte');mapPanel250.append(close)
  }
