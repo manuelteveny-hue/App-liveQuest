@@ -32,11 +32,12 @@ const tune=[
  [[0,64,1.2],[1.5,62,.8],[2.5,60,1.2]],
  [[0,60,2.1]]
 ];
-let ctx,master,mix,button,timer=0,next=0,measure=0,active=false,resuming=false,suspending=false,lastGain=-1;
+let ctx,master,mix,button,timer=0,next=0,measure=0,active=false,resuming=false,suspending=false,lastGain=-1,pageInactive=false;
 const voices=new Set();
 function focused(){return document.body?.classList.contains('fishingOnly207')===true}
 function phoneBusy(){const p=document.querySelector('#coastWidget .fishPhone236'),d=p?.querySelector('.fishPhoneDialog236');return !!(p&&!p.hidden&&(p.dataset.ringing==='true'||(d&&!d.hidden)))}
-function target(){return !enabled||!focused()||document.hidden?0:phoneBusy() ? .09 : .38}
+function shouldPlay(){return enabled&&focused()&&!document.hidden&&!pageInactive}
+function target(){return !shouldPlay()?0:phoneBusy() ? .09 : .38}
 function setLevel(v){if(!ctx||!master||v===lastGain)return;lastGain=v;const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(v,t,.22)}
 function voice(midi,time,duration,volume,kind){
  const f=440*Math.pow(2,(midi-69)/12),g=ctx.createGain(),pad=kind==='pad';
@@ -45,8 +46,8 @@ function voice(midi,time,duration,volume,kind){
  g.gain.exponentialRampToValueAtTime(volume*(pad ? .72:.27),time+Math.max(attack+.015,duration));
  g.gain.exponentialRampToValueAtTime(.0001,end);g.connect(mix);
  const partials=pad?[[1,1],[2,.10]]:kind==='lead'?[[1,1],[2,.22],[3,.055]]:[[1,1],[2,.12]];
- const group={g,oscs:[]};voices.add(group);
- for(const [ratio,amp] of partials){const o=ctx.createOscillator(),a=ctx.createGain();o.type='sine';o.frequency.value=f*ratio;a.gain.value=amp;o.connect(a);a.connect(g);group.oscs.push(o);o.start(time);o.stop(end+.02);o.onended=()=>{o.disconnect();a.disconnect();if(o===group.oscs[group.oscs.length-1]){g.disconnect();voices.delete(group)}}}
+ const group={g,oscs:[],remaining:partials.length};voices.add(group);
+ for(const [ratio,amp] of partials){const o=ctx.createOscillator(),a=ctx.createGain();o.type='sine';o.frequency.value=f*ratio;a.gain.value=amp;o.connect(a);a.connect(g);group.oscs.push(o);o.start(time);o.stop(end+.02);o.onended=()=>{o.disconnect();a.disconnect();if(--group.remaining===0){g.disconnect();voices.delete(group)}}}
 }
 function playBar(i,t){
  const c=chords[i];
@@ -65,17 +66,18 @@ function updateButton(){
  const label=enabled?'Couper la musique':'Activer la musique';if(button.getAttribute('aria-label')!==label){button.textContent=enabled?'♫':'♫̸';button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(enabled));button.title=label}
 }
 function schedule(){if(!ctx||ctx.state!=='running'||!active)return;const now=ctx.currentTime;if(next<now+.015)next=now+.06;while(next<now+.2){playBar(measure,next);measure=(measure+1)%chords.length;next+=bar}}
+function pauseContext(){if(!ctx||ctx.state!=='running'||suspending)return;suspending=true;ctx.suspend().catch(()=>{}).finally(()=>{suspending=false;if(shouldPlay())unlock()})}
 function sync(){
- updateButton();if(!ctx)return;
- const should=enabled&&focused()&&!document.hidden;
- if(!should){setLevel(0);if(active){active=false;next=0;clearTimeout(timer);timer=setTimeout(()=>{if(!enabled||!focused()||document.hidden){clearVoices();if(ctx.state==='running'){suspending=true;ctx.suspend().catch(()=>{}).finally(()=>{suspending=false;if(enabled&&focused()&&!document.hidden)unlock()})}}},700)}return}
- clearTimeout(timer);
+ if(!pageInactive&&focused())updateButton();if(!ctx)return;
+ if(pageInactive){setLevel(0);pauseContext();return}
+ if(!shouldPlay()){setLevel(0);active=false;next=0;if(!timer&&!suspending&&ctx.state==='running'){timer=setTimeout(()=>{timer=0;if(!shouldPlay()){clearVoices();pauseContext()}},700)}return}
+ clearTimeout(timer);timer=0;
  if(ctx.state!=='running'){if(!resuming&&!suspending&&ctx.state==='suspended')unlock();return}
  if(!active){clearVoices();active=true;next=ctx.currentTime+.09}
  setLevel(target());schedule();
 }
 function unlock(fromGesture=false){
- if(!enabled||!focused()||document.hidden||(resuming&&!fromGesture)||suspending)return;
+ if(!shouldPlay()||(resuming&&!fromGesture)||suspending)return;
  try{init();if(ctx.state==='running'){sync();return}resuming=true;ctx.resume().then(()=>{resuming=false;sync()}).catch(()=>{resuming=false})}catch{resuming=false}
 }
 function gesture(){if(enabled&&focused()&&!document.hidden)unlock(true)}
@@ -84,8 +86,8 @@ document.addEventListener('pointerup',gesture,{capture:true,passive:true});
 document.addEventListener('keydown',gesture,true);
 document.addEventListener('click',gesture,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)unlock();sync()});
-window.addEventListener('pagehide',()=>{setLevel(0);clearVoices();active=false;next=0;if(ctx&&ctx.state==='running')ctx.suspend().catch(()=>{})});
-window.addEventListener('pageshow',()=>{unlock();sync()});
+window.addEventListener('pagehide',()=>{pageInactive=true;clearTimeout(timer);timer=0;setLevel(0);clearVoices();active=false;next=0;pauseContext()});
+window.addEventListener('pageshow',()=>{pageInactive=false;unlock();sync()});
 const ready=()=>{updateButton();if(document.body)new MutationObserver(()=>{if(focused())unlock();sync()}).observe(document.body,{attributes:true,attributeFilter:['class']});if(focused())unlock();setInterval(sync,100)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
 })();
