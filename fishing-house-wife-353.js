@@ -149,8 +149,8 @@ const returningInside369=[...returning,key(8.15,333,264,false,'walk',-1),key(8.5
 function sample(track,t){let i=0;while(i+1<track.length&&t>=track[i+1].t)i++;const a=track[i],b=track[i+1]||a,u=b.t===a.t?0:Math.min(1,Math.max(0,(t-a.t)/(b.t-a.t)));return {...a,x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u}}
 const clamp=x=>Math.min(1,Math.max(0,x));
 const lerp=(a,b,u)=>a+(b-a)*clamp(u);
-const show=(el,yes)=>el.setAttribute('display',yes?'inline':'none');
-const set=(el,v)=>el.setAttribute('transform',v);
+const show=(el,yes)=>{const v=yes?'inline':'none';if(el.getAttribute('display')!==v)el.setAttribute('display',v)};
+const set=(el,v)=>{if(el.getAttribute('transform')!==v)el.setAttribute('transform',v)};
 const rotate=(el,deg,x,y)=>{if(el)set(el,'rotate('+deg+' '+x+' '+y+')')};
 let serial=0,greetings=0,departureHandler=null;
 window.houseDepart362=done=>departureHandler?departureHandler(done):false;
@@ -283,10 +283,13 @@ function activate(id,arrive,celebration){
  }
  show(stone,visible);
 }
-const start=performance.now();
- function frame(now){
-  if(root.isConnected)lightDoor(now);
-  if(!root.isConnected){if(departureHandler===startDeparture)departureHandler=null;return}
+const start=performance.now();let lastPaint397=-Infinity;
+  const coast=svg?.closest('#coastWidget');
+  function frame(now){
+   if(!root.isConnected){if(departureHandler===startDeparture)departureHandler=null;return}
+   if(document.hidden||(!departure&&coast?.classList.contains('paused'))){setTimeout(()=>requestAnimationFrame(frame),200);return}
+   if(!reduced&&now-lastPaint397<30){requestAnimationFrame(frame);return}
+   lastPaint397=now;lightDoor(now);
   if(departure){
    const d=departure,age=(now-d.now)/1000;show(hearts,false);show(po,false);show(pi,false);show(q('[data-skip360]'),false);show(q('[data-weeds360]'),false);
    drawActor(w,'wife',d.wife,age);
