@@ -38,34 +38,58 @@ test('all eleven locations and nine mini-games are valid and reachable',()=>{
  assert.deepEqual([...ids].sort(),Object.keys(api.games).sort());
 });
 test('test mode uses a detached state and never invokes save/finish hooks',()=>{
- let activeDialog=null;const fakeCtx=new Proxy({},{get:()=>()=>{},set:()=>true});
+ const fakeCtx=new Proxy({},{get:()=>()=>{},set:()=>true});
  class Element{
-   constructor(tag){this.tagName=tag;this.children=[];this.style={};this.dataset={};this.open=false;this.textContent='';}
-   append(...nodes){this.children.push(...nodes)}
-   replaceChildren(...nodes){this.children=nodes}
+   constructor(tag){this.tagName=tag;this.children=[];this.style={};this.dataset={};this.hidden=false;this.textContent='';this.parent=null;}
+   append(...nodes){for(const node of nodes)node.parent=this;this.children.push(...nodes)}
+   replaceChildren(...nodes){this.children=[];this.append(...nodes)}
    get lastChild(){return this.children.at(-1)}
    setAttribute(){}
    removeAttribute(){}
    addEventListener(){}
-   showModal(){this.open=true;activeDialog=this}
-   close(){this.open=false}
-   remove(){}
+   remove(){if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this)}
+   scrollIntoView(){}
    focus(){}
    getContext(){return fakeCtx}
    querySelector(sel){return sel==='h2'?find(this,e=>e.tagName==='h2'):null}
  }
  function find(e,fn){if(fn(e))return e;for(const child of e.children){const found=find(child,fn);if(found)return found}return null}
- const click=(label)=>{const b=find(activeDialog,e=>e.tagName==='button'&&e.textContent===label);assert.ok(b,label);b.onclick()};
- global.document={body:new Element('body'),createElement:tag=>new Element(tag)};
+ const root=new Element('main'),frame=new Element('div'),panel=new Element('section');root.append(frame,panel);
+ const click=(label)=>{const b=find(root,e=>e.tagName==='button'&&e.textContent===label);assert.ok(b,label);b.onclick()};
+ global.document={body:new Element('body'),createElement:tag=>new Element(tag),addEventListener(){},removeEventListener(){}};
  global.requestAnimationFrame=()=>1;global.cancelAnimationFrame=()=>{};global.matchMedia=()=>({matches:false});
  const state=api.newState();const snapshot=JSON.stringify(state);let saves=0,ends=0,tests=0;
- const ui=api.createUI({getState:()=>state,onChange:()=>saves++,onReturn:test=>{assert.equal(test,true);tests++},onTestExit:()=>ends++});
+ const ui=api.createUI({root,frame,panel,getState:()=>state,onChange:()=>saves++,onReturn:test=>{assert.equal(test,true);tests++},onTestExit:()=>ends++});
  ui.open({test:true});assert.equal(ui.isOpen(),false);
  const testState=api.testOffer();assert.equal(api.purchaseTest(testState),true);api.advance(testState);ui.open({test:true,state:testState});assert.equal(ui.isOpen(),false);api.advance(testState);
  ui.open({test:true,state:testState});assert.equal(ui.isOpen(),true);
- for(const label of ['Monter à bord','Découvrir le paquebot','Garder un souvenir · Photo de la cabine','Jour 2 · Cap sur Santa Azul','Débarquer sur l’île','Centrale de déchets'])click(label);
+ assert.equal(root.dataset.cruise442,'true');assert.equal(root.dataset.cruiseCut442,'true');
+ assert.ok(find(frame,e=>e.tagName==='canvas'));assert.ok(find(frame,e=>e.tagName==='button'&&e.textContent==='Monter à bord'));
+ assert.equal(find(root,e=>e.tagName==='dialog'),null);
+ click('Monter à bord');click('Découvrir le paquebot');
+ assert.equal(root.dataset.cruiseCut442,'false');assert.ok(find(panel,e=>e.tagName==='button'&&e.textContent==='La cabine'));
+ for(const label of ['Garder un souvenir · Photo de la cabine','Jour 2 · Cap sur Santa Azul','Débarquer sur l’île','Centrale de déchets'])click(label);
  for(const waste of ['Bouteille en plastique','Canette','Filet abandonné','Sac plastique','Morceau de polystyrène'])click('Ramasser · '+waste);
  click('Métal');
  for(const label of ['Jour 3 · Remonter à bord','Retour à Anse Blanche','Rentrer à la maison'])click(label);
- assert.equal(ui.isOpen(),false);assert.equal(testState.stage,'home');api.advance(testState);assert.equal(testState.stage,'done');assert.equal(saves,0);assert.equal(ends,0);assert.equal(tests,1);assert.equal(JSON.stringify(state),snapshot);
+ assert.equal(ui.isOpen(),false);assert.equal(root.dataset.cruise442,undefined);assert.equal(frame.children.length,0);assert.equal(panel.children.length,0);assert.equal(testState.stage,'home');api.advance(testState);assert.equal(testState.stage,'done');assert.equal(saves,0);assert.equal(ends,0);assert.equal(tests,1);assert.equal(JSON.stringify(state),snapshot);
+});
+
+test('every couple scene renders both of the unchanged original house sprites',()=>{
+ const fs=require('node:fs'),source=fs.readFileSync(require.resolve('../fishing-house-wife-353.js'),'utf8');
+ // The shared export uses the actual art object consumed by the house actors.
+ const original=JSON.parse(source.match(/const art=(\{.*?\});/)[1]);
+ const match=source.match(/window.houseTravelSprites442=Object.freeze\(\{theoWalk:art.theoWalk,wifeIdle:art.wifeIdle,wifeWalk:art.wifeWalk\}\)/);assert.ok(match);
+ global.houseTravelSprites442=original;
+ global.Image=class {set src(value){this.value=value;this.onload()}};
+ const expectedTheo='data:image/webp;base64,'+original.theoWalk[2];
+ const validWife=new Set(['data:image/webp;base64,'+original.wifeIdle[2],'data:image/webp;base64,'+original.wifeWalk[2]]);
+ const s=api.newState();
+ for(const scene of ['port','boarding','returnPort',...Object.keys(api.ship),...Object.keys(api.island)]){
+   const drawn=[];const ctx=new Proxy({drawImage:(img,...args)=>drawn.push({src:img.value,args})},{get:(target,key)=>target[key]||(()=>{}),set:()=>true});
+   api.draw({getContext:()=>ctx},scene,1000,s);
+   assert.equal(drawn.length,2,scene);assert.ok(drawn.some(x=>x.src===expectedTheo),scene+' Théo');assert.ok(drawn.some(x=>validWife.has(x.src)),scene+' épouse');
+   assert.ok(drawn.every(x=>x.args[2]>0&&x.args[3]>0),scene+' proportions');
+ }
+ delete global.Image;delete global.houseTravelSprites442;
 });
