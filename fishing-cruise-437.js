@@ -98,7 +98,7 @@
       if(preview)header.append(button('Quitter le test',()=>{close();onTestExit?.()},'cruiseSmall437'));
       dialog.append(header);
       const artwork=el('div','','cruiseArt437');canvas=el('canvas');canvas.width=480;canvas.height=240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);dialog.append(artwork);
-      body=el('main','','cruiseBody437');dialog.append(body);
+      body=el('div','','cruiseBody437');body.setAttribute('role','main');dialog.append(body);
       if(cut){
         body.append(dialogue(cut[1],cut[2]),button(cut[3],stage==='home'?finish:step,'cruisePrimary437'));
       }else if(game){renderGame();}
