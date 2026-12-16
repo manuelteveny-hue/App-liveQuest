@@ -4474,7 +4474,7 @@ phoneData237.muted=false;phoneData237.queue=Array.isArray(phoneData237.queue)?ph
  function button250(text,run,disabled=false){const b=node250('button',text);b.type='button';b.disabled=disabled;b.onclick=run;return b}
  // V396 — one fishing test switch, scoped to this browser tab.
  let fishingTest396=false;try{fishingTest396=sessionStorage.getItem('livequest-fishing-test396')==='1'}catch{}
- if(phoneStory242.morelTest401?.cashPending401)fishingTest396=true;if(fishingTest396&&phoneStory242.morelTest401)morelTest399=phoneStory242.morelTest401;if(Number(phoneStory242.morelTest401?.balance)>0&&!phoneStory242.morelTestReward403){stats.coins+=2500;stats.xp+=3000;phoneStory242.morelTestReward403=true;phoneStory242.morelTest401.balance=0;w.saveFish();updateHUD92();}
+ if(phoneStory242.morelTest401?.cashPending401)fishingTest396=true;if(fishingTest396&&phoneStory242.morelTest401)morelTest399=phoneStory242.morelTest401;if(Number(phoneStory242.morelTest401?.balance)>0&&!phoneStory242.morelTestReward403){stats.coins+=2500;stats.xp+=3000;phoneStory242.morelTestReward403=true;phoneStory242.morelTest401.balance=0;w.saveFish();}
  let mapTest271=fishingTest396,mapStage269=fishingTest396?4:null;
  function resetMapTest271(){mapTest271=fishingTest396;mapStage269=fishingTest396?4:null}
  function toggleFishingTest396(){
