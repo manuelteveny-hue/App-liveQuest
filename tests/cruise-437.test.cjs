@@ -17,6 +17,10 @@ test('ticket purchase only once and never overdraws balance',()=>{
  assert.equal(api.purchase(s,6000,true),1200);assert.equal(s.stage,'tickets');
  assert.equal(api.purchase(s,6000,true),null);assert.equal(api.active(s),false);
 });
+test('test tickets are available immediately, purchased once and isolated from real state',()=>{
+ const real=api.newState(),sample=api.testOffer(),snapshot=JSON.stringify(real);
+ assert.equal(sample.stage,'offer');assert.equal(api.purchaseTest(sample),true);assert.equal(sample.stage,'tickets');assert.equal(api.purchaseTest(sample),false);assert.equal(JSON.stringify(real),snapshot);
+});
 test('complete three-day route; persistence preserves activities and memories',()=>{
  const s=api.newState();s.stage='tickets';
  for(const stage of ['packing','port','boarding','ship','approach','island','returnShip','returnPort','home','done']){
@@ -55,11 +59,13 @@ test('test mode uses a detached state and never invokes save/finish hooks',()=>{
  global.document={body:new Element('body'),createElement:tag=>new Element(tag)};
  global.requestAnimationFrame=()=>1;global.cancelAnimationFrame=()=>{};global.matchMedia=()=>({matches:false});
  const state=api.newState();const snapshot=JSON.stringify(state);let saves=0,ends=0,tests=0;
- const ui=api.createUI({getState:()=>state,onChange:()=>saves++,onFinish:()=>ends++,onTestExit:()=>tests++});
- ui.open({test:true});assert.equal(ui.isOpen(),true);
- for(const label of ['Préparer les valises','Monter à bord','Découvrir le paquebot','Garder un souvenir · Photo de la cabine','Jour 2 · Cap sur Santa Azul','Débarquer sur l’île','Centrale de déchets'])click(label);
+ const ui=api.createUI({getState:()=>state,onChange:()=>saves++,onReturn:test=>{assert.equal(test,true);tests++},onTestExit:()=>ends++});
+ ui.open({test:true});assert.equal(ui.isOpen(),false);
+ const testState=api.testOffer();assert.equal(api.purchaseTest(testState),true);api.advance(testState);ui.open({test:true,state:testState});assert.equal(ui.isOpen(),false);api.advance(testState);
+ ui.open({test:true,state:testState});assert.equal(ui.isOpen(),true);
+ for(const label of ['Monter à bord','Découvrir le paquebot','Garder un souvenir · Photo de la cabine','Jour 2 · Cap sur Santa Azul','Débarquer sur l’île','Centrale de déchets'])click(label);
  for(const waste of ['Bouteille en plastique','Canette','Filet abandonné','Sac plastique','Morceau de polystyrène'])click('Ramasser · '+waste);
  click('Métal');
- for(const label of ['Jour 3 · Remonter à bord','Retour à Anse Blanche','Rentrer à la maison','Terminer la croisière'])click(label);
- assert.equal(ui.isOpen(),false);assert.equal(saves,0);assert.equal(ends,0);assert.equal(tests,1);assert.equal(JSON.stringify(state),snapshot);
+ for(const label of ['Jour 3 · Remonter à bord','Retour à Anse Blanche','Rentrer à la maison'])click(label);
+ assert.equal(ui.isOpen(),false);assert.equal(testState.stage,'home');api.advance(testState);assert.equal(testState.stage,'done');assert.equal(saves,0);assert.equal(ends,0);assert.equal(tests,1);assert.equal(JSON.stringify(state),snapshot);
 });

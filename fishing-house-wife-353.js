@@ -156,11 +156,12 @@ const lerp=(a,b,u)=>a+(b-a)*clamp(u);
 const show=(el,yes)=>{const v=yes?'inline':'none';if(el.getAttribute('display')!==v)el.setAttribute('display',v)};
 const set=(el,v)=>{if(el.getAttribute('transform')!==v)el.setAttribute('transform',v)};
 const rotate=(el,deg,x,y)=>{if(el)set(el,'rotate('+deg+' '+x+' '+y+')')};
-let serial=0,greetings=0,departureHandler=null,activityHandler432=null;
+let serial=0,greetings=0,departureHandler=null,cruiseDepartureHandler441=null,activityHandler432=null;
 // Test playback is local to the mounted scene; never touches saved progress.
 const clips432={tea:[true,12,21],read:[true,25,35],repair:[true,27,35],shore:[true,56,68],sit:[false,12,24],water:[false,36,43],weed:[false,36,43],lean:[false,12,16],talk:[false,18,24],walk:[false,44,55],skip:[false,56,75],return:[false,84,96],entry:[null,10.5,13.8]};
 window.houseActivity432=id=>activityHandler432?activityHandler432(id):false;
 window.houseDepart362=done=>departureHandler?departureHandler(done):false;
+window.houseCruiseDepart441=done=>cruiseDepartureHandler441?cruiseDepartureHandler441(done):false;
 function activate(id,arrive,celebration){
  const root=document.querySelector('[data-house-life358="'+id+'"]');if(!root)return;
  const selectors432=new Map(),q=s=>{if(!selectors432.has(s))selectors432.set(s,root.querySelector(s));return selectors432.get(s)},svg=root.ownerSVGElement;
@@ -176,10 +177,10 @@ function activate(id,arrive,celebration){
  const arrivalNight369=svg?.dataset.homeNight364==='true';
  const arrivalMode369=!arrive?'none':Math.random()<.5?'door':arrivalNight369?'inside':Math.random()<.5?'garden':'sit';
  const arrivalWelcome369=arrivalMode369==='garden'?welcomeGarden369:arrivalMode369==='sit'?welcomeSit369:welcome;
- let departure=null,lastTheo=null,lastWife=null,nightMode=null,nightStart=0,nightTracks=null,dayStart=arrive?13.8:0;
+ let departure=null,cruiseDeparture441=null,lastTheo=null,lastWife=null,nightMode=null,nightStart=0,nightTracks=null,dayStart=arrive?13.8:0;
  let manual432=null,skipArrival432=false,virtual432=0,lastReal432=performance.now();
  function playActivity432(id){
-  if(!root.isConnected||departure)return false;
+  if(!root.isConnected||departure||cruiseDeparture441)return false;
   if(id!=='auto'&&!Object.prototype.hasOwnProperty.call(clips432,id))return false;
   skipArrival432=true;nightMode=null;nightTracks=null;dayStart=virtual432;
   manual432=id==='auto'?null:{clip:clips432[id],start:virtual432};
@@ -194,6 +195,7 @@ function activate(id,arrive,celebration){
   function lightDoor(now){const dt=Math.min(.1,Math.max(0,(now-lastLightFrame)/1000));lastLightFrame=now;const approach=Math.max(...[lastTheo,lastWife].filter(Boolean).map(s=>nearDoor(s.x,s.y)),0);const goal=lightNight()*(.30+.48*approach);doorLevel=reduced?goal:lerp(doorLevel,goal,1-Math.exp(-dt*3.4));doorGlow?.setAttribute('opacity',doorLevel.toFixed(3))}
  function startDeparture(done){
   if(!root.isConnected||!boat||!dock)return false;
+  if(cruiseDeparture441)return false;
   if(departure)return true;
   if(reduced){queueMicrotask(done);return true}
   const origin=lastTheo||key(0,333,264,true,'idle',1),wife=lastWife||key(0,356,264,false,'idle',1);
@@ -209,6 +211,37 @@ function activate(id,arrive,celebration){
   return true;
  }
  departureHandler=startDeparture;
+ function tripBag441(actor,person){
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('data-cruise-bag441',person);g.setAttribute('display','none');
+  const leather=person==='theo'?'#906344':'#7a6268',edge=person==='theo'?'#513f32':'#493e4a';
+  g.innerHTML='<ellipse cx="0" cy="27" rx="14" ry="3" fill="#362e29" opacity=".19"/><path d="M-5 -3V-8Q0 -11 5 -8V-3" stroke="'+edge+'" stroke-width="2.3" fill="none" stroke-linecap="round"/><rect x="-13" y="-3" width="26" height="28" rx="3" fill="'+leather+'" stroke="'+edge+'" stroke-width="1.5"/><path d="M-11 0H10V4H-11Z" fill="#e1c4a0" opacity=".45"/><path d="M-7 -2V24M7 -2V24" stroke="'+edge+'" stroke-width="2.2" opacity=".85"/><path d="M-8 9H-5M6 9H9" stroke="#dac493" stroke-width="2" stroke-linecap="round"/><rect x="-11" y="24" width="5" height="4" rx="1" fill="#302d2b"/><rect x="6" y="24" width="5" height="4" rx="1" fill="#302d2b"/>';
+  actor.append(g);return g;
+ }
+ const tripTheo441=tripBag441(t,'theo'),tripWife441=tripBag441(w,'wife');
+ function drawTripBag441(el,person,pos,age){
+  const yes=pos.pose!=='hidden'&&!pos.inside;show(el,yes);if(!yes)return;
+  const offset=person==='theo'?-26:28, bob=reduced?0:Math.sin(age*10)*1.25;
+  set(el,'translate('+offset+' '+(-30+bob)+') rotate('+(reduced?0:Math.sin(age*10)*2.1)+')');
+ }
+ function startCruiseDeparture441(done){
+  if(!root.isConnected||departure||cruiseDeparture441||typeof done!=='function')return false;
+  if(reduced){queueMicrotask(done);return true}
+  const theoOrigin=lastTheo||key(0,244,264,true,'idle',1),wifeOrigin=lastWife||key(0,250,264,true,'idle',1);
+  // First follow the existing stair and door paths, so the current routine never teleports.
+  const approach=(origin,target)=>nightPath364(origin,target).map(p=>({...p,t:p.t*.63}));
+  const a=approach(theoOrigin,244),b=approach(wifeOrigin,250);
+  const packAt=Math.max(a.at(-1).t,b.at(-1).t)+.65;
+  const walkOut=(track,stagger,person)=>{
+   const last=track.at(-1),start=packAt+stagger;
+   const exitY=264;
+   return [...track,key(start,last.x,exitY,true,'walk',1),key(start+.85,333,exitY,true,'walk',1),key(start+1.05,333,exitY,false,'walk',1),key(start+1.4,380,exitY,false,'walk',1),key(start+3.45,590,exitY,false,'walk',1),key(start+4.0,651,exitY,false,'walk',1),key(start+4.3,654,exitY,false,'hidden',1)];
+  };
+  const tracks={theo:walkOut(a,0,'theo'),wife:walkOut(b,.38,'wife')};
+  cruiseDeparture441={now:performance.now(),tracks,packAt,boardAt:tracks.wife.at(-1).t,end:tracks.wife.at(-1).t+1.65,done,completed:false};
+  manual432=null;skipArrival432=true;nightMode=null;return true;
+ }
+ cruiseDepartureHandler441=startCruiseDeparture441;
+
  function drawBoat(sec){
   if(!boat||!dock)return;
   let x=478,y=294,scale=.88,dir=-1,opacity=1,wakeOpacity=.12;
@@ -318,10 +351,25 @@ function activate(id,arrive,celebration){
 const start=performance.now();let lastPaint397=-Infinity;
   const coast=svg?.closest('#coastWidget');
   function frame(now){
-   if(!root.isConnected){if(departureHandler===startDeparture)departureHandler=null;if(activityHandler432===playActivity432)activityHandler432=null;return}
-   if(document.hidden||(!departure&&coast?.classList.contains('paused'))){lastReal432=now;setTimeout(()=>requestAnimationFrame(frame),200);return}
+   if(!root.isConnected){if(departureHandler===startDeparture)departureHandler=null;if(cruiseDepartureHandler441===startCruiseDeparture441)cruiseDepartureHandler441=null;if(activityHandler432===playActivity432)activityHandler432=null;return}
+   if(document.hidden||(!departure&&!cruiseDeparture441&&coast?.classList.contains('paused'))){lastReal432=now;setTimeout(()=>requestAnimationFrame(frame),200);return}
    if(!reduced&&now-lastPaint397<30){requestAnimationFrame(frame);return}
    lastPaint397=now;virtual432+=Math.min(reduced?1:.12,Math.max(0,(now-lastReal432)/1000));lastReal432=now;lightDoor(now);
+  if(cruiseDeparture441){
+   const d=cruiseDeparture441,age=(now-d.now)/1000;
+   show(hearts,false);show(po,false);show(pi,false);show(q('[data-skip360]'),false);show(q('[data-weeds360]'),false);
+   if(age<d.boardAt){
+    drawBoat(13.8);
+    const pTheo=sample(d.tracks.theo,age),pWife=sample(d.tracks.wife,age);
+    drawActor(t,'theo',pTheo,age);drawActor(w,'wife',pWife,age);
+    if(age>=d.packAt){drawTripBag441(tripTheo441,'theo',pTheo,age);drawTripBag441(tripWife441,'wife',pWife,age)}
+   }else{
+    show(t,false);show(w,false);
+    if(dock&&boat){const u=clamp((age-d.boardAt)/1.65),x=lerp(478,840,u*u);dock.style.opacity='1';dock.style.transform='translate('+x+'px,294px) scale(.88)';boat.setAttribute('transform','translate('+boatW+' 0) scale(-1 1)');if(wake){wake.style.opacity=String(lerp(.12,.52,u));set(wake,'translate(-85 0)')}}
+   }
+   if(age>=d.end){if(!d.completed){d.completed=true;d.done()}return}
+   requestAnimationFrame(frame);return;
+  }
   if(departure){
    const d=departure,age=(now-d.now)/1000;show(hearts,false);show(po,false);show(pi,false);show(q('[data-skip360]'),false);show(q('[data-weeds360]'),false);
    drawActor(w,'wife',d.wife,age);
