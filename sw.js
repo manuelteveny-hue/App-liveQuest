@@ -1,5 +1,5 @@
 /* LiveQuest — isolated versioned cache. Save data lives outside Cache Storage. */
-const CACHE='livequest-mobile-424-technical-audit';
+const CACHE='livequest-mobile-426-audit-lumieres-du-large';
 const CORE=[
   "./",
   "./index.html",
