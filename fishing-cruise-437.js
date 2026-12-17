@@ -1,5 +1,5 @@
 /* Le Petit Pêcheur — Une parenthèse en mer (V437).
-   V447 — continuous page ocean and transparent vector ship.
+   V448 — animated deep ocean and automatic boarding.
    Independent state machine; the host supplies the real save and economy.
    Test state is deliberately never attached to the persistent fishing save. */
 (function (global) {
@@ -160,7 +160,7 @@
     for(const [id,l] of Object.entries(shipMap444)){const on=id===selected,x=l.x,y=l.y,left=l.side==='left';c.beginPath();c.moveTo(x,y);c.lineTo(left?80:360,y);c.strokeStyle=on?'#f9e7ad':'#e2ffff';c.lineWidth=on?2:1.3;c.stroke();o(x,y,on?9:6,on?9:6,on?'#f0d7a1':'#eefefb');o(x,y,on?4:2.5,on?4:2.5,'#17668d')}
   }
   function createUI({getState,onChange,onReturn,onTestExit,onOpen,frame,panel,root}) {
-    let current=null,preview=false,scene=null,game=null,raf=0,view=null,canvas=null,body=null,lastArt=0,sceneArtRevision=-1;
+    let current=null,preview=false,scene=null,game=null,raf=0,view=null,canvas=null,body=null,lastArt=0,sceneArtRevision=-1,boardingElapsed448=0,boardingFrame448=0;
     const el=(tag,txt,cls)=>{const a=document.createElement(tag);if(txt)a.textContent=txt;if(cls)a.className=cls;return a};
     const button=(txt,fn,cls='')=>{const b=el('button',txt,cls);b.type='button';b.onclick=fn;return b};
     const changed=()=>{if(!preview)onChange(current)};
@@ -176,7 +176,7 @@
       cancelAnimationFrame(raf);raf=0;game=null;
       view?.remove();body?.remove();view=null;current=null;canvas=null;body=null;
       delete root.dataset.cruise442;delete root.dataset.cruiseCut442;root.style?.removeProperty?.('--cruise-water444');
-      delete document.documentElement.dataset.cruise447;document.documentElement.style.removeProperty('--cruise-water447');
+      delete document.documentElement.dataset.cruise447;delete document.documentElement.dataset.cruiseNarration448;delete document.documentElement.dataset.cruiseLight448;document.documentElement.style.removeProperty('--cruise-water447');
       document.removeEventListener('keydown',handleKey,true);
     }
     function handleKey(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(preview){close();onTestExit?.()}}}
@@ -187,9 +187,7 @@
       view.setAttribute('aria-labelledby','cruiseTitle437');
       body=el('section','','cruiseBody437 cruiseControls442');body.setAttribute('aria-label','Activités de la croisière');
       root.dataset.cruise442='true';
-      const water=waterTexture444();
       document.documentElement.dataset.cruise447='true';
-      if(water){root.style?.setProperty?.('--cruise-water444',water);document.documentElement.style.setProperty('--cruise-water447',water)}
       frame.append(view);panel.append(body);
       for(const node of [view,body])for(const event of ['pointerdown','click'])node.addEventListener(event,e=>e.stopPropagation());
       document.addEventListener('keydown',handleKey,true);
@@ -203,7 +201,8 @@
       const stage=current.stage,places=stage==='island'?island:ship,loc=places[current.location]||Object.values(places)[0];
       const cut=stageScenes[stage],title=cut?cut[0]:loc.name,aboard=stage==='ship'||stage==='returnShip';
       scene=cut?stage:(places[current.location]?current.location:Object.keys(places)[0]);
-      root.dataset.cruiseCut442=String(!!cut);
+      root.dataset.cruiseCut442=String(!!cut);document.documentElement.dataset.cruiseNarration448=String(!!cut);document.documentElement.dataset.cruiseLight448=scene==='stars'?'night':stage==='returnPort'?'dusk':'day';
+      boardingElapsed448=0;boardingFrame448=0;
       body.hidden=!!cut;
       const header=el('header','','questHeader285 cruiseHead437'),titles=el('div','','cruiseTitles444');
       const logo=el('canvas','','cruiseLogo444');logo.width=106;logo.height=80;logo.setAttribute('aria-hidden','true');drawCruiseLogo444(logo);header.append(logo);
@@ -219,7 +218,9 @@
       if(layout){layout.append(detail);view.append(layout)}
       const artwork=el('div','','questTravel285 cruiseArt437');canvas=el('canvas');canvas.width=480;canvas.height=240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
       detail.append(dialogue(cut?cut[1]:loc.speaker,cut?cut[2]:loc.line,true));
-      if(cut){
+      if(cut&&stage==='boarding'){
+        const status=el('div','Embarquement en cours…','cruiseBoarding448');status.setAttribute('role','status');view.append(status);
+      }else if(cut){
         view.append(button(cut[3],()=>{step();if(view){view.querySelector('h2').focus({preventScroll:true});frame.scrollIntoView({block:'start',behavior:'instant'})}},'questNext285 cruisePrimary437'));
       }else if(game){renderGame();}
       else{
@@ -249,7 +250,7 @@
       const visited=new Set(current.visits.filter(id=>ship[id]));visited.add(scene);
       heading.append(el('strong','Explorer le paquebot'),el('small',visited.size+' / 6 lieux visités'));
       const map=el('nav','','cruiseMap444 cruiseVector446');map.setAttribute('aria-label','Plan du Grand Horizon, six lieux visitables');
-      const art=el('img','','cruiseMapArt444');art.src='./fishing-cruise-ship-447.svg';art.alt='';art.width=1080;art.height=1560;art.draggable=false;map.append(art);
+      const art=el('img','','cruiseMapArt444');art.src='./fishing-cruise-ship-448.svg';art.alt='';art.width=1080;art.height=1560;art.draggable=false;map.append(art);
       const svg=(tag,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n};
       const overlay=svg('svg',{viewBox:'0 0 1080 1560',class:'cruiseMapOverlay446','aria-hidden':'true'});
       map.append(overlay);
@@ -322,7 +323,7 @@
       body.append(button('Quitter l’activité',()=>{game=null;render()},'cruiseSmall437'))
     }
     function timingPosition(g,t){return .5+.5*Math.sin((t-g.started)*.0042)}
-    function animate(){if(!view||!canvas)return;const t=performance.now();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!lastArt||sceneArtRevision!==spriteRevision442||(!reduced&&t-lastArt>65)){draw(canvas,scene,reduced?0:t,current);lastArt=t;sceneArtRevision=spriteRevision442}if(game?.kind==='timing'&&!game.result){const b=body.querySelector('.cruiseTiming437 b');if(b)b.style.left=(100*timingPosition(game,t))+'%'}raf=requestAnimationFrame(animate)}
+    function animate(){if(!view||!canvas)return;const t=performance.now();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;if(scene==='boarding'){if(boardingFrame448&&!document.hidden)boardingElapsed448+=Math.min(150,Math.max(0,t-boardingFrame448));boardingFrame448=t;if(boardingElapsed448>=(reduced?1500:4600)){step();if(view){view.querySelector('h2').focus({preventScroll:true});frame.scrollIntoView({block:'start',behavior:'instant'})}return}}if(!lastArt||sceneArtRevision!==spriteRevision442||(!reduced&&t-lastArt>65)){draw(canvas,scene,scene==='boarding'?(reduced?4400:boardingElapsed448):reduced?0:t,current);lastArt=t;sceneArtRevision=spriteRevision442}if(game?.kind==='timing'&&!game.result){const b=body.querySelector('.cruiseTiming437 b');if(b)b.style.left=(100*timingPosition(game,t))+'%'}raf=requestAnimationFrame(animate)}
     return {open,close,isOpen:()=>!!view,isTest:()=>preview,restore:()=>{if(active(getState()))open()},};
   }
   // The actual house sprite source is exported by the house animation module.
@@ -365,7 +366,7 @@
     const islandShape=(x,y,scale=1)=>{c.save();c.translate(x,y);c.scale(scale,scale);P([[-150,15],[-115,-12],[-82,-9],[-52,-50],[-40,-62],[-15,-57],[13,-80],[32,-62],[59,-33],[81,-30],[108,-5],[145,15]],'#628c7b');P([[-130,15],[-92,-5],[-53,9],[-18,-38],[13,-72],[32,-49],[54,-20],[100,-2],[140,15]],'#8eb18b');P([[-152,15],[-96,7],[-55,15],[0,9],[58,1],[110,7],[146,15],[125,22],[-110,23]],'#ebce93');for(let i=0;i<12;i++){let a=-98+i*17;palm(a,16,16+i%4*3)}c.restore()};
     const ship=(x,y,scale=1)=>{c.save();c.translate(x,y);c.scale(scale,scale);P([[0,0],[330,0],[305,33],[36,33]],'#335268');P([[4,0],[330,0],[317,14],[18,14]],'#e5e6db');R(30,-96,252,95,'#e7e6d9');R(48,-114,207,18,'#f3edda');R(86,-134,135,20,'#f3edda');R(135,-157,36,23,'#507e91');R(137,-161,33,7,'#c87362');R(32,-12,250,6,'#35566b');for(let j=0;j<5;j++){R(34,-91+j*16,244,2,'#b3c2c0');for(let i=0;i<22;i++)R(38+i*10,-87+j*16,6,6,j%2?'#47758c':'#7199a6')}R(47,-107,208,3,'#718e9b');for(let i=0;i<13;i++)R(57+i*14,-103,9,5,'#47758c');R(90,-127,116,11,'#40697f');R(263,-111,2,22,'#647f87');R(264,-111,17,9,'#b86655');R(41,18,259,3,'#5d7983');c.restore()};
     const deck=()=>{R(0,153,480,87,'#d7c6a9');for(let x=0;x<480;x+=20)R(x,155,1,85,'#baa98b');R(0,139,480,4,'#e4e6d9');R(0,151,480,3,'#f3ead4');for(let x=0;x<480;x+=46)R(x,139,3,17,'#e9e6d8')};
-    if(scene==='port'||scene==='returnPort'||scene==='boarding'){ship(scene==='boarding'?19:56,154,scene==='boarding'?1.41:1.16);R(0,190,480,50,'#968674');R(0,186,480,5,'#c6b7a0');for(let x=0;x<480;x+=45){R(x,190,3,50,'#7c7568');R(x+15,179,6,15,'#59636a')}if(scene==='boarding'){P([[204,186],[251,135],[275,135],[224,186]],'#9aaeb0');for(let i=0;i<7;i++)R(210+i*7,180-i*7,22,2,'#e7e7d8')}couple(scene==='boarding'?210:56+Math.floor(t%5*5),216,1.35,true,true);return}
+    if(scene==='port'||scene==='returnPort'||scene==='boarding'){ship(scene==='boarding'?19:56,154,scene==='boarding'?1.41:1.16);R(0,190,480,50,'#968674');R(0,186,480,5,'#c6b7a0');for(let x=0;x<480;x+=45){R(x,190,3,50,'#7c7568');R(x+15,179,6,15,'#59636a')}if(scene==='boarding'){P([[204,186],[251,135],[275,135],[224,186]],'#9aaeb0');for(let i=0;i<7;i++)R(210+i*7,180-i*7,22,2,'#e7e7d8');const passenger=(who,delay,col)=>{const a=Math.max(0,t-delay);if(a>=3.65)return;let x,y;if(a<1.25){x=139+60*a;y=204-12*a}else{const u=Math.min(1,(a-1.25)/2.4);x=214+49*u;y=186-51*u}const size=1.28-.25*Math.max(0,Math.min(1,(a-1.25)/2.4));(who==='hero'?hero:wife)(x,y,size,true);R(x-13,y-12,9,10,col);R(x-10,y-15,4,3,'#493b34')};passenger('hero',0,'#906344');passenger('wife',.68,'#7a6268')}else couple(56+Math.floor(t%5*5),216,1.35,true,true);return}
     if(scene==='approach'){islandShape(302,130,1.15);ship(-23+Math.floor(Math.sin(t*.3)*7),194,.64);return}
     if(scene==='cabin'){
       // Modern suite, double bed, balcony and jacuzzi. Use the same house couple.
