@@ -11,7 +11,6 @@
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,sunrise,sunset,uv_index_max',
     temperature_unit: 'celsius', wind_speed_unit: 'kmh', precipitation_unit: 'mm'
   });
-  const RADAR = 'https://embed.windy.com/embed2.html?lat=48.8566&lon=2.3522&zoom=8&level=surface&overlay=radar&menu=&message=false&marker=true&type=map&location=coordinates&detailLat=48.8566&detailLon=2.3522&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1';
   const STORAGE = 'livequest-weather-detail-v1';
   const number = v => typeof v === 'number' && Number.isFinite(v);
   const format = (v, suffix = '', digits = 0) => number(v) ? v.toLocaleString('fr-FR', {maximumFractionDigits: digits}) + suffix : '—';
@@ -109,18 +108,18 @@
       <div class="lqw-scroll" id="lqwScroll">
         <div id="lqwData"></div>
         <section id="lqwRadar" hidden class="lqw-card lqw-radar">
-          <div class="lqw-heading"><div><h3>Radar de précipitations</h3><p>Observations récentes · carte Windy animable</p></div></div>
-          <div id="lqwRadarFrame" class="lqw-map"></div>
-          <p>Les images radar peuvent être décalées de quelques minutes. Déplace la carte et lance l’animation pour suivre les zones pluvieuses.</p>
+          <div class="lqw-heading"><div><h3>Radar de précipitations</h3><p>Observations récentes · carte animée</p></div></div>
+          <div id="lqwRadarFrame" class="lqw-radar-mount"></div>
+          <p>Les images radar peuvent être décalées de quelques minutes. Lance l’animation ou déplace le curseur pour suivre l’évolution des zones pluvieuses.</p>
           <a class="lqw-link" href="https://www.directmeteo.com/Radar" target="_blank" rel="noopener noreferrer">Radar France · données Météo-France ↗</a>
           <a class="lqw-link" href="https://meteofrance.com/previsions-meteo-france/paris/75000" target="_blank" rel="noopener noreferrer">Météo-France · pluie dans l’heure ↗</a>
         </section>
-        <footer class="lqw-footer">Prévisions : <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Radar : <a href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">Windy</a>.<br>Les prévisions restent des estimations. <a href="https://vigilance.meteofrance.fr/" target="_blank" rel="noopener noreferrer">Vigilance officielle</a>.</footer>
+        <footer class="lqw-footer">Prévisions : <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Radar : <a href="https://www.rainviewer.com/" target="_blank" rel="noopener noreferrer">RainViewer</a>.<br>Les prévisions restent des estimations. <a href="https://vigilance.meteofrance.fr/" target="_blank" rel="noopener noreferrer">Vigilance officielle</a>.</footer>
       </div>
     </div>`;
   document.body.append(dialog);
   const dataEl=$('lqwData'), statusEl=$('lqwStatus'), refresh=$('lqwRefresh'), radar=$('lqwRadar'), scroll=$('lqwScroll');
-  let tab='now', selection=null, snapshot=null, busy=false, failed=false, opener=null, radarLoaded=false;
+  let tab='now', selection=null, snapshot=null, busy=false, failed=false, opener=null, radarWidget=null;
   try {
     const saved=JSON.parse(localStorage.getItem(STORAGE)||'null');
     if(saved && valid(saved.data) && number(saved.at)) snapshot=saved;
@@ -194,20 +193,16 @@
       '<h4>Prochaines 12 h · par heure</h4>'+rainBars(longer,60)+'</section>';
   }
   function showRadar() {
-    if(radarLoaded) return;
-    radarLoaded=true;
-    const frame=document.createElement('iframe');
-    frame.title='Radar de précipitations Windy — Paris et Île-de-France';
-    frame.src=RADAR;
-    frame.allow="geolocation 'none'";
-    frame.referrerPolicy='strict-origin-when-cross-origin';
-    $('lqwRadarFrame').replaceChildren(frame);
+    if(radarWidget) {radarWidget.setActive(true);return;}
+    const mount=$('lqwRadarFrame');
+    if(window.LiveQuestRadar?.create)radarWidget=window.LiveQuestRadar.create(mount);
+    else mount.textContent='Radar intégré indisponible. Utilise les liens ci-dessous.';
   }
   function render() {
     if(!dialog.open) return;
     radar.hidden=tab!=='rain';
     if(tab==='rain') {if(radar.nextElementSibling!==dataEl) scroll.insertBefore(radar,dataEl);showRadar();}
-    else if(dataEl.nextElementSibling!==radar) scroll.insertBefore(dataEl,radar);
+    else {radarWidget?.setActive(false);if(dataEl.nextElementSibling!==radar)scroll.insertBefore(dataEl,radar);}
     if(!snapshot) {
       statusEl.textContent=busy?'Actualisation en cours…':'Météo indisponible';
       dataEl.innerHTML='<section class="lqw-card lqw-empty">'+(busy?'Chargement des prévisions…':'Impossible de charger les prévisions. Réessaie avec le bouton ↻. Le radar reste accessible.')+'</section>';
@@ -256,7 +251,7 @@
   mainButton.addEventListener('click',open);
   detailButton.addEventListener('click',open);
   $('lqwClose').addEventListener('click',()=>dialog.close());
-  refresh.addEventListener('click',()=>{ if(tab==='rain'&&radarLoaded){radarLoaded=false;showRadar();} load(true); });
+  refresh.addEventListener('click',()=>{ if(tab==='rain')radarWidget?.refresh(true);load(true); });
   dialog.addEventListener('click',e=>{
     if(e.target===dialog) { const r=dialog.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) dialog.close(); }
     const tabButton=e.target.closest('[data-wx-tab]');
@@ -266,7 +261,7 @@
   });
   dialog.addEventListener('close',()=>{
     document.body.classList.remove('lqw-modal-open');
-    $('lqwRadarFrame').replaceChildren(); radarLoaded=false;
+    radarWidget?.destroy();radarWidget=null;$('lqwRadarFrame').replaceChildren();
     opener?.focus({preventScroll:true});
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dialog.open) load();});

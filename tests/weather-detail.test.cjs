@@ -28,3 +28,20 @@ test('Incomplete API data is rejected',()=>{
  assert.equal(valid({current:{temperature_2m:8,time:'2026-12-17T10:00'}}),false);
  assert.ok(valid({current:{temperature_2m:0,time:'2026-12-17T10:00'},hourly:{time:['2026-12-17T11:00']},daily:{time:['2026-12-17']}}));
 });
+const {worldPoint,visibleTiles,parseMetadata}=require('../radar-widget.js');
+test('Radar tiles share the projected position of higher zoom basemap',()=>{
+ const width=380,height=310,zoom=8;
+ const tiles=visibleTiles(width,height,zoom,7);
+ const center=worldPoint(48.8566,2.3522,zoom);
+ const t=tiles.find(t=>t.x===Math.floor(center.x/512)&&t.y===Math.floor(center.y/512));
+ assert.equal(t.size,512);
+ assert.ok(Math.abs(t.left+center.x-t.x*512-width/2)<.00001);
+ assert.ok(Math.abs(t.top+center.y-t.y*512-height/2)<.00001);
+ assert.ok(tiles.length>0&&tiles.length<=6);
+});
+test('Radar metadata retains the last six valid observation frames only',()=>{
+ const frames=Array.from({length:10},(_,i)=>({time:i,path:'/v2/radar/'+i}));
+ const result=parseMetadata({host:'https://tilecache.rainviewer.com',radar:{past:frames,nowcast:[{time:11,path:'/v2/radar/11'}]}});
+ assert.deepEqual(result.frames.map(f=>f.time),[4,5,6,7,8,9]);
+ assert.throws(()=>parseMetadata({host:'https://other.invalid',radar:{past:frames}}));
+});
