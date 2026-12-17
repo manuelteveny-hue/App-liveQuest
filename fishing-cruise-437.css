@@ -122,3 +122,26 @@
   #coastWidget[data-cruise442="true"] .cruiseControls442 .cruiseMap444 .cruiseSpot444{font-size:10px;padding:6px 5px}
   #coastWidget .cruiseScene442 .cruiseLogo444{width:37px;height:28px;flex-basis:37px}
 }
+
+/* V446 — supplied vector map. Keep the scene above on phones and beside the map on wide layouts. */
+#coastWidget[data-cruise442="true"] .cruiseScene442{container-type:inline-size}
+#coastWidget .cruiseLayout446{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;min-width:0}
+#coastWidget .cruiseDetail446{display:grid;gap:8px;min-width:0}
+@container (min-width:680px){
+  #coastWidget .cruiseLayout446{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+}
+#coastWidget[data-cruise442="true"] .cruiseVectorCard446{width:100%;max-width:440px;margin-inline:auto;box-sizing:border-box;padding:7px;gap:6px;min-width:0}
+#coastWidget[data-cruise442="true"] .cruiseVector446{aspect-ratio:1080/1560;box-sizing:border-box;background:#0d5275;overflow:hidden}
+#coastWidget .cruiseVector446 .cruiseMapArt444{object-fit:contain;pointer-events:none;image-rendering:auto}
+#coastWidget .cruiseMapOverlay446{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#coastWidget .cruiseDeckHit446{pointer-events:all;cursor:pointer}
+#coastWidget[data-cruise442="true"] .cruiseVector446 .cruiseSpot446{
+  position:absolute;z-index:2;top:0;transform:translateY(-50%);width:26%;min-width:0;max-width:none;min-height:34px;
+  padding:4px 2px;box-sizing:border-box;white-space:normal;overflow-wrap:normal;line-height:1.15;
+  color:#17335c;background:#fff;border:1px solid #e4e9ef;border-radius:7px;font:700 clamp(10px,2.7vw,12px)/1.15 system-ui,sans-serif;
+  box-shadow:0 3px 0 #092c48aa;cursor:pointer;touch-action:manipulation;
+}
+#coastWidget .cruiseVector446 .cruiseSpot446.left{left:2.5%}
+#coastWidget .cruiseVector446 .cruiseSpot446.right{right:2.5%}
+#coastWidget[data-cruise442="true"] .cruiseVector446 .cruiseSpot446.selected{background:#f9e4ac;border-color:#efb42c;color:#17335c;box-shadow:0 3px 0 #092c48aa,inset 0 0 0 1px #efb42c}
+#coastWidget .cruiseSpot446:focus-visible{outline:2px solid #ffdc87;outline-offset:3px}

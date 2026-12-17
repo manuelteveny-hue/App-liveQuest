@@ -1,5 +1,5 @@
 /* Le Petit Pêcheur — Une parenthèse en mer (V437).
-   V445 — framed azure setting and harmonized adventure cards.
+   V446 — original vector ship plan and responsive location navigation.
    Independent state machine; the host supplies the real save and economy.
    Test state is deliberately never attached to the persistent fishing save. */
 (function (global) {
@@ -27,7 +27,8 @@
   function advance(s){
     const transitions={tickets:'packing',packing:'port',port:'boarding',boarding:'ship',ship:'approach',approach:'island',island:'returnShip',returnShip:'returnPort',returnPort:'home',home:'done'};
     if(!transitions[s.stage])return false;
-    s.stage=transitions[s.stage];s.location=s.stage==='ship'?'cabin':s.stage==='island'?'village':s.stage==='returnShip'?'stars':s.location;normalize(s);return true;
+    if(s.stage==='ship'||s.stage==='returnShip')add(s,'visits',ship[s.location]?s.location:'cabin');
+    s.stage=transitions[s.stage];s.location=s.stage==='ship'?'cabin':s.stage==='island'?'village':s.stage==='returnShip'?'stars':s.location;normalize(s);if(s.stage==='ship'||s.stage==='returnShip')add(s,'visits',s.location);return true;
   }
   function add(s,k,v){if(!s[k].includes(v))s[k].push(v)}
   const ship={
@@ -67,6 +68,15 @@
     bridge:{label:'Commandant',x:219,y:96,side:'right'},pool:{label:'Piscine',x:220,y:182,side:'left'},
     restaurant:{label:'Restaurant',x:184,y:284,side:'left'},casino:{label:'Casino',x:256,y:299,side:'right'},
     cabin:{label:'La cabine',x:184,y:376,side:'left'},stars:{label:'Pont extérieur',x:220,y:461,side:'right'}
+  };
+  // Coordinates from the supplied 1080 × 1560 vector plan (not the legacy canvas).
+  const shipMap446={
+    bridge:{label:'Commandant',x:540,y:372,side:'right',zone:[300,320,480,100]},
+    pool:{label:'Piscine',x:540,y:576,side:'left',zone:[370,438,340,276]},
+    restaurant:{label:'Restaurant',x:455,y:966,side:'left',zone:[386,878,150,176]},
+    casino:{label:'Casino',x:625,y:966,side:'right',zone:[544,878,150,176]},
+    cabin:{label:'La cabine',x:455,y:1176,side:'left',zone:[386,1080,152,200]},
+    stars:{label:'Pont extérieur',x:540,y:1368,side:'right',zone:[386,1302,308,144]}
   };
   let water444=null;
   function waterTexture444(){
@@ -182,7 +192,7 @@
       document.addEventListener('keydown',handleKey,true);
     }
     function step(){advance(current);changed();game=null;if(current.stage==='home'){const test=preview;close();onReturn?.(test);return}render()}
-    function visit(id){const places=current.stage==='island'?island:ship;if(!places[id])return;current.location=id;add(current,'visits',id);changed();game=null;render();frame.scrollIntoView({block:'start',behavior:'instant'})}
+    function visit(id){const places=current.stage==='island'?island:ship;if(!places[id])return;if(places===ship&&ship[current.location])add(current,'visits',current.location);current.location=id;add(current,'visits',id);changed();game=null;render();frame.scrollIntoView({block:'start',behavior:'instant'})}
     function collect(id){add(current,'memories',id);changed();render()}
     function render() {
       if(!view||!current)return;
@@ -202,8 +212,10 @@
       progress.style.width=(stage==='port'||stage==='boarding'?8:stage==='ship'?42:stage==='approach'?86:stage==='island'?100:stage==='returnShip'?60:100)+'%';
       track.append(progress);route.append(el('span',current.day===3?'Santa Azul':'Anse Blanche'),track,el('span',current.day===3?'Anse Blanche':'Santa Azul'));
       view.append(route);
-      const artwork=el('div','','questTravel285 cruiseArt437');canvas=el('canvas');canvas.width=480;canvas.height=240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);view.append(artwork);
-      view.append(dialogue(cut?cut[1]:loc.speaker,cut?cut[2]:loc.line,true));
+      const layout=aboard&&!game?el('div','','cruiseLayout446'):null, detail=layout?el('div','','cruiseDetail446'):view;
+      if(layout){layout.append(detail);view.append(layout)}
+      const artwork=el('div','','questTravel285 cruiseArt437');canvas=el('canvas');canvas.width=480;canvas.height=240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
+      detail.append(dialogue(cut?cut[1]:loc.speaker,cut?cut[2]:loc.line,true));
       if(cut){
         view.append(button(cut[3],()=>{step();if(view){view.querySelector('h2').focus({preventScroll:true});frame.scrollIntoView({block:'start',behavior:'instant'})}},'questNext285 cruisePrimary437'));
       }else if(game){renderGame();}
@@ -213,8 +225,8 @@
         if(loc.memory){const saved=current.memories.includes(loc.memory),memory=button(saved?'Souvenir conservé ✓':'Garder un souvenir · '+loc.memory,()=>collect(loc.memory));memory.disabled=saved;actions.append(memory)}
         if(loc.extra&&!current.memories.includes(loc.extra))actions.append(button('Prendre · '+loc.extra,()=>collect(loc.extra)));
         if(aboard){
-          if(actions.children.length)view.append(actions);
-          renderShipMap();
+          if(actions.children.length)detail.append(actions);
+          renderShipMap(layout);
         }else{
           const nav=el('nav','','cruisePlaces437');nav.setAttribute('aria-label','Lieux de l’île');
           for(const [id,p] of Object.entries(places)){const b=button(p.name,()=>visit(id),id===scene?'selected':'');b.setAttribute('aria-pressed',String(id===scene));nav.append(b)}
@@ -228,24 +240,30 @@
       }
       animate();
     }
-    function renderShipMap(){
-      const card=el('section','','cruiseMapCard445');
+    function renderShipMap(target){
+      const card=el('section','','cruiseMapCard445 cruiseVectorCard446');
       const heading=el('div','','cruiseMapHeading444');
       const visited=new Set(current.visits.filter(id=>ship[id]));visited.add(scene);
       heading.append(el('strong','Explorer le paquebot'),el('small',visited.size+' / 6 lieux visités'));
-      const map=el('nav','','cruiseMap444');map.setAttribute('aria-label','Plan du Grand Horizon, six lieux visitables');
-      const art=el('canvas','','cruiseMapArt444');art.width=440;art.height=530;art.setAttribute('aria-hidden','true');
-      drawShipMap444(art,scene);map.append(art);
-      for(const [id,p] of Object.entries(shipMap444)){
-        const b=button(p.label,()=>visit(id),'cruiseSpot444 '+p.side+(id===scene?' selected':''));
-        b.style.top=(p.y/530*100)+'%';b.setAttribute('aria-label',ship[id].name);b.setAttribute('aria-pressed',String(id===scene));map.append(b);
+      const map=el('nav','','cruiseMap444 cruiseVector446');map.setAttribute('aria-label','Plan du Grand Horizon, six lieux visitables');
+      const art=el('img','','cruiseMapArt444');art.src='./fishing-cruise-ship-446.svg';art.alt='';art.width=1080;art.height=1560;art.draggable=false;map.append(art);
+      const svg=(tag,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n};
+      const overlay=svg('svg',{viewBox:'0 0 1080 1560',class:'cruiseMapOverlay446','aria-hidden':'true'});
+      map.append(overlay);
+      // Each visible deck area is a pointer target, with an equivalent native keyboard button.
+      for(const [id,p] of Object.entries(shipMap446)){
+        const [x,y,w,h]=p.zone,on=id===scene;
+        const hit=svg('rect',{x,y,width:w,height:h,rx:14,fill:on?'#ffd36a22':'transparent',stroke:on?'#ffcd55':'none','stroke-width':8,class:'cruiseDeckHit446'});
+        hit.addEventListener('click',()=>visit(id));overlay.append(hit);
       }
-      art.onclick=e=>{
-        const bounds=art.getBoundingClientRect(),x=(e.clientX-bounds.left)*440/bounds.width,y=(e.clientY-bounds.top)*530/bounds.height;
-        const nearest=Object.entries(shipMap444).map(([id,p])=>[id,Math.hypot(x-p.x,y-p.y)]).sort((a,b)=>a[1]-b[1])[0];
-        if(nearest&&nearest[1]<52)visit(nearest[0]);
-      };
-      card.append(heading,map);body.append(card);
+      for(const [id,p] of Object.entries(shipMap446)){
+        const on=id===scene,x2=p.side==='left'?285:795;
+        overlay.append(svg('path',{d:'M'+p.x+' '+p.y+'H'+x2,fill:'none',stroke:'#17335c','stroke-width':8,'pointer-events':'none'}),svg('path',{d:'M'+p.x+' '+p.y+'H'+x2,fill:'none',stroke:on?'#ffdc87':'#fff','stroke-width':4,'pointer-events':'none'}));
+        const point=svg('circle',{cx:p.x,cy:p.y,r:20,fill:on?'#efb42c':'#153855',stroke:'#fff','stroke-width':7,'pointer-events':'none'});overlay.append(point);
+        const b=button(p.label,e=>{visit(id);if(e?.detail===0)view?.querySelector('[data-cruise-location="'+id+'"]')?.focus({preventScroll:true})},'cruiseSpot446 '+p.side+(on?' selected':''));
+        b.dataset.cruiseLocation=id;b.style.top=(p.y/1560*100)+'%';b.setAttribute('aria-label',ship[id].name);b.setAttribute('aria-pressed',String(on));map.append(b);
+      }
+      card.append(heading,map);target.append(card);
     }
     function dialogue(name,line,upper=false){const d=el('div','',upper?'questVoyageDialogue313 cruiseDialogue437 cruiseNarration442':'cruiseDialogue437');d.append(el(upper?'b':'strong',name),el('p','« '+line+' »'));return d}
     function renderEco(){
