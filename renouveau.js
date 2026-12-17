@@ -636,7 +636,29 @@ const fmtDate=t=>new Date(t).toLocaleString('fr-FR',{dateStyle:'medium',timeStyl
 const dayIndex=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY)};
 let state=fresh(), storageOK=true, tab='overview', flash='', timerEnd=0, timerFinished=false;
 try{state=normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{storageOK=false}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch{storageOK=false}}
+function syncTabacAgenda(force=false,now=Date.now()){
+ const start=state.tracks.tabac.start;
+ if(!start||typeof agendaImportItem107!=='function'||typeof agendaPersist110!=='function'||typeof agendaDisk110!=='function'||typeof syncAgendaReminders104!=='function'||typeof window.save!=='function')return false;
+ const day=localDate(start),date=day+'T08:00',title='Arrêt du tabac · Renouveau',marker=KEY+'-agenda-tabac';
+ if(!force&&day<localDate(now))return false;
+ try{
+  const prior=localStorage.getItem(marker);
+  if(!force&&prior===date)return true; // Respect a manually deleted agenda entry until the user expressly restores it or changes the date.
+  agendaPersist110();
+  const item={t:title,date,before:780}; // 08:00 event, prior evening 19:00, plus the existing daily agenda recap at 08:00.
+  if(prior&&prior!==date&&/^\d{4}-\d{2}-\d{2}T08:00$/.test(prior)&&+new Date(prior)>now)item.fromDate=prior;
+  agendaImportItem107(item);
+  syncAgendaReminders104();
+  window.save();
+  const disk=agendaDisk110();
+  if(!disk?.events.some(e=>e.t===title&&e.date===date))return false;
+  localStorage.setItem(marker,date);
+  if(typeof extras==='function')extras();
+  if(typeof reminderList==='function')reminderList();
+  return true;
+ }catch{return false}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch{storageOK=false}if(storageOK)syncTabacAgenda();}
 const track=()=>state.tracks[state.selected],today=()=>localDate(Date.now());
 const entry=()=>state.journal[today()]||{mood:null,sleep:null,craving:null,note:'',done:false,checked:false};
 const getTotal=now=>{const vals=Object.values(state.tracks).map(t=>stats(t,now)).filter(x=>x.active);return vals.length?vals.every(x=>x.saved!=null)?vals.reduce((s,x)=>s+x.saved,0):null:Object.values(state.tracks).some(t=>isPlanned(t,now))?0:null};
@@ -721,7 +743,7 @@ if(homeWidget){
 }
 
 function intro(t){const k=kinds[state.selected];return `<section class="rq-card rq-hero"><div class="rq-eyebrow">Point de départ</div><div class="rq-big">Jour 0</div><p>Quand tu es prêt, lance ton compteur ${k.name.toLowerCase()}. Tu peux choisir l’heure de ta dernière consommation, puis entrer tes anciennes habitudes.</p><div class="rq-actionrow">${button("Démarrer maintenant","start","rq-primary")}${button("Choisir la date","settings")}</div></section>`}
-function planned(t,now){const k=kinds[state.selected];return `<section class="rq-card rq-hero"><div class="rq-eyebrow">${k.name} · Arrêt programmé</div><div class="rq-big" id="rq-countdown">${countdown(t.start,now)}</div><p>Avant ton départ le <b>${fmtDate(t.start)}</b>.</p><small>Ton compteur, tes économies et tes paliers démarreront automatiquement à cette date.</small><div class="rq-actionrow">${button('Modifier la date','settings','rq-primary')}${button('Démarrer maintenant','start')}</div></section>`}
+function planned(t,now){const k=kinds[state.selected];return `<section class="rq-card rq-hero"><div class="rq-eyebrow">${k.name} · Arrêt programmé</div><div class="rq-big" id="rq-countdown">${countdown(t.start,now)}</div><p>Avant ton départ le <b>${fmtDate(t.start)}</b>.</p><small>Ton compteur, tes économies et tes paliers démarreront automatiquement à cette date.</small><div class="rq-actionrow">${button('Modifier la date','settings','rq-primary')}${button('Démarrer maintenant','start')}</div>${state.selected==='tabac'?`<div class="rq-actionrow">${button('Voir dans mon agenda','agenda-tabac','rq-subtle')}</div>`:''}</section>`}
 function discoveryNextText(p,t,now){
  if(!p.next)return 'Tout débloqué !';
  if(p.planned)return 'Dans '+countdown(t.start+p.next[0]*DAY,now);
@@ -844,7 +866,13 @@ root.addEventListener('click',e=>{
  if(k&&kinds[k]){state.selected=k;tab='overview';flash='';save();render();return}
  const action=e.target.closest('[data-rq-act]'),a=action?.dataset.rqAct;if(!a)return;
  flash='';
- if(a==='start'){const t=track();if(!t.start||isPlanned(t)){if(t.start&&!confirm('Démarrer ton arrêt maintenant au lieu de la date programmée ?'))return;t.start=Date.now();save();flash='Ton suivi commence. Tu peux renseigner tes habitudes dans les réglages.'}tab='overview'}
+ if(a==='agenda-tabac'){
+  if(syncTabacAgenda(true)&&typeof view==='function'&&typeof calendarSelect96==='function'){
+   view('agenda');calendarSelect96(localDate(state.tracks.tabac.start));window.scrollTo?.({top:0,behavior:'auto'});return;
+  }
+  flash='Impossible de synchroniser l’agenda sur cet appareil. Vérifie la sauvegarde de ton calendrier.';
+ }
+ else if(a==='start'){const t=track();if(!t.start||isPlanned(t)){if(t.start&&!confirm('Démarrer ton arrêt maintenant au lieu de la date programmée ?'))return;t.start=Date.now();save();flash='Ton suivi commence. Tu peux renseigner tes habitudes dans les réglages.'}tab='overview'}
  else if(a==='timer'){timerEnd=Date.now()+180000;timerFinished=false;tick();return}
  else if(a==='timer-stop'){timerEnd=0;timerFinished=false;tick();return}
  else if(a==='undo'){const t=track();if(t.lapses.length&&confirm('Annuler uniquement le dernier écart enregistré ?')){t.lapses.pop();save();flash='Dernier écart annulé.'}}
@@ -871,7 +899,8 @@ root.addEventListener('submit',e=>{
  save();render();
 });
 new MutationObserver(()=>{if(!root.hidden){tab='overview';flash='';render();}}).observe(root,{attributes:true,attributeFilter:['hidden']});
-window.addEventListener('storage',e=>{if(e.key===KEY){try{state=normalize(JSON.parse(e.newValue||'null'));updateHomeWidget();render()}catch{}}});
+window.addEventListener('storage',e=>{if(e.key===KEY){try{state=normalize(JSON.parse(e.newValue||'null'));syncTabacAgenda();updateHomeWidget();render()}catch{}}});
+syncTabacAgenda();
 setInterval(tick,1000);
 if(location.hash==='#renouveau'&&typeof view==='function')view('renouveau');
 window.addEventListener('hashchange',()=>{if(location.hash==='#renouveau'&&typeof view==='function')view('renouveau')});
