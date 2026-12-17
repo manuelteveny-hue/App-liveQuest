@@ -6,6 +6,7 @@
   'use strict';
   const WORLD=global.LiveQuestWorld||(typeof module!=='undefined'&&module.exports?require('./fishing-world.js'):null);
   const HOME=WORLD.homeIsland.name,DEST=WORLD.cruise.destination;
+  const ARRIVAL_MS458=6500;
   const PRICE=4800, STAGES=['locked','offer','tickets','packing','port','boarding','ship','approach','island','returnShip','returnPort','home','done'];
   const newState=()=>({version:1,stage:'locked',seaSeconds:0,delay:300+Math.floor(Math.random()*301),day:1,visits:[],memories:[],wins:[],waste:[],eco:false,location:'cabin'});
   function normalize(s) {
@@ -48,6 +49,7 @@
     beach:{name:'Plage secrète',desc:'À l’écart du village, un petit chemin descend vers une crique et des fonds marins clairs.',speaker:'Son épouse',line:'On a trouvé notre coin de paradis. Viens, on va explorer un peu.',games:['snorkel'],memory:'Coquillage de la crique'},
     waste:{name:'Centrale de déchets',desc:'Une zone polluée borde la centrale. Des déchets se sont échappés vers la plage.',speaker:'Don Emilio',line:'Merci de nous aider. Une île magnifique, ça se protège ensemble.'}
   };
+  const pokerActors459={"bernard":"<svg viewBox=\"0 0 120 160\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M37 99Q25 102 25 119L30 143H49L55 120H68L76 143H94L96 118Q91 100 79 99Z\" fill=\"#334656\" stroke=\"#293540\" stroke-width=\"2\"/><path d=\"M30 142H49L51 149Q35 154 21 149L21 146Z M76 142H94L102 147Q104 153 85 152L76 150Z\" fill=\"#342b27\"/><g transform=\"translate(7 0) scale(1.1)\"><path d=\"M7 96Q10 79 25 75L38 69L58 69L71 75Q86 80 89 96Z\" fill=\"#ac5145\" stroke=\"#493b36\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M38 60L37 72Q48 83 59 72L57 60Z\" fill=\"#e0a57b\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M38 60L38 68Q47 75 58 68L57 60Z\" fill=\"#b97553\" stroke=\"none\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M27 42Q21 39 21 46Q21 55 29 55M67 42Q75 38 75 47Q73 55 67 55\" fill=\"#e0a57b\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M28 30Q31 18 48 18Q65 18 69 31L68 49Q66 61 57 66Q48 72 39 66Q29 62 27 49Z\" fill=\"#e0a57b\" stroke=\"#493b36\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M62 30Q70 37 67 50Q65 61 57 66Q51 69 47 68Q60 61 61 50Z\" fill=\"#b97553\" stroke=\"none\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26 40Q20 25 31 16Q38 11 47 15L54 11L66 18Q75 25 69 43L63 31L54 27L44 30L34 27L30 42Z\" fill=\"#76503a\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M34 20Q44 14 55 19\" fill=\"none\" stroke=\"#8a6652\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M34 39Q38 37 43 39M53 39Q58 37 62 39\" fill=\"none\" stroke=\"#493b36\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"39\" cy=\"44\" rx=\"2.1\" ry=\"2.7\" fill=\"#3c342f\"/><ellipse cx=\"57\" cy=\"44\" rx=\"2.1\" ry=\"2.7\" fill=\"#3c342f\"/><path d=\"M48 43L45 51Q48 53 51 51\" fill=\"none\" stroke=\"#a56e50\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M41 58Q48 63 55 58\" fill=\"none\" stroke=\"#493b36\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M36 74Q48 84 60 74\" fill=\"none\" stroke=\"#f2d6b2\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M23 27Q25 12 48 10Q66 10 72 27L68 32L28 32Z\" fill=\"#e5c581\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20 30Q46 25 72 29L79 33H23Z\" fill=\"#b88e51\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M36 72L48 92L60 72L48 79Z\" fill=\"#f4e3bf\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M48 80L40 76L40 85L48 82L56 85L56 76Z\" fill=\"#354f61\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"70\" cy=\"83\" rx=\"7\" ry=\"7\" fill=\"#e8c270\"/><path d=\"M67 83L69 85L73 80\" fill=\"none\" stroke=\"#80542e\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path d=\"M24 79Q12 85 17 102L36 113L43 102L32 92M96 79Q108 85 103 102L84 113L77 102L88 92\" fill=\"#ac5145\" stroke=\"#493b36\" stroke-width=\"2\" stroke-linejoin=\"round\"/><ellipse cx=\"42\" cy=\"106\" rx=\"8\" ry=\"5.5\" fill=\"#e0a57b\" stroke=\"#493b36\" stroke-width=\"1.5\"/><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"5.5\" fill=\"#e0a57b\" stroke=\"#493b36\" stroke-width=\"1.5\"/></svg>","marcel":"<svg viewBox=\"0 0 120 160\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M37 99Q25 102 25 119L30 143H49L55 120H68L76 143H94L96 118Q91 100 79 99Z\" fill=\"#334656\" stroke=\"#293540\" stroke-width=\"2\"/><path d=\"M30 142H49L51 149Q35 154 21 149L21 146Z M76 142H94L102 147Q104 153 85 152L76 150Z\" fill=\"#342b27\"/><g transform=\"translate(7 0) scale(1.1)\"><path d=\"M7 96Q10 79 25 75L38 69L58 69L71 75Q86 80 89 96Z\" fill=\"#7b8490\" stroke=\"#493b36\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M38 60L37 72Q48 83 59 72L57 60Z\" fill=\"#cfaa86\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M38 60L38 68Q47 75 58 68L57 60Z\" fill=\"#ac8063\" stroke=\"none\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M27 42Q21 39 21 46Q21 55 29 55M67 42Q75 38 75 47Q73 55 67 55\" fill=\"#cfaa86\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M28 30Q31 18 48 18Q65 18 69 31L68 49Q66 61 57 66Q48 72 39 66Q29 62 27 49Z\" fill=\"#cfaa86\" stroke=\"#493b36\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M62 30Q70 37 67 50Q65 61 57 66Q51 69 47 68Q60 61 61 50Z\" fill=\"#ac8063\" stroke=\"none\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26 40Q20 25 31 16Q38 11 47 15L54 11L66 18Q75 25 69 43L63 31L54 27L44 30L34 27L30 42Z\" fill=\"#d2c9bb\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M34 20Q44 14 55 19\" fill=\"none\" stroke=\"#8a6652\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M34 39Q38 37 43 39M53 39Q58 37 62 39\" fill=\"none\" stroke=\"#493b36\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"39\" cy=\"44\" rx=\"2.1\" ry=\"2.7\" fill=\"#3c342f\"/><ellipse cx=\"57\" cy=\"44\" rx=\"2.1\" ry=\"2.7\" fill=\"#3c342f\"/><path d=\"M48 43L45 51Q48 53 51 51\" fill=\"none\" stroke=\"#a56e50\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M41 58Q48 63 55 58\" fill=\"none\" stroke=\"#493b36\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"30\" y=\"39\" width=\"17\" height=\"11\" rx=\"4\" fill=\"none\" stroke=\"#77675e\" stroke-width=\"1.7\"/><rect x=\"49\" y=\"39\" width=\"17\" height=\"11\" rx=\"4\" fill=\"none\" stroke=\"#77675e\" stroke-width=\"1.7\"/><path d=\"M47 43H49M30 42L26 40M66 42L70 40\" fill=\"none\" stroke=\"#77675e\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M36 74Q48 84 60 74\" fill=\"none\" stroke=\"#f2d6b2\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M32 51L35 53M63 51L60 53M34 59L39 61M62 59L57 61\" fill=\"none\" stroke=\"#9d7866\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M30 73L48 88L66 73L61 94H35Z\" fill=\"#c6bdab\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path d=\"M24 79Q12 85 17 102L36 113L43 102L32 92M96 79Q108 85 103 102L84 113L77 102L88 92\" fill=\"#7b8490\" stroke=\"#493b36\" stroke-width=\"2\" stroke-linejoin=\"round\"/><ellipse cx=\"42\" cy=\"106\" rx=\"8\" ry=\"5.5\" fill=\"#cfaa86\" stroke=\"#493b36\" stroke-width=\"1.5\"/><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"5.5\" fill=\"#cfaa86\" stroke=\"#493b36\" stroke-width=\"1.5\"/></svg>","dealer":"<svg viewBox=\"0 0 120 160\" aria-hidden=\"true\" focusable=\"false\"><g transform=\"translate(7 0) scale(1.1)\"><path d=\"M7 96Q10 79 25 75L38 69L58 69L71 75Q86 80 89 96Z\" fill=\"#192d3e\" stroke=\"#493b36\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M38 60L37 72Q48 83 59 72L57 60Z\" fill=\"#ddb092\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M38 60L38 68Q47 75 58 68L57 60Z\" fill=\"#b77e67\" stroke=\"none\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M27 42Q21 39 21 46Q21 55 29 55M67 42Q75 38 75 47Q73 55 67 55\" fill=\"#ddb092\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M28 30Q31 18 48 18Q65 18 69 31L68 49Q66 61 57 66Q48 72 39 66Q29 62 27 49Z\" fill=\"#ddb092\" stroke=\"#493b36\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M62 30Q70 37 67 50Q65 61 57 66Q51 69 47 68Q60 61 61 50Z\" fill=\"#b77e67\" stroke=\"none\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M26 40L24 27Q25 12 48 12Q72 12 72 29L67 42L63 30Q51 31 42 21Q36 32 30 32L29 42Z\" fill=\"#44352f\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M34 20Q44 14 55 19\" fill=\"none\" stroke=\"#8a6652\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M34 39Q38 37 43 39M53 39Q58 37 62 39\" fill=\"none\" stroke=\"#493b36\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"39\" cy=\"44\" rx=\"2.1\" ry=\"2.7\" fill=\"#3c342f\"/><ellipse cx=\"57\" cy=\"44\" rx=\"2.1\" ry=\"2.7\" fill=\"#3c342f\"/><path d=\"M48 43L45 51Q48 53 51 51\" fill=\"none\" stroke=\"#a56e50\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M41 58Q48 63 55 58\" fill=\"none\" stroke=\"#493b36\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"30\" y=\"39\" width=\"17\" height=\"11\" rx=\"4\" fill=\"none\" stroke=\"#34414a\" stroke-width=\"1.7\"/><rect x=\"49\" y=\"39\" width=\"17\" height=\"11\" rx=\"4\" fill=\"none\" stroke=\"#34414a\" stroke-width=\"1.7\"/><path d=\"M47 43H49M30 42L26 40M66 42L70 40\" fill=\"none\" stroke=\"#34414a\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M36 72L48 92L60 72L54 73L48 80L42 73Z\" fill=\"#eee5d7\" stroke=\"#493b36\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M46 80L50 80L53 94H43Z\" fill=\"#172431\" stroke=\"#493b36\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path d=\"M24 79Q12 85 17 102L36 113L43 102L32 92M96 79Q108 85 103 102L84 113L77 102L88 92\" fill=\"#eae2d4\" stroke=\"#493b36\" stroke-width=\"2\" stroke-linejoin=\"round\"/><ellipse cx=\"42\" cy=\"106\" rx=\"8\" ry=\"5.5\" fill=\"#ddb092\" stroke=\"#493b36\" stroke-width=\"1.5\"/><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"5.5\" fill=\"#ddb092\" stroke=\"#493b36\" stroke-width=\"1.5\"/></svg>"};
   const games={
     slide:{name:'Toboggan',kind:'timing',text:'Appuie dans la zone turquoise à chaque virage. Trois bons passages.'},
     dive:{name:'Plongeon',kind:'timing',text:'Saute au bon moment, puis réussis deux impulsions pour entrer proprement dans l’eau.'},
@@ -162,7 +164,7 @@
     for(const [id,l] of Object.entries(shipMap444)){const on=id===selected,x=l.x,y=l.y,left=l.side==='left';c.beginPath();c.moveTo(x,y);c.lineTo(left?80:360,y);c.strokeStyle=on?'#f9e7ad':'#e2ffff';c.lineWidth=on?2:1.3;c.stroke();o(x,y,on?9:6,on?9:6,on?'#f0d7a1':'#eefefb');o(x,y,on?4:2.5,on?4:2.5,'#17668d')}
   }
   function createUI({getState,onChange,onReturn,onTestExit,onOpen,frame,panel,root}) {
-    let current=null,preview=false,scene=null,game=null,raf=0,view=null,canvas=null,body=null,lastArt=0,sceneArtRevision=-1,boardingElapsed448=0,boardingFrame448=0;
+    let current=null,preview=false,scene=null,game=null,raf=0,view=null,canvas=null,body=null,lastArt=0,sceneArtRevision=-1,boardingElapsed448=0,boardingFrame448=0,arrivalElapsed458=0,arrivalFrame458=0,arrivalButton458=null;
     const el=(tag,txt,cls)=>{const a=document.createElement(tag);if(txt)a.textContent=txt;if(cls)a.className=cls;return a};
     const button=(txt,fn,cls='')=>{const b=el('button',txt,cls);b.type='button';b.onclick=fn;return b};
     const changed=()=>{if(!preview)onChange(current)};
@@ -181,7 +183,7 @@
       delete document.documentElement.dataset.cruise447;delete document.documentElement.dataset.cruiseNarration448;delete document.documentElement.dataset.cruiseLight448;document.documentElement.style.removeProperty('--cruise-water447');
       document.removeEventListener('keydown',handleKey,true);
     }
-    function handleKey(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(preview){close();onTestExit?.()}}}
+    function handleKey(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(game?.id==='poker'){game=null;render();return}if(preview){close();onTestExit?.()}}}
     function mount(){
       // Same upper landscape/quest frame as the treasure expedition. The activity
       // controls occupy the game's existing lower panel, never a floating dialog.
@@ -201,11 +203,11 @@
       if(!view||!current)return;
       cancelAnimationFrame(raf);raf=0;lastArt=0;sceneArtRevision=-1;view.replaceChildren();body.replaceChildren();
       const stage=current.stage,places=stage==='island'?island:ship,loc=places[current.location]||Object.values(places)[0];
-      const cut=stageScenes[stage],title=cut?cut[0]:loc.name,aboard=stage==='ship'||stage==='returnShip';
-      scene=cut?stage:(places[current.location]?current.location:Object.keys(places)[0]);
-      root.dataset.cruiseCut442=String(!!cut);document.documentElement.dataset.cruiseNarration448=String(!!cut);document.documentElement.dataset.cruiseLight448=stage==='returnPort'?'dusk':'day';
-      root.dataset.cruiseTheme451=cut?'travel':['restaurant','casino','village'].includes(scene)?'story':stage==='island'?'island':'deck';
-      boardingElapsed448=0;boardingFrame448=0;
+      const poker=game?.id==='poker',cut=stageScenes[stage],title=cut?cut[0]:poker?'Table de poker':loc.name,aboard=stage==='ship'||stage==='returnShip';
+      scene=cut?stage:poker?'poker':(places[current.location]?current.location:Object.keys(places)[0]);
+      root.dataset.cruiseCut442=String(!!cut);document.documentElement.dataset.cruiseNarration448=String(!!cut);document.documentElement.dataset.cruiseLight448=stage==='returnPort'?'dusk':scene==='stars'?'night':'day';
+      root.dataset.cruiseTheme451=cut?'travel':scene==='stars'?'night':['restaurant','casino','poker','village'].includes(scene)?'story':stage==='island'?'island':'deck';
+      boardingElapsed448=0;boardingFrame448=0;arrivalElapsed458=0;arrivalFrame458=0;arrivalButton458=null;
       body.hidden=!!cut;
       const header=el('header','','questHeader285 cruiseHead437'),titles=el('div','','cruiseTitles444');
       titles.append(el('small',preview?'APERÇU · CROISIÈRE TEST':'CARNET D’AVENTURES · LE GRAND HORIZON'),el('h2',title));titles.lastChild.id='cruiseTitle437';titles.lastChild.tabIndex=-1;
@@ -223,11 +225,20 @@
       segments.setAttribute('aria-label','Jour '+current.day+' sur 3');
       for(let d=1;d<=3;d++){const segment=el('span');segment.dataset.state=d<current.day?'done':d===current.day?'current':'pending';segments.append(segment)}
       overview.append(route,segments);detail.append(overview);
-      const artwork=el('div','','questTravel285 cruiseArt437');if(scene==='cabin')artwork.className+=' cruiseCabin452';if(scene==='casino')artwork.className+=' cruiseCasino453';const illustrated456={restaurant:'cruiseRestaurant456',bridge:'cruiseBridge456',pool:'cruisePool456',stars:'cruiseStern457'};if(illustrated456[scene])artwork.className+=' '+illustrated456[scene];canvas=el('canvas');const hd455=['cabin','casino','port','boarding','returnPort','restaurant','bridge','pool','stars'].includes(scene),hd457=scene==='cabin'||scene==='casino'||!!illustrated456[scene];if(hd455)artwork.className+=' cruiseHD455';if(hd457)artwork.className+=' cruiseHD457';canvas.width=hd457?1440:hd455?960:480;canvas.height=canvas.width/2;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
-      detail.append(dialogue(cut?cut[1]:loc.speaker,cut?cut[2]:loc.line,true));
-      if(!cut)detail.append(el('p',loc.desc,'cruisePlaceCopy451'));
+      const artwork=el('div','','questTravel285 cruiseArt437');if(scene==='cabin')artwork.className+=' cruiseCabin452';if(scene==='casino')artwork.className+=' cruiseCasino453';const illustrated456={poker:'cruisePokerScene459',restaurant:'cruiseRestaurant456',bridge:'cruiseBridge456',pool:'cruisePool456',stars:'cruiseStern457',approach:'cruiseIsland458'};if(illustrated456[scene])artwork.className+=' '+illustrated456[scene];canvas=el('canvas');const hd455=['cabin','casino','port','boarding','returnPort','restaurant','bridge','pool','stars','approach','poker'].includes(scene),hd457=scene==='cabin'||scene==='casino'||!!illustrated456[scene];if(hd455)artwork.className+=' cruiseHD455';if(hd457)artwork.className+=' cruiseHD457';canvas.width=hd457?1440:hd455?960:480;canvas.height=canvas.width/2;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);
+      if(scene==='casino'){
+        const hit=button('Poker',()=>startGame('poker'),'cruisePokerHit459');hit.setAttribute('aria-label','Jouer à la table de poker');artwork.append(hit);
+      }
+      if(poker)renderPokerTable459(artwork,game);
+      detail.append(artwork);
+      detail.append(dialogue(poker?'Croupier':cut?cut[1]:loc.speaker,poker?'Bienvenue à la table. Bernard et Marcel sont prêts !':cut?cut[2]:loc.line,true));
+      if(!cut&&!poker)detail.append(el('p',loc.desc,'cruisePlaceCopy451'));
       if(cut&&stage==='boarding'){
         const status=el('div','Embarquement en cours…','cruiseBoarding448');status.setAttribute('role','status');detail.append(status);
+      }else if(stage==='approach'){
+        const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+        arrivalButton458=button(reduced?cut[3]:'Accostage en cours…',()=>{if(!arrivalButton458.disabled){step();if(view){view.querySelector('h2').focus({preventScroll:true});frame.scrollIntoView({block:'start',behavior:'instant'})}}},'questNext285 cruisePrimary437');
+        arrivalButton458.disabled=!reduced;detail.append(arrivalButton458);
       }else if(cut){
         detail.append(button(cut[3],()=>{step();if(view){view.querySelector('h2').focus({preventScroll:true});frame.scrollIntoView({block:'start',behavior:'instant'})}},'questNext285 cruisePrimary437'));
       }else if(game){renderGame();}
@@ -311,16 +322,28 @@
       if(def.kind==='targets')game.cells=Array.from({length:12},(_,i)=>i).sort(()=>Math.random()-.5).map((_,i)=>({good:i<6,hit:false})).sort(()=>Math.random()-.5);
       if(def.kind==='sequence'){game.seq=Array.from({length:3},()=>Math.floor(Math.random()*4));game.reveal=true}
       if(def.kind==='poker'){game.deck=Array.from({length:52},(_,i)=>i);for(let i=game.deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[game.deck[i],game.deck[j]]=[game.deck[j],game.deck[i]]}game.cards=game.deck.splice(0,5);game.selected=[]}
-      render();body.scrollIntoView({block:'start',behavior:'smooth'});
+      render();(id==='poker'?frame:body).scrollIntoView({block:'start',behavior:'smooth'});
     }
     function win(message,success=true){
       if(!game)return;
       if(success){add(current,'wins',game.id);if(game.id==='balloons'||game.id==='cars')add(current,'memories','Peluche de Santa Azul');if(game.id==='steer')add(current,'memories','Maquette du Grand Horizon');if(game.id==='snorkel')add(current,'memories','Coquillage de la crique');changed()}
       game.result=message;game.success=success;render();
     }
+    function renderPokerTable459(artwork,g){
+      for(const [id,name] of [['bernard','Bernard'],['dealer','Croupier'],['marcel','Marcel']]){
+        const actor=el('div','','cruisePokerActor459 '+id);actor.innerHTML=pokerActors459[id];
+        const label=el('span',name,'cruisePokerName459');actor.append(label);artwork.append(actor);
+      }
+      const row=el('div','','cruisePokerHand459');row.setAttribute('aria-label','Tes cinq cartes');
+      const ranks=['2','3','4','5','6','7','8','9','10','V','D','R','A'],suits=['♠','♥','♣','♦'];
+      g.cards.forEach((card,i)=>{
+        const suit=Math.floor(card/13),b=button(ranks[card%13]+suits[suit],()=>{if(g.result)return;if(g.selected.includes(i))g.selected=g.selected.filter(x=>x!==i);else if(g.selected.length<3)g.selected.push(i);render()},'cruisePokerCard459');
+        b.disabled=!!g.result;b.dataset.red=String(suit===1||suit===3);b.setAttribute('aria-pressed',String(g.selected.includes(i)&&!g.result));row.append(b);
+      });artwork.append(row);
+    }
     function renderGame(){
       const g=game,d=games[g.id];body.append(el('h3',d.name),el('p',d.text));
-      if(g.result){body.append(dialogue(g.success?'Théo':'Kevin',g.result),button('Rejouer',()=>startGame(g.id)),button('Retour au lieu',()=>{game=null;render()},'cruisePrimary437'));return}
+      if(g.result){body.append(dialogue(g.success?'Théo':'Kevin',g.result),button('Rejouer',()=>startGame(g.id)),button(g.id==='poker'?'Retour au casino':'Retour au lieu',()=>{game=null;render();frame.scrollIntoView({block:'start',behavior:'instant'})},'cruisePrimary437'));return}
       const content=el('section','','cruiseGame437');body.append(content);
       if(g.kind==='timing'){
         const bar=el('div','','cruiseTiming437'),zone=el('i'),cursor=el('b');bar.append(zone,cursor);content.append(el('p','Réussites : '+g.score+'/3 · Essais : '+g.attempt+'/5'),bar);
@@ -340,13 +363,18 @@
         if(g.reveal){content.append(el('div',g.seq.map(n=>notes[n]).join('  ·  '),'cruiseNotes437'),button('Je suis prêt',()=>{g.reveal=false;g.step=0;render()}))}
         else{const row=el('div','','cruiseActions437');notes.forEach((note,i)=>row.append(button(note,()=>{if(i!==g.seq[g.step]){win('Mauvaise note ! Le public applaudit quand même.',false);return}g.step++;if(g.step===g.seq.length){g.score++;if(g.score===3){win('Le public reprend le refrain !');return}g.seq=Array.from({length:3+g.score},()=>Math.floor(Math.random()*4));g.reveal=true}render()})));content.append(el('p','Notes : '+g.step+'/'+g.seq.length),row)}
       }else if(g.kind==='poker'){
-        const rank=['2','3','4','5','6','7','8','9','10','V','D','R','A'],suit=['♠','♥','♣','♦'],row=el('div','','cruisePoker437');
-        g.cards.forEach((c,i)=>{const b=button(rank[c%13]+suit[Math.floor(c/13)],()=>{if(g.selected.includes(i))g.selected=g.selected.filter(x=>x!==i);else if(g.selected.length<3)g.selected.push(i);render()});b.dataset.red=String([1,3].includes(Math.floor(c/13)));b.setAttribute('aria-pressed',String(g.selected.includes(i)));row.append(b)});content.append(row,button('Révéler le jeu',()=>{for(const i of g.selected)g.cards[i]=g.deck.pop();const counts={};for(const c of g.cards)counts[c%13]=(counts[c%13]||0)+1;const pair=Math.max(...Object.values(counts))>=2;win('Ton jeu : '+g.cards.map(c=>rank[c%13]+suit[Math.floor(c/13)]).join(' · ')+(pair?' — Une combinaison ! Marcel s’incline.':' — Carte haute. Marcel remporte cette manche.'),pair)},'cruisePrimary437'))
+        const rank=['2','3','4','5','6','7','8','9','10','V','D','R','A'],suit=['♠','♥','♣','♦'];
+        content.append(el('p',g.selected.length+'/3 cartes sélectionnées'),button('Révéler le jeu',()=>{for(const i of g.selected)g.cards[i]=g.deck.pop();const counts={};for(const c of g.cards)counts[c%13]=(counts[c%13]||0)+1;const pair=Math.max(...Object.values(counts))>=2;win('Ton jeu : '+g.cards.map(c=>rank[c%13]+suit[Math.floor(c/13)]).join(' · ')+(pair?' — Une combinaison ! Marcel s’incline.':' — Carte haute. Marcel remporte cette manche.'),pair)},'cruisePrimary437'))
       }
-      body.append(button('Quitter l’activité',()=>{game=null;render()},'cruiseSmall437'))
+      body.append(button(g.id==='poker'?'Retour au casino':'Quitter l’activité',()=>{game=null;render();frame.scrollIntoView({block:'start',behavior:'instant'})},'cruiseSmall437'))
     }
     function timingPosition(g,t){return .5+.5*Math.sin((t-g.started)*.0042)}
-    function animate(){if(!view||!canvas)return;const t=performance.now();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;if(scene==='boarding'){if(boardingFrame448&&!document.hidden)boardingElapsed448+=Math.min(150,Math.max(0,t-boardingFrame448));boardingFrame448=t;if(boardingElapsed448>=(reduced?1500:4600)){step();if(view){view.querySelector('h2').focus({preventScroll:true});frame.scrollIntoView({block:'start',behavior:'instant'})}return}}if(!lastArt||sceneArtRevision!==spriteRevision442||(!reduced&&t-lastArt>65)){draw(canvas,scene,scene==='boarding'?(reduced?4400:boardingElapsed448):reduced?0:t,current);lastArt=t;sceneArtRevision=spriteRevision442}if(game?.kind==='timing'&&!game.result){const b=body.querySelector('.cruiseTiming437 b');if(b)b.style.left=(100*timingPosition(game,t))+'%'}raf=requestAnimationFrame(animate)}
+    function animate(){if(!view||!canvas)return;const t=performance.now();const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;if(scene==='boarding'){if(boardingFrame448&&!document.hidden)boardingElapsed448+=Math.min(150,Math.max(0,t-boardingFrame448));boardingFrame448=t;if(boardingElapsed448>=(reduced?1500:4600)){step();if(view){view.querySelector('h2').focus({preventScroll:true});frame.scrollIntoView({block:'start',behavior:'instant'})}return}}if(scene==='approach'){
+      if(reduced)arrivalElapsed458=ARRIVAL_MS458;
+      else if(arrivalFrame458&&!document.hidden)arrivalElapsed458=Math.min(ARRIVAL_MS458,arrivalElapsed458+Math.min(150,Math.max(0,t-arrivalFrame458)));
+      arrivalFrame458=t;
+      if(arrivalElapsed458>=ARRIVAL_MS458&&arrivalButton458?.disabled){arrivalButton458.disabled=false;arrivalButton458.textContent=stageScenes.approach[3]}
+    }if(!lastArt||sceneArtRevision!==spriteRevision442||(!reduced&&t-lastArt>(scene==='approach'?28:65))){draw(canvas,scene,scene==='boarding'?(reduced?4400:boardingElapsed448):scene==='approach'?arrivalElapsed458:reduced?0:t,current);lastArt=t;sceneArtRevision=spriteRevision442}if(game?.kind==='timing'&&!game.result){const b=body.querySelector('.cruiseTiming437 b');if(b)b.style.left=(100*timingPosition(game,t))+'%'}raf=requestAnimationFrame(animate)}
     return {open,close,isOpen:()=>!!view,isTest:()=>preview,restore:()=>{if(active(getState()))open()},};
   }
   // The actual house sprite source is exported by the house animation module.
@@ -385,10 +413,36 @@
     };
     source.src='./fishing-cruise-liner-453.jpg';
   }
+  // Arrival is relative to scene entry, never the global animation clock.
+  // Quay on the supplied 2:1 illustration spans x=24–218, y=150–165.
+  function arrivalPose458(time){
+    const u=Math.max(0,Math.min(1,time/ARRIVAL_MS458));
+    const a=1-Math.pow(1-u,2.4);
+    return {x:-224+249*a,bottom:218-48*a,width:220-39*a,wake:Math.pow(1-u,1.35)};
+  }
   // Pixel-art travel vignettes, intentionally self-contained and offline.
   function draw(canvas,scene,time,s){
     const c=canvas.getContext('2d');if(!c)return;const resolution=canvas.width/480||1;c.setTransform(resolution,0,0,resolution,0,0);
     const t=time/1000,night=scene==='stars',sunset=scene==='returnPort';
+    if(scene==='approach'){
+      c.clearRect(0,0,480,240);
+      const {x,bottom,width,wake}=arrivalPose458(time);
+      if(!liner453)return;
+      // Delicate wake lags behind the stern and disappears when the ship is moored.
+      if(wake>0){
+        c.save();c.lineCap='round';
+        for(let i=0;i<5;i++){
+          const length=(24+i*12)*wake;
+          c.globalAlpha=wake*(.42-i*.045);c.strokeStyle=i%2?'#b8e4ed':'#e6f6f7';c.lineWidth=.85+i*.12;
+          c.beginPath();c.moveTo(x+7,bottom-3+i*.9);c.quadraticCurveTo(x-length*.48,bottom-5+i*2.7,x-length,bottom-1+i*3.1);c.stroke();
+        }
+        c.restore();
+      }
+      const h=width*560/1492;
+      c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(liner453,x,bottom-h,width,h);c.restore();
+      return;
+    }
+    if(scene==='poker'){c.clearRect(0,0,480,240);return;}
     if(scene==='cabin'||scene==='casino'){
       c.clearRect(0,0,480,240);
       const cabin=scene==='cabin',speed=t*.53,phase=2.1;
@@ -476,7 +530,6 @@
         passenger('hero',.80,'#906344');passenger('wife',0,'#7a6268');
       }else couple(56+Math.floor(t%5*5),216,1.35,true,true);return
     }
-    if(scene==='approach'){islandShape(302,130,1.15);ship(-23+Math.floor(Math.sin(t*.3)*7),194,.64);return}
     if(scene==='aqua'||scene==='park'||scene==='village'||scene==='beach'||scene==='waste'){
       islandShape(235,130,1.45);R(0,163,480,77,scene==='waste'?'#b3ad8b':'#e2cb9a');for(let i=0;i<5;i++)palm(12+i*110,174,39+i%3*6);
       if(scene==='beach'){P([[0,218],[125,214],[228,198],[330,166],[480,165],[480,240],[0,240]],sea[0]);P([[0,226],[133,225],[242,208],[339,178],[480,177],[480,240],[0,240]],sea[1]);couple(185,189,1.4);return}
@@ -486,6 +539,6 @@
       if(scene==='waste'){R(42,78,327,111,'#a9aaa0');R(42,71,327,9,'#788981');R(65,107,112,82,'#757f75');R(220,109,119,38,'#697d7c');for(let i=0;i<3;i++){R(109+i*80,34,20,40,'#818a83');R(108+i*80,29,23,7,'#656e6c')}for(let i=0;i<Math.max(0,5-s.waste.length);i++){let x=96+i*61;R(x,210+i%2*8,13,6,['#7b9b9a','#bb7771','#6b7c71'][i%3]);R(x+3,206+i%2*8,6,4,'#d4cda6')}couple(34,215,1.2)}
     }
   }
-  global.LiveQuestCruise437={PRICE,newState,normalize,active,eligible,tick,offer,purchase,testOffer,purchaseTest,advance,createUI,stageScenes,ship,island,games,draw,drawHouseCharacter442,shipMap444,drawShipMap444};
+  global.LiveQuestCruise437={PRICE,newState,normalize,active,eligible,tick,offer,purchase,testOffer,purchaseTest,advance,createUI,stageScenes,ship,island,games,draw,arrivalPose458,ARRIVAL_MS458,drawHouseCharacter442,shipMap444,drawShipMap444};
 })(typeof window==='undefined'?globalThis:window);
 

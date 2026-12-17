@@ -353,10 +353,34 @@ html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruisePool456{b
 #coastWidget :is(.cruiseRestaurant456,.cruiseBridge456,.cruisePool456) canvas{background:transparent!important;image-rendering:auto}
 
 /* V457 — illustrated stern, retina sprite surfaces and dedicated home departure focus. */
-html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseStern457{background:#147ab1 url('./fishing-cruise-stern-457.jpg') center/cover no-repeat}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseStern457{background:#071c36 url('./fishing-cruise-stern-458.jpg') center/cover no-repeat}
 #coastWidget .cruiseStern457 canvas{background:transparent!important}
 #coastWidget .cruiseScene442 .cruiseHD457 canvas{image-rendering:auto!important}
 #coastWidget :is(.fishPanel90,.fishPhone236,.fishMapToggle250,.baitToggle409,.portHead251,.portFoot251){transition:opacity .32s ease,filter .32s ease}
 #coastWidget[data-cruise-home-focus457="true"] :is(.fishPanel90,.fishPhone236,.fishMapToggle250,.baitToggle409,.portHead251,.portFoot251){opacity:.22!important;filter:brightness(.65);pointer-events:none!important;user-select:none}
 #coastWidget[data-cruise-home-focus457="true"] :is(.fishPanel90,.fishPhone236,.fishMapToggle250,.baitToggle409,.portHead251,.portFoot251) *{pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){#coastWidget :is(.fishPanel90,.fishPhone236,.fishMapToggle250,.baitToggle409,.portHead251,.portFoot251){transition:none}}
+
+/* V458 — exact supplied island vista and nighttime stern. */
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseIsland458{background:#167db1 url('./fishing-cruise-island-458.jpg') center/cover no-repeat}
+#coastWidget .cruiseIsland458 canvas{background:transparent!important;image-rendering:auto!important}
+#coastWidget .cruiseExpedition451>.cruisePrimary437:disabled{opacity:.65;cursor:default}
+
+/* V459 — poker, décor 2:1 et personnages dessinés indépendamment. */
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruisePokerScene459{position:relative;background:#181920 url('./fishing-cruise-poker-459.jpg') center/cover no-repeat}
+#coastWidget .cruisePokerScene459 canvas{background:transparent!important;image-rendering:auto}
+#coastWidget .cruiseCasino453{position:relative}
+#coastWidget .cruisePokerHit459{position:absolute;z-index:3;left:71%;top:39%;width:24%;height:19%;border:1px solid #e8c984a0;border-radius:12px;background:#13284033;color:#fff4d8;font-size:clamp(10px,2vw,14px);font-weight:bold;text-shadow:0 1px 3px #000;cursor:pointer;line-height:1;display:grid;place-items:center}
+#coastWidget .cruisePokerHit459:is(:hover,:focus-visible){background:#e8c98440;border-color:#ffe9a7}
+#coastWidget .cruisePokerActor459{position:absolute;z-index:2;pointer-events:none;line-height:1;display:block;filter:drop-shadow(0 1px 2px #17121780)}
+#coastWidget .cruisePokerActor459 svg{display:block;width:100%;height:auto;overflow:visible}
+#coastWidget .cruisePokerActor459.bernard{left:7.7%;top:29%;width:12.4%;transform:rotate(-5deg)}
+#coastWidget .cruisePokerActor459.marcel{right:7.7%;top:29%;width:12.4%;transform:rotate(5deg)}
+#coastWidget .cruisePokerActor459.dealer{left:44.5%;top:13%;width:11%;height:27%;overflow:hidden}
+#coastWidget .cruisePokerName459{position:absolute;left:50%;top:0;transform:translate(-50%,-95%);white-space:nowrap;font-size:clamp(9px,1.9vw,13px);padding:2px 6px;border-radius:5px;color:#fff0d3;background:#152a3bd9}
+#coastWidget .cruisePokerActor459.dealer .cruisePokerName459{top:0;transform:translate(-50%,0)}
+#coastWidget .cruisePokerHand459{position:absolute;z-index:4;bottom:2.5%;left:30%;right:30%;height:23%;display:flex;align-items:flex-end;justify-content:center;gap:2%;isolation:isolate;line-height:1}
+#coastWidget .cruisePokerCard459{flex:1;min-width:0;height:100%;padding:0!important;border-radius:5px!important;border:1px solid #d5bc87!important;color:#23303c!important;background:#f8eed9!important;box-shadow:0 2px 5px #0005;font-size:clamp(12px,3vw,24px)!important;font-weight:700;touch-action:manipulation}
+#coastWidget .cruisePokerCard459[data-red="true"]{color:#a44949!important}
+#coastWidget .cruisePokerCard459[aria-pressed="true"]{transform:translateY(-13%);outline:2px solid #f1ce7b;background:#d8e6e2!important}
+#coastWidget .cruisePokerCard459:disabled{opacity:1}
