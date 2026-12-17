@@ -336,3 +336,12 @@ html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseCasino453
 @keyframes cruiseDialogueIn453{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @keyframes cruiseSpeechIn453{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#coastWidget .cruiseSurprise448,#coastWidget .cruiseSpeech449{animation:none;transition:none;scroll-behavior:auto}}
+
+/* V455 — keep the dialogue frame sharp and fade only the content scrolling out. */
+#coastWidget .cruiseSurprise448{overflow:hidden;padding:0;max-height:min(70px,24%)}
+#coastWidget .cruiseSurpriseScroll455{padding:6px 9px;max-height:70px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;box-sizing:border-box;scroll-behavior:smooth}
+#coastWidget .cruiseSurpriseScroll455[data-scrolled="true"]{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 13px,#000 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 13px,#000 100%)}
+#coastWidget .cruiseScene442 .cruiseHD455 canvas{image-rendering:auto}
+@media(prefers-reduced-motion:reduce){#coastWidget .cruiseSurpriseScroll455{scroll-behavior:auto}}
+#coastWidget .cruiseSurprise448{display:flex;flex-direction:column}
+#coastWidget .cruiseSurpriseScroll455{flex:1 1 auto;min-height:0;min-width:0}

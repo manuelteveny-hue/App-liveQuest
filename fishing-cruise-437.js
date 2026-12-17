@@ -109,7 +109,7 @@
     water444='url("'+texture.toDataURL()+'")';return water444;
   }
   function drawCruiseLogo444(canvas){
-    const c=canvas.getContext('2d');if(!c)return;
+    const c=canvas.getContext('2d');if(!c)return;const resolution=canvas.width/480||1;c.setTransform(resolution,0,0,resolution,0,0);
     const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
     const P=(points,col)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=col;c.fill()};
     P([[3,53],[103,53],[91,67],[20,67]],'#15354f');P([[5,53],[103,53],[94,58],[11,58]],'#f2eee0');
@@ -119,7 +119,7 @@
     R(30,22,48,4,'#538aa1');for(let i=0;i<5;i++)R(4+i*21,70,17,2,'#74cbd4');
   }
   function drawShipMap444(canvas,selected){
-    const c=canvas.getContext('2d');if(!c)return;c.clearRect(0,0,440,530);
+    const c=canvas.getContext('2d');if(!c)return;const resolution=canvas.width/480||1;c.setTransform(resolution,0,0,resolution,0,0);c.clearRect(0,0,440,530);
     const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
     const rr=(x,y,w,h,rad,col,stroke)=>{c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,rad);else c.rect(x,y,w,h);c.fillStyle=col;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}};
     const o=(x,y,rx,ry,col)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=col;c.fill()};
@@ -223,7 +223,7 @@
       segments.setAttribute('aria-label','Jour '+current.day+' sur 3');
       for(let d=1;d<=3;d++){const segment=el('span');segment.dataset.state=d<current.day?'done':d===current.day?'current':'pending';segments.append(segment)}
       overview.append(route,segments);detail.append(overview);
-      const artwork=el('div','','questTravel285 cruiseArt437');if(scene==='cabin')artwork.className+=' cruiseCabin452';if(scene==='casino')artwork.className+=' cruiseCasino453';canvas=el('canvas');canvas.width=480;canvas.height=240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
+      const artwork=el('div','','questTravel285 cruiseArt437');if(scene==='cabin')artwork.className+=' cruiseCabin452';if(scene==='casino')artwork.className+=' cruiseCasino453';canvas=el('canvas');const hd455=['cabin','port','boarding','returnPort'].includes(scene);if(hd455)artwork.className+=' cruiseHD455';canvas.width=hd455?960:480;canvas.height=hd455?480:240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
       detail.append(dialogue(cut?cut[1]:loc.speaker,cut?cut[2]:loc.line,true));
       if(!cut)detail.append(el('p',loc.desc,'cruisePlaceCopy451'));
       if(cut&&stage==='boarding'){
@@ -273,7 +273,7 @@
       const visited=new Set(current.visits.filter(id=>ship[id]));visited.add(scene);
       heading.append(el('strong','Explorer le paquebot'),el('small',visited.size+' / 6 lieux visités'));
       const map=el('nav','','cruiseMap444 cruiseVector446');map.setAttribute('aria-label','Plan du Grand Horizon, six lieux visitables');
-      const art=el('img','','cruiseMapArt444');art.src='./fishing-cruise-ship-453.svg';art.alt='';art.width=1080;art.height=1560;art.draggable=false;map.append(art);
+      const art=el('img','','cruiseMapArt444');art.src='./fishing-cruise-ship-455.svg';art.alt='';art.width=1080;art.height=1560;art.draggable=false;map.append(art);
       const svg=(tag,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n};
       const overlay=svg('svg',{viewBox:'0 0 1080 1560',class:'cruiseMapOverlay446','aria-hidden':'true'});
       map.append(overlay);
@@ -361,12 +361,12 @@
     image.src='data:image/webp;base64,'+art[2];
     return entry;
   }
-  function drawHouseCharacter442(c,person,x,y,height,walk,t,direction=1){
+  function drawHouseCharacter442(c,person,x,y,height,walk,t,direction=1,smooth=false){
     const name=person==='theo'?'theoWalk':walk?'wifeWalk':'wifeIdle',entry=houseImage442(name);
     if(!entry?.ready)return;
     const w=height*entry.width/entry.height,bob=walk?Math.sin(t*12+(person==='wife'?1.5:0))*.9:0;
     c.save();c.translate(Math.round(x),Math.round(y+bob));c.scale(person==='wife'?-direction:direction,1);
-    c.imageSmoothingEnabled=false;c.drawImage(entry.image,-w/2,-height,w,height);c.restore();
+    c.imageSmoothingEnabled=smooth;if(smooth)c.imageSmoothingQuality='high';c.drawImage(entry.image,-w/2,-height,w,height);c.restore();
   }
   // Prepare the supplied liner once; remove only exterior near-white pixels.
   let liner453=null;
@@ -387,7 +387,7 @@
   }
   // Pixel-art travel vignettes, intentionally self-contained and offline.
   function draw(canvas,scene,time,s){
-    const c=canvas.getContext('2d');if(!c)return;
+    const c=canvas.getContext('2d');if(!c)return;const resolution=canvas.width/480||1;c.setTransform(resolution,0,0,resolution,0,0);
     const t=time/1000,night=scene==='stars',sunset=scene==='returnPort';
     if(scene==='cabin'||scene==='casino'){
       c.clearRect(0,0,480,240);
@@ -395,8 +395,8 @@
       const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
       const tx=(cabin?240:58)+12*Math.sin(speed),ty=(cabin?230:230)+2*Math.sin(speed*.83);
       const wx=(cabin?385:345)+11*Math.sin(speed+phase),wy=(cabin?221:223)+2*Math.sin(speed*.84+phase);
-      const people=[['theo',tx,ty,cabin?160:99,Math.cos(speed)>=0?1:-1],['wife',wx,wy,cabin?156:96,Math.cos(speed+phase)>=0?1:-1]].sort((a,b)=>a[2]-b[2]);
-      for(const [who,x,y,h,dir] of people)drawHouseCharacter442(c,who,x,y,h,!reduced,t,dir);
+      const people=[['theo',tx,ty,cabin?128:99,Math.cos(speed)>=0?1:-1],['wife',wx,wy,cabin?124.8:96,Math.cos(speed+phase)>=0?1:-1]].sort((a,b)=>a[2]-b[2]);
+      for(const [who,x,y,h,dir] of people)drawHouseCharacter442(c,who,x,y,h,!reduced,t,dir,cabin);
       return;
     }
     const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -404,9 +404,25 @@
     const C=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
     const sky=night?['#102137','#253c59','#46556c']:sunset?['#7188ac','#e0a68d','#f4c499']:['#7faec8','#b6dce0','#d3e6dc'];
     const sea=night?['#1b3d58','#254b64','#2f6075']:['#318eac','#3f9cb5','#76b9bc'];
-    R(0,0,480,240,sky[0]);R(0,53,480,67,sky[1]);R(0,96,480,29,sky[2]);
-    if(night){for(let i=0;i<70;i++){let x=(i*89+17)%479,y=(i*47+7)%103;R(x,y,i%9===0?2:1,1,'#e7e5cd')}C(395,30,12,'#e8e1be');C(400,26,10,sky[0]);}else{C(386,38,19,sunset?'#ffcf98':'#f9efc8');for(let i=0;i<5;i++){let x=(i*113+8)%480,y=18+i%3*21;R(x,y,55,5,'#e1e9df');R(x+9,y-5,25,5,'#e1e9df')}}
-    R(0,124,480,116,sea[0]);R(0,157,480,83,sea[1]);for(let i=0;i<85;i++){let x=(i*67+Math.floor(t*(i%3+2)))%490,y=126+(i*29)%110;R(x,y,5+i%13,1,sea[2])}
+    const harbor=['port','boarding','returnPort'].includes(scene);
+    if(harbor){
+      // Soft painted sky: gradient atmosphere, sun glow and layered, rounded clouds.
+      const sk=c.createLinearGradient(0,0,0,125);
+      sk.addColorStop(0,sunset?'#657fba':'#3c8cc2');sk.addColorStop(.54,sunset?'#b994b0':'#89c6e8');sk.addColorStop(1,sunset?'#f8ce9a':'#d9ece6');R(0,0,480,125,sk);
+      const sun=c.createRadialGradient(388,36,3,388,36,42);
+      sun.addColorStop(0,sunset?'#ffe9b9':'#fff8d7');sun.addColorStop(.4,'#fff5cd99');sun.addColorStop(1,'#fff5cd00');R(346,0,84,78,sun);C(388,36,12,sunset?'#ffe3aa':'#fff6d5');
+      for(const [i,baseX,y,w,h] of [[0,18,18,82,17],[1,133,51,71,13],[2,249,21,102,22],[3,407,52,80,14],[4,-25,92,102,11]]){
+        const x=baseX+Math.sin(t*.045+i)*5;
+        const g=c.createLinearGradient(0,y-h,0,y+h);g.addColorStop(0,'#fffdf3');g.addColorStop(.6,'#f3f5ed');g.addColorStop(1,sunset?'#caa8b1aa':'#a2c6d9bb');
+        c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x-3,y-h*.35,x+w*.12,y-h*.57,x+w*.25,y-h*.38);c.bezierCurveTo(x+w*.28,y-h*1.35,x+w*.49,y-h*1.4,x+w*.57,y-h*.57);c.bezierCurveTo(x+w*.74,y-h*1.05,x+w*.84,y-h*.55,x+w*.87,y-h*.18);c.bezierCurveTo(x+w*1.08,y-h*.12,x+w*1.08,y+h*.35,x+w*.90,y+h*.38);c.bezierCurveTo(x+w*.60,y+h*.6,x+w*.16,y+h*.48,x,y);c.fillStyle=g;c.fill();
+      }
+      const sg=c.createLinearGradient(0,124,0,240);sg.addColorStop(0,sunset?'#527f98':'#367d9e');sg.addColorStop(.5,'#268da7');sg.addColorStop(1,'#185c79');R(0,124,480,116,sg);
+      for(let i=0;i<100;i++){const y=126+(i*29)%110,x=(i*67+t*(i%3+2))%490,len=(4+i%12)*(0.5+(y-124)/95);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+len*.5,y-1,x+len,y);c.strokeStyle=i%4===0?'#d1edf1aa':'#9ed0d455';c.lineWidth=.55+(y-124)/190;c.stroke()}
+    }else{
+      R(0,0,480,240,sky[0]);R(0,53,480,67,sky[1]);R(0,96,480,29,sky[2]);
+      if(night){for(let i=0;i<70;i++){let x=(i*89+17)%479,y=(i*47+7)%103;R(x,y,i%9===0?2:1,1,'#e7e5cd')}C(395,30,12,'#e8e1be');C(400,26,10,sky[0]);}else{C(386,38,19,sunset?'#ffcf98':'#f9efc8');for(let i=0;i<5;i++){let x=(i*113+8)%480,y=18+i%3*21;R(x,y,55,5,'#e1e9df');R(x+9,y-5,25,5,'#e1e9df')}}
+      R(0,124,480,116,sea[0]);R(0,157,480,83,sea[1]);for(let i=0;i<85;i++){let x=(i*67+Math.floor(t*(i%3+2)))%490,y=126+(i*29)%110;R(x,y,5+i%13,1,sea[2])}
+    }
     const person=(x,y,col,scale=1,walk=false)=>{c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);const k=walk?Math.floor(Math.sin(t*5)*2):0;R(-3,-8,3,8+k,'#263b4a');R(2,-8,3,8-k,'#263b4a');R(-4,-1,4,2,'#302b2a');R(2,-1,4,2,'#302b2a');R(-5,-19,10,12,col);R(-7,-17,2,9,col);R(5,-16,2,9,col);R(-4,-27,8,7,'#e7b08c');R(-5,-28,10,3,'#5c3a2f');c.restore()};
     const hero=(x,y,scale=1,walk=false,dir=1)=>drawHouseCharacter442(c,'theo',x,y,30*scale,walk,t,dir);
     const wife=(x,y,scale=1,walk=false,dir=1)=>drawHouseCharacter442(c,'wife',x,y,29.4*scale,walk,t,dir);
@@ -417,19 +433,24 @@
     const ship=(x,bottom,scale=1)=>{if(!liner453)return;const w=330*scale,h=w*560/1492;c.save();c.imageSmoothingEnabled=true;c.drawImage(liner453,x,bottom-h,w,h);c.restore()};
     const deck=()=>{R(0,153,480,87,'#d7c6a9');for(let x=0;x<480;x+=20)R(x,155,1,85,'#baa98b');R(0,139,480,4,'#e4e6d9');R(0,151,480,3,'#f3ead4');for(let x=0;x<480;x+=46)R(x,139,3,17,'#e9e6d8')};
     if(scene==='port'||scene==='returnPort'||scene==='boarding'){
-      ship(scene==='boarding'?5:15,211,scene==='boarding'?1.42:1.36);
+      ship(scene==='boarding'?5:15,205,scene==='boarding'?1.42:1.36);
       // The quay is foreground geometry: its edge hides the lower hull.
-      R(0,186,480,54,'#968674');R(0,183,480,5,'#c6b7a0');R(0,188,480,3,'#80766a');
-      for(let x=0;x<480;x+=45){R(x,191,2,49,'#7c7568');R(x+15,177,6,12,'#59636a')}
+      const paving=c.createLinearGradient(0,183,0,240);paving.addColorStop(0,'#bdb3a3');paving.addColorStop(.4,'#a69b8c');paving.addColorStop(1,'#817c73');
+      R(0,183,480,57,paving);R(0,183,480,3,'#e2d6c1');R(0,187,480,1,'#6d665c');
+      // Perspective-cut slabs, subtle grain, rounded cast-metal mooring bollards.
+      for(let row=0;row<4;row++){const y=[189,197,208,222][row],h=[8,11,14,18][row],w=37+row*9;
+        for(let x=-w+(row%2)*w*.5;x<480;x+=w){const shade=((Math.floor(x/w)+row*3)%5+5)%5;R(x+1,y+1,w-2,h-2,['#d9cdb515','#605c5114','#f2e6cc16','#79746512','#cabca215'][shade]);R(x,y,1,h,'#4e4b4240');R(x+1,y+1,w-1,1,'#f3e7d044')}R(0,y,480,1,'#544f4840')}
+      for(let i=0;i<250;i++){const x=(i*83+11)%480,y=190+(i*37)%50;R(x,y,1+i%3*.4,.65,i%3===0?'#eee0ca44':'#4c4a432b')}
+      for(let x=15;x<480;x+=90){if(x>185&&x<260)continue;c.fillStyle='#504b4166';c.beginPath();c.ellipse(x+3,191,8,2,0,0,Math.PI*2);c.fill();const metal=c.createLinearGradient(x-4,0,x+4,0);metal.addColorStop(0,'#343c40');metal.addColorStop(.45,'#859092');metal.addColorStop(1,'#394347');R(x-3,178,6,11,metal);R(x-5,177,10,3,'#667579');R(x-5,188,10,2,'#4b5150')}
       if(scene==='boarding'){
         // A short ramp connects the quay to the liner's lowest promenade.
-        P([[214,188],[234,163],[248,163],[228,188]],'#9aaeb0');
-        for(let i=0;i<5;i++)R(217+i*4,185-i*5,12,1,'#e7e7d8');
+        P([[214,188],[234,157],[248,157],[228,188]],'#9aaeb0');
+        for(let i=0;i<5;i++)R(217+i*4,185-i*6,12,1,'#e7e7d8');
         c.strokeStyle='#e7e7d8';c.lineWidth=1.5;
-        for(const [x,y] of [[214,188],[228,188]]){c.beginPath();c.moveTo(x,y-7);c.lineTo(x+20,y-32);c.stroke()}
+        for(const [x,y] of [[214,188],[228,188]]){c.beginPath();c.moveTo(x,y-7);c.lineTo(x+20,y-38);c.stroke()}
         const passenger=(who,delay,col)=>{const a=Math.max(0,t-delay);if(a>=3.65)return;let x,y;
           if(a<1.6){const u=a/1.6;x=139+82*u;y=212-23*u}
-          else{const u=Math.min(1,(a-1.6)/2.05);x=221+20*u;y=189-26*u}
+          else{const u=Math.min(1,(a-1.6)/2.05);x=221+20*u;y=189-32*u}
           const size=1.28-.18*Math.max(0,Math.min(1,(a-1.6)/2.05));
           (who==='hero'?hero:wife)(x,y,size,true);R(x-13,y-12,9,10,col);R(x-10,y-15,4,3,'#493b34')};
         passenger('hero',.80,'#906344');passenger('wife',0,'#7a6268');
