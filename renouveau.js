@@ -5,8 +5,286 @@ const kinds={cannabis:{name:'Cannabis',unit:'joints',color:'#9FEE66'},tabac:{nam
 const milestones=[1/24, .5,1,2,3,7,14,30,60,90,180,365];
 const titles=['Première heure','Une demi-journée','Premier jour','Deux jours','Trois jours','Première semaine','Deux semaines','Premier mois','Deux mois','Trois mois','Six mois','Un an'];
 const health={
- tabac:[[20/1440,'20 min','Le cœur commence à bénéficier de l’arrêt.'],[.5,'12 h','Le monoxyde de carbone sanguin peut revenir vers un niveau normal, en l’absence d’autres fumées.'],[2,'48 h','Le goût et l’odorat peuvent s’améliorer.'],[14,'2 à 12 semaines','La circulation et la fonction pulmonaire tendent à s’améliorer.'],[30,'1 à 9 mois','La toux et l’essoufflement peuvent diminuer progressivement.'],[365,'1 an','Le risque coronarien est généralement bien inférieur à celui d’une personne qui continue à fumer.'],[3650,'10 ans','Le risque de cancer du poumon diminue fortement par rapport à la poursuite du tabagisme.']],
- cannabis:[[0,'Dès l’arrêt','Tu cesses de t’exposer au cannabis consommé. Note ton sommeil, ton humeur et ta concentration.'],[3,'Premiers jours','Le manque peut se manifester : irritabilité, troubles du sommeil, anxiété ou envie de consommer.'],[7,'1re semaine','Les symptômes peuvent encore être marqués. Protège tes routines et demande du soutien si nécessaire.'],[14,'2e semaine','Le sommeil et d’autres symptômes tendent à s’apaiser progressivement chez beaucoup de personnes.'],[28,'1 à 4 semaines','La phase de sevrage physique s’atténue souvent ; les envies peuvent persister.'],[90,'3 mois et au-delà','Prends du recul sur ton énergie, ton humeur et ta concentration, sans attendre une évolution identique pour tous.']]
+ "tabac": [
+  {
+   "title": "Les premières 72 heures",
+   "steps": [
+    [
+     0.013888888888888888,
+     "20 min",
+     "Cœur",
+     "Un premier répit",
+     "Le rythme cardiaque et la tension artérielle commencent souvent à diminuer.",
+     "who"
+    ],
+    [
+     0.3333333333333333,
+     "8–12 h",
+     "Oxygénation",
+     "Moins de monoxyde de carbone",
+     "Le taux de monoxyde de carbone sanguin baisse rapidement si tu ne respires plus d’autres fumées. L’oxygénation peut s’améliorer.",
+     "tis"
+    ],
+    [
+     1,
+     "24 h",
+     "Nicotine",
+     "Une journée sans cigarette",
+     "La nicotine sanguine peut avoir disparu si tu n’utilises aucune autre source de nicotine. Les substituts peuvent aider contre le manque sans exposer aux fumées.",
+     "cdc"
+    ],
+    [
+     2,
+     "48 h",
+     "Sens",
+     "Retrouver les goûts et les odeurs",
+     "Le goût et l’odorat peuvent commencer à s’affiner. Observe simplement tes sensations lors d’un repas.",
+     "tis"
+    ],
+    [
+     3,
+     "72 h",
+     "Souffle et manque",
+     "Passer le cap des trois jours",
+     "Les bronches peuvent se relâcher et le souffle devenir plus facile. Le manque de nicotine est souvent fort pendant les trois premiers jours : ne confonds pas difficulté et échec.",
+     "tis"
+    ]
+   ]
+  },
+  {
+   "title": "Les premières semaines et les premiers mois",
+   "steps": [
+    [
+     7,
+     "7 jours",
+     "Habitudes",
+     "Une semaine sans fumée",
+     "Célèbre une semaine de nouvelles habitudes. Repère les moments où tu avais automatiquement envie de fumer.",
+     ""
+    ],
+    [
+     14,
+     "2–12 semaines",
+     "Circulation",
+     "Une circulation en amélioration",
+     "Sur cette période, la circulation sanguine et les capacités respiratoires peuvent progresser. Il n’est pas nécessaire de ressentir un changement au bout de 14 jours.",
+     "who"
+    ],
+    [
+     21,
+     "3 semaines",
+     "Manque",
+     "Sortir du pic de manque",
+     "L’intensité du manque nicotinique tend à diminuer au cours des premières semaines. Les envies liées aux situations peuvent persister.",
+     "tisWithdrawal"
+    ],
+    [
+     30,
+     "1–9 mois",
+     "Poumons",
+     "Les voies respiratoires récupèrent",
+     "La toux et l’essoufflement peuvent s’atténuer sur plusieurs mois. Une toux persistante ou inhabituelle mérite un avis médical.",
+     "who"
+    ],
+    [
+     42,
+     "6–8 semaines",
+     "Nicotine",
+     "Vers un manque physique plus discret",
+     "Les symptômes physiques du manque s’estompent souvent progressivement jusqu’à cette période, avec une grande variation individuelle.",
+     "tisWithdrawal"
+    ]
+   ]
+  },
+  {
+   "title": "Protéger ta santé à long terme",
+   "steps": [
+    [
+     365,
+     "1–2 ans",
+     "Cœur",
+     "Risque cardiovasculaire en baisse",
+     "Le risque de crise cardiaque diminue fortement par rapport à la poursuite du tabagisme.",
+     "cdc"
+    ],
+    [
+     1095,
+     "3–6 ans",
+     "Cœur",
+     "Protection cardiovasculaire durable",
+     "L’excès de risque de maladie coronarienne diminue nettement sur cette période ; il dépend aussi des autres facteurs de risque.",
+     "cdc"
+    ],
+    [
+     1825,
+     "5–10 ans",
+     "AVC et cancers",
+     "Le risque continue de reculer",
+     "Le risque d’AVC baisse et l’excès de risque de plusieurs cancers ORL peut être réduit de moitié.",
+     "cdc"
+    ],
+    [
+     3650,
+     "10–15 ans",
+     "Poumons",
+     "Moins de risque de cancer du poumon",
+     "L’excès de risque de cancer du poumon est environ divisé par deux sur cette période, comparé à la poursuite du tabac.",
+     "cdc"
+    ],
+    [
+     5475,
+     "15 ans",
+     "Cœur",
+     "Un bénéfice qui s’inscrit dans le temps",
+     "Le risque coronarien peut se rapprocher de celui des personnes qui ne fument pas. Ton histoire médicale et tes autres facteurs de risque restent importants.",
+     "who"
+    ]
+   ]
+  }
+ ],
+ "cannabis": [
+  {
+   "title": "Traverser les premiers jours",
+   "steps": [
+    [
+     0,
+     "Jour 0",
+     "Départ",
+     "Une décision qui compte",
+     "Tu interromps tes nouvelles prises de cannabis ; cela ne signifie pas que le THC a disparu de ton organisme. Prépare une activité ou un soutien pour les moments difficiles.",
+     "disGuide"
+    ],
+    [
+     1,
+     "24–48 h",
+     "Sevrage",
+     "Comprendre les premières réactions",
+     "Chez les consommateurs réguliers, le manque peut apparaître : nervosité, sommeil perturbé, baisse d’appétit ou irritabilité. Certaines personnes ressentent peu de symptômes.",
+     "review"
+    ],
+    [
+     2,
+     "Jours 2–6",
+     "Humeur et sommeil",
+     "Tenir pendant la période la plus intense",
+     "Les symptômes culminent souvent pendant cette période. Préserve tes routines, et demande de l’aide si cela devient difficile à supporter.",
+     "review"
+    ],
+    [
+     7,
+     "7 jours",
+     "Mémoire",
+     "Retrouver de nouveaux repères",
+     "Une étude chez des jeunes de 16–25 ans a observé une amélioration de l’apprentissage verbal dès la première semaine. Ce résultat ne garantit ni un effet individuel ni une amélioration de l’attention.",
+     "memory"
+    ]
+   ]
+  },
+  {
+   "title": "Retrouver ton équilibre",
+   "steps": [
+    [
+     14,
+     "2 semaines",
+     "Sommeil",
+     "Vers des nuits plus stables",
+     "Beaucoup de symptômes commencent à s’apaiser vers la deuxième semaine. Les rêves intenses et les difficultés de sommeil peuvent durer davantage.",
+     "disSleep"
+    ],
+    [
+     21,
+     "3 semaines",
+     "Sevrage",
+     "Un cap sur le manque",
+     "Chez les gros consommateurs, des symptômes peuvent encore durer trois semaines ou plus. Tu peux être sur la bonne voie même si tu ne te sens pas encore mieux.",
+     "review"
+    ],
+    [
+     28,
+     "4 semaines",
+     "Rythme de vie",
+     "Un mois de reconstruction",
+     "Le sevrage dure souvent de une à quatre semaines, parfois davantage. Fais le point sur le sommeil, l’humeur, les envies et tes activités au lieu de te fixer un résultat obligatoire.",
+     "disSleep"
+    ],
+    [
+     42,
+     "6 semaines",
+     "Habitudes",
+     "Construire tes alternatives",
+     "Objectif personnel : identifie deux activités ou habitudes qui remplacent les moments de consommation, et conserve celles qui t’aident vraiment.",
+     "disGuide"
+    ]
+   ]
+  },
+  {
+   "title": "Faire durer le changement",
+   "steps": [
+    [
+     90,
+     "3 mois",
+     "Concentration et énergie",
+     "Un trimestre à ton rythme",
+     "Objectif personnel : compare tes propres notes de sommeil, de concentration, de motivation et d’envies avec tes premiers jours.",
+     ""
+    ],
+    [
+     180,
+     "6 mois",
+     "Équilibre",
+     "Consolider tes nouvelles habitudes",
+     "Objectif personnel : fais le bilan des situations qui déclenchent encore l’envie et des personnes ou activités qui t’aident.",
+     ""
+    ],
+    [
+     365,
+     "1 an",
+     "Bilan",
+     "Une année de chemin parcouru",
+     "Objectif personnel : célèbre tes efforts, identifie ce qui a changé dans ta vie et ce que tu veux continuer à construire.",
+     ""
+    ]
+   ]
+  }
+ ]
+};
+const healthSources={
+ "who": [
+  "OMS",
+  "https://www.who.int/news-room/questions-and-answers/item/tobacco-health-benefits-of-smoking-cessation"
+ ],
+ "cdc": [
+  "CDC",
+  "https://www.cdc.gov/tobacco/about/benefits-of-quitting.html"
+ ],
+ "tis": [
+  "Tabac Info Service · bénéfices",
+  "https://www.tabac-info-service.fr/questions-reponses/04_questions-mises-en-ligne/benefice-arret-tabac"
+ ],
+ "tisWithdrawal": [
+  "Tabac Info Service · manque",
+  "https://www.tabac-info-service.fr/questions-reponses/04_questions-mises-en-ligne/manque-a-la-nicotine"
+ ],
+ "review": [
+  "Revue clinique · Addiction (2022)",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC9110555/"
+ ],
+ "disGuide": [
+  "Drogues Info Service · conseils",
+  "https://www.drogues-info-service.fr/content/view/pdf/165377"
+ ],
+ "disSleep": [
+  "Drogues Info Service · sevrage",
+  "https://www.drogues-info-service.fr/Vos-Questions-Nos-Reponses/Sevrage-cannabis-insomnie-et-troubles-digestifs"
+ ],
+ "memory": [
+  "Étude sur la mémoire (2018)",
+  "https://pubmed.ncbi.nlm.nih.gov/30408351/"
+ ],
+ "lungs": [
+  "Étude sur la respiration (2015)",
+  "https://pubmed.ncbi.nlm.nih.gov/25837035/"
+ ]
 };
 const messages=['Tu n’as pas à gagner toute l’année aujourd’hui. Seulement cette journée.','Une envie est un signal, pas un ordre. Tu peux choisir ta réponse.','Ton argent, ton temps, ton attention : tu les récupères un jour à la fois.','Un jour difficile ne retire rien aux efforts déjà faits.','Ta prochaine décision compte davantage que la précédente.','Ce que tu construis vaut plus qu’un automatisme.','Sois fier de chaque petit pas, même quand personne ne le voit.'];
 const quests=['Sortir marcher 10 minutes','Boire un verre d’eau et changer d’environnement','Préparer une activité pour le moment où l’envie arrive','Parler à quelqu’un de confiance','Faire une vraie pause sans fumée','Noter une chose positive de ta journée','Prévoir une soirée calme et un horaire de coucher régulier'];
@@ -39,7 +317,11 @@ function stats(t,now=Date.now()){
 }
 const isPlanned=(t,now=Date.now())=>Boolean(t.start&&t.start>now);
 const getStatus=(t,now=Date.now())=>isPlanned(t,now)?'Arrêt programmé':t.start?'Suivi lancé':'À démarrer';
-if(typeof module!=='undefined'&&module.exports){module.exports={fresh,normalize,stats,isPlanned,getStatus,DAY};return}
+function healthProgress(kind,t,now=Date.now()){
+ const st=stats(t,now),steps=health[kind].flatMap(p=>p.steps),done=steps.filter(step=>st.active&&st.streak>=step[0]*DAY).length,next=steps[done]||null;
+ return {done,steps,next,st,planned:isPlanned(t,now),signature:[kind,done,st.active,isPlanned(t,now)].join(':')};
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={fresh,normalize,stats,isPlanned,getStatus,healthProgress,health,DAY};return}
 const root=document.getElementById('renouveau'); if(!root)return;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const euro=v=>v==null?'À renseigner':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(v);
@@ -86,6 +368,20 @@ const style=document.createElement('style');style.textContent=`
 #renouveau .rq-medal{border:1px solid #354760;border-radius:12px;padding:12px 8px;text-align:center;min-height:82px;display:grid;place-content:center;gap:5px}#renouveau .rq-medal[data-done=true]{border-color:var(--rq-accent);color:var(--rq-accent);background:#b3ff7310}#renouveau .rq-medal span{font-size:24px}#renouveau .rq-medal small{font-size:11px}
 #renouveau .rq-form{display:grid;gap:12px;margin-top:10px}#renouveau label{display:grid;gap:6px;color:#e3edf9;font-size:13px;font-weight:600;min-width:0}#renouveau input:not([type=checkbox]),#renouveau textarea,#renouveau select{display:block;width:100%;min-width:0;max-width:100%;border:1px solid #354760;color:#fff;background:#071528;border-radius:10px;padding:11px;font-size:16px;box-sizing:border-box;color-scheme:dark}#renouveau textarea{min-height:78px;resize:vertical}#renouveau input[type=checkbox]{accent-color:var(--rq-accent);width:20px;height:20px;flex-shrink:0}#renouveau .rq-check{display:flex;align-items:center;gap:10px;font-weight:500;line-height:1.45}#renouveau .rq-flash{background:#193447;color:#c6f7ec;border:1px solid #427e77;padding:12px;border-radius:10px;margin-bottom:10px}#renouveau .rq-caption{font-size:11px;color:var(--rq-muted);line-height:1.5;margin-top:10px}#renouveau .rq-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0}#renouveau .rq-week>div{text-align:center;background:#ffffff08;border-radius:9px;padding:7px 2px;font-size:11px;color:#aabbd2}#renouveau .rq-week b{display:grid;place-items:center;height:26px;margin-top:5px;color:#89a2c2}#renouveau .rq-week [data-checked=true] b{color:var(--rq-accent)}#renouveau .rq-sos{width:120px;height:120px;margin:16px auto;display:grid;place-items:center;border:2px solid var(--rq-accent);border-radius:50%;color:var(--rq-accent);background:#9fee6609;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}#renouveau details{border-top:1px solid #ffffff16;margin-top:12px;padding-top:12px}#renouveau summary{cursor:pointer;font-weight:650;color:#d4e4f8;min-height:30px}#renouveau .rq-help p{margin:8px 0}
 #renouveau .rq-quote{font-size:19px;font-weight:650;line-height:1.35;letter-spacing:-.4px;margin:8px 0 15px}
+
+#renouveau .rq-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}
+#renouveau .rq-quick button{aspect-ratio:1;display:grid;align-content:center;justify-items:center;gap:7px;min-width:0;min-height:64px;background:#14243a;border:1px solid #354760;padding:6px 2px;font-size:clamp(10px,2.9vw,13px);line-height:1.15;text-align:center}
+#renouveau .rq-quick button:active{background:#263b53}#renouveau .rq-quick button[data-rq-act="health"]{border-color:var(--rq-accent);background:#193644;color:var(--rq-accent)}
+#renouveau .rq-quick-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#ffffff0b;font-size:24px;color:var(--rq-accent);font-weight:500;line-height:1}
+#renouveau .rq-health-summary .rq-big{font-size:clamp(40px,10vw,59px)}#renouveau .rq-health-summary .rq-big small{font-size:18px;letter-spacing:0;font-weight:650}#renouveau .rq-health-next{margin-top:14px;padding:13px;border:1px solid #ffffff16;border-radius:13px;background:#08152699;display:grid;gap:3px}
+#renouveau .rq-health-next b{color:var(--rq-accent);font-size:16px}#renouveau .rq-health-phase{padding:15px 13px}#renouveau .rq-phase-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}#renouveau .rq-phase-head h3{margin:0;font-size:16px}#renouveau .rq-phase-head small{flex:none}
+#renouveau .rq-health-path{display:grid;gap:8px}#renouveau .rq-health-node{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:12px 10px;border:1px solid #33445b;background:#ffffff06;border-radius:13px}
+#renouveau .rq-health-node[data-state="done"]{background:#ffffff08;border-color:#57736d}#renouveau .rq-health-node[data-state="next"]{border-color:var(--rq-accent);background:#193644}#renouveau .rq-health-node .rq-dot{border-radius:11px;font-size:18px;font-weight:700}#renouveau .rq-health-node[data-state="done"] .rq-dot{color:#081526;background:var(--rq-accent);border-color:var(--rq-accent)}#renouveau .rq-health-node[data-state="next"] .rq-dot{color:var(--rq-accent);border-color:var(--rq-accent)}
+#renouveau .rq-health-info{min-width:0}#renouveau .rq-health-info strong{display:block;font-size:15px;margin:4px 0 5px;line-height:1.25}#renouveau .rq-health-info p{font-size:12px;line-height:1.5;color:#d1dff0}#renouveau .rq-health-info a{font-size:11px;display:inline-block;margin-top:6px}
+#renouveau .rq-health-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 6px;align-items:center}#renouveau .rq-health-meta small{font-size:10px;font-weight:650;color:#aabbd2}#renouveau .rq-health-status{font-size:10px;font-weight:700;line-height:1.3;color:#b1bfce}#renouveau .rq-health-node[data-state="done"] .rq-health-status,#renouveau .rq-health-node[data-state="next"] .rq-health-status{color:var(--rq-accent)}
+#renouveau .rq-health-observe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:11px 0}#renouveau .rq-health-observe div{background:#ffffff08;border:1px solid #ffffff13;border-radius:11px;padding:10px}#renouveau .rq-health-observe b{display:block;margin-bottom:3px;font-size:13px}#renouveau .rq-health-observe small{font-size:11px}
+@media(min-width:650px){#renouveau .rq-quick button{aspect-ratio:auto;min-height:84px}}
+
 @media(max-width:350px){#renouveau .rq-tabs button{font-size:10px}#renouveau .rq-card{padding:13px}#renouveau .rq-metric{padding:9px}#renouveau .rq-metric b{font-size:17px}}
 `;document.head.append(style);
 
@@ -109,16 +405,43 @@ if(homeWidget){
 
 function intro(t){const k=kinds[state.selected];return `<section class="rq-card rq-hero"><div class="rq-eyebrow">Point de départ</div><div class="rq-big">Jour 0</div><p>Quand tu es prêt, lance ton compteur ${k.name.toLowerCase()}. Tu peux choisir l’heure de ta dernière consommation, puis entrer tes anciennes habitudes.</p><div class="rq-actionrow">${button("Démarrer maintenant","start","rq-primary")}${button("Choisir la date","settings")}</div></section>`}
 function planned(t,now){const k=kinds[state.selected];return `<section class="rq-card rq-hero"><div class="rq-eyebrow">${k.name} · Arrêt programmé</div><div class="rq-big" id="rq-countdown">${countdown(t.start,now)}</div><p>Avant ton départ le <b>${fmtDate(t.start)}</b>.</p><small>Ton compteur, tes économies et tes paliers démarreront automatiquement à cette date.</small><div class="rq-actionrow">${button('Modifier la date','settings','rq-primary')}${button('Démarrer maintenant','start')}</div></section>`}
+function quickMenu(){
+ const tools=[['health','♡','Santé'],['journal','✎','Journal'],['sos','!','SOS envie'],['settings','⚙','Réglages']];
+ return `<nav class="rq-quick" aria-label="Accès rapides">${tools.map(([id,icon,label])=>`<button type="button" data-rq-act="${id}" data-rq-quick="true"><span class="rq-quick-icon" aria-hidden="true">${icon}</span><span>${label}</span></button>`).join('')}</nav>`;
+}
 function overview(){
  const t=track(), st=stats(t), now=Date.now(), k=kinds[state.selected], nextIndex=milestones.findIndex(m=>m*DAY>st.streak), next=nextIndex<0?365:milestones[nextIndex], j=entry(), total=getTotal(now), target=state.target;
  return (st.active?`<section class="rq-card rq-hero"><div class="rq-eyebrow">${k.name} · Depuis la dernière consommation</div><div class="rq-big" id="rq-clock">${duration(st.streak)}</div><small>Départ : ${fmtDate(t.start)} · Record : <span id="rq-best">${duration(st.best)}</span></small><div class="rq-track" role="progressbar" aria-label="Prochain objectif" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.floor(st.streak/(next*DAY)*100))}"><i id="rq-nextbar" style="width:${Math.min(100,st.streak/(next*DAY)*100)}%"></i></div><div class="rq-row"><small id="rq-nexttitle">${nextIndex<0?'Tous les paliers atteints':'Prochain cap : '+titles[nextIndex]}</small><small id="rq-nexttime">${nextIndex<0?'Bravo !':duration(next*DAY-st.streak)}</small></div><div class="rq-grid">${metric('Économies estimées',euro(st.saved),'rq-saved')}${metric(k.unit+' évité(e)s',st.avoided==null?'À renseigner':st.avoided,'rq-avoided')}</div><div class="rq-actionrow">${button('SOS envie','sos','rq-primary')}${button('Noter un écart','lapse')}</div></section>`:isPlanned(t,now)?planned(t,now):intro(t))+
  section('Mon budget retrouvé',`<div class="rq-grid">${metric('Par jour',euro(t.budget))}${metric('Par semaine',euro(t.budget==null?null:t.budget*7))}${metric('Sur 30 jours',euro(t.budget==null?null:t.budget*30))}${metric('Sur un an',euro(t.budget==null?null:t.budget*365))}</div><div class="rq-row"><span>Total depuis les départs</span><b id="rq-total">${euro(total)}</b></div>${target>0?`<small>Objectif : ${euro(target)}</small><div class="rq-track"><i id="rq-target" style="width:${total==null?0:Math.min(100,Math.max(0,total/target*100))}%"></i></div>`:''}<p class="rq-caption">Projections à consommation nulle. Cumul estimé au prorata du temps, dépenses des écarts déduites. Évite de compter deux fois le tabac inclus dans les joints. ${button('Modifier mon budget','settings','rq-subtle')}</p>`) +
+ quickMenu()+
  section('Ta mission du jour',`<p class="rq-quote">« ${esc(messages[dayIndex()%messages.length])} »</p>${state.reason?`<p><small>Mon pourquoi</small><br>${esc(state.reason)}</p>`:''}<label class="rq-check"><input type="checkbox" id="rq-quest" ${j.done?'checked':''}> ${quests[dayIndex()%quests.length]}</label><div class="rq-actionrow">${button(j.checked?'Modifier mon bilan':'Faire mon bilan','journal','rq-primary')}${button('Mon pourquoi','settings')}</div>`) +
  section('Les caps de ton aventure',`<div class="rq-grid">${milestones.map((m,i)=>`<div class="rq-medal" data-done="${st.active&&st.best>=m*DAY}"><span>${st.active&&st.best>=m*DAY?'★':'◇'}</span><b>${titles[i]}</b><small>${st.active&&st.best>=m*DAY?'Acquis':'À atteindre'}</small></div>`).join('')}</div><p class="rq-caption">Les caps déjà franchis restent acquis même après un écart, tant que ta date de départ ne change pas.</p>`);
 }
+function healthSource(id){
+ const source=healthSources[id];
+ return source?`<a href="${source[1]}" target="_blank" rel="noopener noreferrer">${source[0]}</a>`:'';
+}
+function nextHealthText(p,t,now){
+ if(!p.next)return 'Tous les repères de temps ont été franchis.';
+ if(p.planned)return 'Dans '+countdown(t.start+p.next[0]*DAY,now)+' · après ton départ programmé';
+ if(!p.st.active)return 'Après le démarrage de ton suivi';
+ return 'Dans '+countdown(now+Math.max(0,p.next[0]*DAY-p.st.streak),now);
+}
 function healthView(){
- const st=stats(track()), k=state.selected;
- return section('Les repères de récupération',`<p class="rq-caption">Ces repères sont des tendances générales, pas des mesures de ton organisme ni des garanties. ${k==='tabac'?'Les bénéfices respiratoires dépendent aussi de l’arrêt des autres fumées.':'Le sevrage varie beaucoup selon les personnes.'}</p><div class="rq-list">${health[k].map(([d,title,desc])=>`<div class="rq-step" data-done="${st.active&&st.streak>=d*DAY}"><span class="rq-dot">${st.active&&st.streak>=d*DAY?'✓':'·'}</span><div><b>${title}</b><small>${desc}</small></div></div>`).join('')}</div><small>Un repère surligné indique uniquement un délai écoulé.</small><p class="rq-caption">Sources : ${k==='tabac'?'<a href="https://www.who.int/news-room/questions-and-answers/item/tobacco-health-benefits-of-smoking-cessation" target="_blank" rel="noopener noreferrer">OMS</a> · <a href="https://www.tabac-info-service.fr/" target="_blank" rel="noopener noreferrer">Tabac Info Service</a>':'<a href="https://www.drogues-info-service.fr/Vos-Questions-Nos-Reponses/arret-cannabis54" target="_blank" rel="noopener noreferrer">Drogues Info Service</a>'}.</p>`)+support();
+ const now=Date.now(),k=state.selected,t=track(),p=healthProgress(k,t,now),percent=p.done/p.steps.length*100;
+ let offset=0;
+ const hero=`<section class="rq-card rq-hero rq-health-summary" id="rq-health-summary" data-signature="${p.signature}"><div class="rq-eyebrow">${kinds[k].name} · Parcours santé</div><div class="rq-big">${p.done} <small>/ ${p.steps.length} repères de temps</small></div><div class="rq-track" role="progressbar" aria-label="Repères de temps franchis" aria-valuemin="0" aria-valuemax="${p.steps.length}" aria-valuenow="${p.done}"><i style="width:${percent}%"></i></div><p>${p.planned?'Départ programmé le '+fmtDate(t.start):p.st.active?'Chaque période sans nouvelle consommation compte.':'Prépare ton parcours et choisis ta date de départ.'}</p><div class="rq-health-next"><small>${p.next?'Prochain repère':'Parcours complété'}</small><b>${p.next?p.next[1]+' · '+p.next[3]:'Bravo pour ton parcours !'}</b><small id="rq-health-time">${nextHealthText(p,t,now)}</small></div><p class="rq-caption">Les étapes indiquent uniquement le temps écoulé depuis la dernière consommation enregistrée, pas ton état de santé réel. ${k==='tabac'?'Les bénéfices liés à la fumée dépendent aussi de l’arrêt des autres fumées.':'Le sevrage varie beaucoup et peut être plus long après une consommation régulière.'}</p></section>`;
+ const route=health[k].map(group=>{
+  const first=offset,amount=Math.min(group.steps.length,Math.max(0,p.done-first));
+  const cards=group.steps.map(([d,when,tag,title,desc,source])=>{
+   const i=offset++,status=i<p.done?'done':i===p.done?'next':'locked';
+   return `<article class="rq-health-node" data-state="${status}"><span class="rq-dot" aria-hidden="true">${status==='done'?'★':status==='next'?'◆':'◇'}</span><div class="rq-health-info"><div class="rq-health-meta"><small>${when} · ${tag}</small><span class="rq-health-status">${status==='done'?'Franchi':status==='next'?'Prochain':'À venir'}</span></div><strong>${title}</strong><p>${desc}</p>${healthSource(source)}</div></article>`;
+  }).join('');
+  return `<section class="rq-card rq-health-phase"><div class="rq-phase-head"><h3>${group.title}</h3><small>${amount}/${group.steps.length}</small></div><div class="rq-health-path">${cards}</div></section>`;
+ }).join('');
+ const observe=k==='tabac'?[['Souffle','Essoufflement, toux'],['Sens','Goût, odorat'],['Humeur','Irritabilité, stress'],['Envies','Moments déclencheurs']]:[['Sommeil','Réveils, durée, rêves'],['Humeur','Stress, motivation'],['Mémoire','Concentration, attention'],['Respiration','Toux, gêne respiratoire']];
+ const journalCard=section('Ce que tu ressens vraiment',`<p>Observe tes propres changements sans les comparer à un délai idéal.</p><div class="rq-health-observe">${observe.map(([label,desc])=>`<div><b>${label}</b><small>${desc}</small></div>`).join('')}</div>${k==='cannabis'?`<p class="rq-caption">Si tu fumais du cannabis, arrêter peut aussi atténuer la toux et les expectorations. Aucun délai précis n’est garanti. ${healthSource('lungs')}. Si les joints étaient mélangés au tabac, le manque de nicotine peut se superposer.</p>`:''}<div class="rq-actionrow">${button('Faire mon bilan','journal','rq-primary')}${button('SOS envie','sos')}</div>`);
+ return hero+journalCard+route+support();
 }
 function support(){return `<section class="rq-card rq-help"><h3>Tu n’as pas à faire ça seul</h3><p>Pour le tabac, un médecin ou un pharmacien peut t’aider à choisir un accompagnement et des substituts nicotiniques adaptés, y compris si tes joints contenaient du tabac.</p><p><a href="tel:3989">39 89 · Tabac Info Service</a></p><p>Pour le cannabis, un médecin ou un CSAPA peut t’accompagner. Si ton sommeil, ton humeur ou ton anxiété deviennent difficiles à gérer, consulte.</p><p><a href="tel:0800231313">0 800 23 13 13 · Drogues Info Service</a></p><small>En cas de détresse médicale immédiate, appelle le 15 ou le 112.</small></section>`}
 function journal(){
@@ -154,6 +477,11 @@ function tick(){
   const el=root.querySelector('[data-rq-kind="'+k+'"] small'),status=getStatus(state.tracks[k],now);
   if(el&&el.textContent!==status)el.textContent=status;
  }
+ if(tab==='health'){
+  const p=healthProgress(state.selected,t,now),el=root.querySelector('#rq-health-summary');
+  if(el&&el.dataset.signature!==p.signature){render();return}
+  set('rq-health-time',nextHealthText(p,t,now));return;
+ }
  if(tab!=='overview')return;
  if(st.active&&!root.querySelector('#rq-clock')||!st.active&&root.querySelector('#rq-clock')){render();return}
  if(isPlanned(t,now))set('rq-countdown',countdown(t.start,now));
@@ -166,7 +494,7 @@ function tick(){
 root.addEventListener('click',e=>{
  const k=e.target.closest('[data-rq-kind]')?.dataset.rqKind;
  if(k&&kinds[k]){state.selected=k;tab='overview';flash='';save();render();return}
- const a=e.target.closest('[data-rq-act]')?.dataset.rqAct;if(!a)return;
+ const action=e.target.closest('[data-rq-act]'),a=action?.dataset.rqAct;if(!a)return;
  flash='';
  if(a==='start'){const t=track();if(!t.start||isPlanned(t)){if(t.start&&!confirm('Démarrer ton arrêt maintenant au lieu de la date programmée ?'))return;t.start=Date.now();save();flash='Ton suivi commence. Tu peux renseigner tes habitudes dans les réglages.'}tab='overview'}
  else if(a==='timer'){timerEnd=Date.now()+180000;timerFinished=false;tick();return}
@@ -175,6 +503,7 @@ root.addEventListener('click',e=>{
  else if(a==='reset'){if(confirm('Effacer définitivement les dates, budgets, écarts, bilans et motivations de Renouveau sur cet appareil ?')){state=fresh();save();tab='overview';flash='Les données Renouveau ont été effacées.'}}
  else if(['overview','health','journal','sos','settings','lapse'].includes(a)){tab=a}
  render();
+ if(action.dataset.rqQuick==='true')root.scrollIntoView?.({behavior:'auto',block:'start'});
 });
 root.addEventListener('change',e=>{if(e.target.id==='rq-quest'){state.journal[today()]={...entry(),done:e.target.checked};save();if(!storageOK){flash='Impossible d’enregistrer la mission.';render()}}});
 root.addEventListener('submit',e=>{
