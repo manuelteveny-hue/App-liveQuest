@@ -326,3 +326,13 @@ html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseCabin452{
 #coastWidget .cruiseSpeech449+.cruiseSpeech449{margin-top:6px;padding-top:5px;border-top:1px solid #88a18b55}
 #coastWidget .cruiseSpeech449 p{font-size:11px;line-height:1.3}
 @media(max-width:600px){html[data-cruise447="true"] body main{padding-left:9px!important;padding-right:9px!important}}
+
+/* V453: provided casino artwork and gentle narrative transitions. */
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseCasino453{background:#28232a url('./fishing-cruise-casino-453.jpg') center/cover no-repeat}
+#coastWidget .cruiseCasino453 canvas{background:transparent!important}
+#coastWidget .cruiseSurprise448{animation:cruiseDialogueIn453 .38s ease-out both;scroll-behavior:smooth;transition:opacity .28s ease,transform .28s ease}
+#coastWidget .cruiseSpeech449{animation:cruiseSpeechIn453 .42s ease-out both}
+#coastWidget .cruiseSurprise448.cruiseSpeechExit453{animation:none;opacity:0;transform:translateY(5px)}
+@keyframes cruiseDialogueIn453{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cruiseSpeechIn453{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#coastWidget .cruiseSurprise448,#coastWidget .cruiseSpeech449{animation:none;transition:none;scroll-behavior:auto}}

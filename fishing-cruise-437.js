@@ -223,7 +223,7 @@
       segments.setAttribute('aria-label','Jour '+current.day+' sur 3');
       for(let d=1;d<=3;d++){const segment=el('span');segment.dataset.state=d<current.day?'done':d===current.day?'current':'pending';segments.append(segment)}
       overview.append(route,segments);detail.append(overview);
-      const artwork=el('div','','questTravel285 cruiseArt437');if(scene==='cabin')artwork.className+=' cruiseCabin452';canvas=el('canvas');canvas.width=480;canvas.height=240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
+      const artwork=el('div','','questTravel285 cruiseArt437');if(scene==='cabin')artwork.className+=' cruiseCabin452';if(scene==='casino')artwork.className+=' cruiseCasino453';canvas=el('canvas');canvas.width=480;canvas.height=240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
       detail.append(dialogue(cut?cut[1]:loc.speaker,cut?cut[2]:loc.line,true));
       if(!cut)detail.append(el('p',loc.desc,'cruisePlaceCopy451'));
       if(cut&&stage==='boarding'){
@@ -273,7 +273,7 @@
       const visited=new Set(current.visits.filter(id=>ship[id]));visited.add(scene);
       heading.append(el('strong','Explorer le paquebot'),el('small',visited.size+' / 6 lieux visités'));
       const map=el('nav','','cruiseMap444 cruiseVector446');map.setAttribute('aria-label','Plan du Grand Horizon, six lieux visitables');
-      const art=el('img','','cruiseMapArt444');art.src='./fishing-cruise-ship-451.svg';art.alt='';art.width=1080;art.height=1560;art.draggable=false;map.append(art);
+      const art=el('img','','cruiseMapArt444');art.src='./fishing-cruise-ship-453.svg';art.alt='';art.width=1080;art.height=1560;art.draggable=false;map.append(art);
       const svg=(tag,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n};
       const overlay=svg('svg',{viewBox:'0 0 1080 1560',class:'cruiseMapOverlay446','aria-hidden':'true'});
       map.append(overlay);
@@ -368,20 +368,34 @@
     c.save();c.translate(Math.round(x),Math.round(y+bob));c.scale(person==='wife'?-direction:direction,1);
     c.imageSmoothingEnabled=false;c.drawImage(entry.image,-w/2,-height,w,height);c.restore();
   }
-  let liner452=null;
-  if(typeof global.Image==='function'){liner452=new global.Image();liner452.onload=()=>{spriteRevision442++};liner452.src='./fishing-cruise-liner-452.svg'}
+  // Prepare the supplied liner once; remove only exterior near-white pixels.
+  let liner453=null;
+  if(typeof global.Image==='function'&&typeof document!=='undefined'){
+    const source=new global.Image();
+    source.onload=()=>{
+      const work=document.createElement('canvas');work.width=source.naturalWidth;work.height=source.naturalHeight;
+      const ctx=work.getContext('2d',{willReadFrequently:true});if(!ctx)return;
+      ctx.drawImage(source,0,0);const im=ctx.getImageData(0,0,work.width,work.height),d=im.data,W=work.width,H=work.height;
+      const seen=new Uint8Array(W*H),q=new Int32Array(W*H);let head=0,tail=0;
+      const add=i=>{if(i<0||i>=W*H||seen[i])return;seen[i]=1;const a=i*4,min=Math.min(d[a],d[a+1],d[a+2]),max=Math.max(d[a],d[a+1],d[a+2]);if(min>=219&&max-min<=25)q[tail++]=i};
+      for(let x=0;x<W;x++){add(x);add((H-1)*W+x)}for(let y=0;y<H;y++){add(y*W);add(y*W+W-1)}
+      while(head<tail){const i=q[head++];d[i*4+3]=0;if(i%W)add(i-1);if(i%W<W-1)add(i+1);add(i-W);add(i+W)}
+      ctx.putImageData(im,0,0);liner453=document.createElement('canvas');liner453.width=1492;liner453.height=560;
+      liner453.getContext('2d').drawImage(work,24,37,1492,560,0,0,1492,560);spriteRevision442++;
+    };
+    source.src='./fishing-cruise-liner-453.jpg';
+  }
   // Pixel-art travel vignettes, intentionally self-contained and offline.
   function draw(canvas,scene,time,s){
     const c=canvas.getContext('2d');if(!c)return;
     const t=time/1000,night=scene==='stars',sunset=scene==='returnPort';
-    if(scene==='cabin'){
+    if(scene==='cabin'||scene==='casino'){
       c.clearRect(0,0,480,240);
-      // Walk on the clear foreground parquet, independently, never over the bed or balcony furniture.
-      const speed=t*.53,phase=2.1;
-      const tx=271+29*Math.sin(speed),ty=214+4*Math.sin(speed*.83);
-      const wx=353+28*Math.sin(speed+phase),wy=202+5*Math.sin(speed*.84+phase);
+      const cabin=scene==='cabin',speed=t*.53,phase=2.1;
       const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const people=[['theo',tx,ty,43,Math.cos(speed)>=0?1:-1],['wife',wx,wy,42,Math.cos(speed+phase)>=0?1:-1]].sort((a,b)=>a[2]-b[2]);
+      const tx=(cabin?240:58)+12*Math.sin(speed),ty=(cabin?230:230)+2*Math.sin(speed*.83);
+      const wx=(cabin?385:345)+11*Math.sin(speed+phase),wy=(cabin?221:223)+2*Math.sin(speed*.84+phase);
+      const people=[['theo',tx,ty,cabin?160:99,Math.cos(speed)>=0?1:-1],['wife',wx,wy,cabin?156:96,Math.cos(speed+phase)>=0?1:-1]].sort((a,b)=>a[2]-b[2]);
       for(const [who,x,y,h,dir] of people)drawHouseCharacter442(c,who,x,y,h,!reduced,t,dir);
       return;
     }
@@ -400,9 +414,27 @@
       if(bags){for(const [bx,col] of [[x-12*scale,'#906344'],[xx+10*scale,'#7a6268']]){R(bx-2,y-14*scale,5,4,'#513f32');R(bx-5,y-11*scale,11*scale,10*scale,'#513f32');R(bx-4,y-10*scale,9*scale,8*scale,col);R(bx+1,y-10*scale,1,8*scale,'#c7a984')}}};
     const palm=(x,y,h)=>{P([[x-2,y],[x+3,y],[x+9,y-h],[x+5,y-h]],'#8b674b');for(let i=0;i<5;i++){const a=-Math.PI*.95+i*Math.PI*.42;P([[x+7,y-h],[x+7+Math.cos(a)*h*.55,y-h+Math.sin(a)*h*.45],[x+7+Math.cos(a+.22)*h*.7,y-h+Math.sin(a+.22)*h*.55]],'#426f59')}};
     const islandShape=(x,y,scale=1)=>{c.save();c.translate(x,y);c.scale(scale,scale);P([[-150,15],[-115,-12],[-82,-9],[-52,-50],[-40,-62],[-15,-57],[13,-80],[32,-62],[59,-33],[81,-30],[108,-5],[145,15]],'#628c7b');P([[-130,15],[-92,-5],[-53,9],[-18,-38],[13,-72],[32,-49],[54,-20],[100,-2],[140,15]],'#8eb18b');P([[-152,15],[-96,7],[-55,15],[0,9],[58,1],[110,7],[146,15],[125,22],[-110,23]],'#ebce93');for(let i=0;i<12;i++){let a=-98+i*17;palm(a,16,16+i%4*3)}c.restore()};
-    const ship=(x,y,scale=1)=>{if(!liner452?.complete||!liner452.naturalWidth)return;const w=330*scale,h=w*160/600;c.save();c.imageSmoothingEnabled=true;c.drawImage(liner452,x,y-h*144/160,w,h);c.restore()};
+    const ship=(x,bottom,scale=1)=>{if(!liner453)return;const w=330*scale,h=w*560/1492;c.save();c.imageSmoothingEnabled=true;c.drawImage(liner453,x,bottom-h,w,h);c.restore()};
     const deck=()=>{R(0,153,480,87,'#d7c6a9');for(let x=0;x<480;x+=20)R(x,155,1,85,'#baa98b');R(0,139,480,4,'#e4e6d9');R(0,151,480,3,'#f3ead4');for(let x=0;x<480;x+=46)R(x,139,3,17,'#e9e6d8')};
-    if(scene==='port'||scene==='returnPort'||scene==='boarding'){ship(scene==='boarding'?5:15,154,scene==='boarding'?1.42:1.36);R(0,190,480,50,'#968674');R(0,186,480,5,'#c6b7a0');for(let x=0;x<480;x+=45){R(x,190,3,50,'#7c7568');R(x+15,179,6,15,'#59636a')}if(scene==='boarding'){P([[204,186],[251,135],[275,135],[224,186]],'#9aaeb0');for(let i=0;i<7;i++)R(210+i*7,180-i*7,22,2,'#e7e7d8');const passenger=(who,delay,col)=>{const a=Math.max(0,t-delay);if(a>=3.65)return;let x,y;if(a<1.25){x=139+60*a;y=204-12*a}else{const u=Math.min(1,(a-1.25)/2.4);x=214+49*u;y=186-51*u}const size=1.28-.25*Math.max(0,Math.min(1,(a-1.25)/2.4));(who==='hero'?hero:wife)(x,y,size,true);R(x-13,y-12,9,10,col);R(x-10,y-15,4,3,'#493b34')};passenger('hero',.80,'#906344');passenger('wife',0,'#7a6268')}else couple(56+Math.floor(t%5*5),216,1.35,true,true);return}
+    if(scene==='port'||scene==='returnPort'||scene==='boarding'){
+      ship(scene==='boarding'?5:15,211,scene==='boarding'?1.42:1.36);
+      // The quay is foreground geometry: its edge hides the lower hull.
+      R(0,186,480,54,'#968674');R(0,183,480,5,'#c6b7a0');R(0,188,480,3,'#80766a');
+      for(let x=0;x<480;x+=45){R(x,191,2,49,'#7c7568');R(x+15,177,6,12,'#59636a')}
+      if(scene==='boarding'){
+        // A short ramp connects the quay to the liner's lowest promenade.
+        P([[214,188],[234,163],[248,163],[228,188]],'#9aaeb0');
+        for(let i=0;i<5;i++)R(217+i*4,185-i*5,12,1,'#e7e7d8');
+        c.strokeStyle='#e7e7d8';c.lineWidth=1.5;
+        for(const [x,y] of [[214,188],[228,188]]){c.beginPath();c.moveTo(x,y-7);c.lineTo(x+20,y-32);c.stroke()}
+        const passenger=(who,delay,col)=>{const a=Math.max(0,t-delay);if(a>=3.65)return;let x,y;
+          if(a<1.6){const u=a/1.6;x=139+82*u;y=212-23*u}
+          else{const u=Math.min(1,(a-1.6)/2.05);x=221+20*u;y=189-26*u}
+          const size=1.28-.18*Math.max(0,Math.min(1,(a-1.6)/2.05));
+          (who==='hero'?hero:wife)(x,y,size,true);R(x-13,y-12,9,10,col);R(x-10,y-15,4,3,'#493b34')};
+        passenger('hero',.80,'#906344');passenger('wife',0,'#7a6268');
+      }else couple(56+Math.floor(t%5*5),216,1.35,true,true);return
+    }
     if(scene==='approach'){islandShape(302,130,1.15);ship(-23+Math.floor(Math.sin(t*.3)*7),194,.64);return}
     if(scene==='restaurant'||scene==='casino'||scene==='bridge'){
       R(0,0,480,240,scene==='casino'?'#495264':'#d5c8b3');R(0,171,480,69,'#b49a7b');
