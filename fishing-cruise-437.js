@@ -223,7 +223,7 @@
       segments.setAttribute('aria-label','Jour '+current.day+' sur 3');
       for(let d=1;d<=3;d++){const segment=el('span');segment.dataset.state=d<current.day?'done':d===current.day?'current':'pending';segments.append(segment)}
       overview.append(route,segments);detail.append(overview);
-      const artwork=el('div','','questTravel285 cruiseArt437');if(scene==='cabin')artwork.className+=' cruiseCabin452';if(scene==='casino')artwork.className+=' cruiseCasino453';canvas=el('canvas');const hd455=['cabin','port','boarding','returnPort'].includes(scene);if(hd455)artwork.className+=' cruiseHD455';canvas.width=hd455?960:480;canvas.height=hd455?480:240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
+      const artwork=el('div','','questTravel285 cruiseArt437');if(scene==='cabin')artwork.className+=' cruiseCabin452';if(scene==='casino')artwork.className+=' cruiseCasino453';const illustrated456={restaurant:'cruiseRestaurant456',bridge:'cruiseBridge456',pool:'cruisePool456'};if(illustrated456[scene])artwork.className+=' '+illustrated456[scene];canvas=el('canvas');const hd455=['cabin','port','boarding','returnPort','restaurant','bridge','pool'].includes(scene);if(hd455)artwork.className+=' cruiseHD455';canvas.width=hd455?960:480;canvas.height=hd455?480:240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
       detail.append(dialogue(cut?cut[1]:loc.speaker,cut?cut[2]:loc.line,true));
       if(!cut)detail.append(el('p',loc.desc,'cruisePlaceCopy451'));
       if(cut&&stage==='boarding'){
@@ -399,6 +399,25 @@
       for(const [who,x,y,h,dir] of people)drawHouseCharacter442(c,who,x,y,h,!reduced,t,dir,cabin);
       return;
     }
+    // Illustrated interiors: independent paths stay in foreground aisles and on the dry deck.
+    const routes456={
+      restaurant:[[173,216,17,12,76,0],[267,217,15,12,74,2.1]],
+      bridge:[[176,220,16,10,78,0],[304,220,15,10,76,2.1]],
+      pool:[[162,224,20,7,82,0],[318,224,20,7,80,2.1]]
+    };
+    if(routes456[scene]){
+      c.clearRect(0,0,480,240);
+      const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const people=routes456[scene].map(([cx,cy,rx,ry,h,phase],i)=>{
+        const a=(reduced?0:t*.48)+phase, x=cx+Math.sin(a)*rx, y=cy+Math.cos(a)*ry;
+        return [i?'wife':'theo',x,y,h+(y-cy)*.38,Math.cos(a)>=0?1:-1];
+      }).sort((a,b)=>a[2]-b[2]);
+      for(const [who,x,y,h,dir] of people){
+        c.save();c.fillStyle='rgba(15,18,26,.18)';c.beginPath();c.ellipse(x,y-1,h*.20,h*.045,0,0,Math.PI*2);c.fill();c.restore();
+        drawHouseCharacter442(c,who,x,y,h,!reduced,t,dir,true);
+      }
+      return;
+    }
     const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
     const P=(points,col)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=col;c.fill()};
     const C=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
@@ -457,15 +476,7 @@
       }else couple(56+Math.floor(t%5*5),216,1.35,true,true);return
     }
     if(scene==='approach'){islandShape(302,130,1.15);ship(-23+Math.floor(Math.sin(t*.3)*7),194,.64);return}
-    if(scene==='restaurant'||scene==='casino'||scene==='bridge'){
-      R(0,0,480,240,scene==='casino'?'#495264':'#d5c8b3');R(0,171,480,69,'#b49a7b');
-      for(let x=0;x<480;x+=80)R(x,171,1,69,'#967f69');
-      if(scene!=='casino'){R(25,15,430,121,'#6b858b');R(32,22,416,107,sky[1]);R(32,82,416,47,sea[0]);for(let x=32;x<450;x+=104)R(x,22,5,107,'#e6d9c0');R(25,132,430,5,'#e5d7c0');}
-      if(scene==='restaurant'){for(let x of [70,234,390]){R(x-22,149,44,55,'#886b50');R(x-44,140,88,13,'#e9dcba');R(x-13,137,20,3,'#f4f0dc');R(x+20,125,3,15,'#899da3')}couple(171,201,1.3)}
-      if(scene==='casino'){for(let i=0;i<13;i++)R(i*40,6,23,4,'#d9b670');R(95,110,290,92,'#977050');R(104,116,272,77,'#396d60');for(let x=145;x<340;x+=40){R(x,137,22,30,'#f4e9d8');R(x+5,143,4,5,'#bd6460')}couple(44,205,1.5);person(412,205,'#6789a2',1.5)}
-      if(scene==='bridge'){R(38,147,404,58,'#6c7d80');for(let i=0;i<8;i++){R(51+i*49,156,33,14,'#395764');R(62+i*49,177,7,5,i===5?'#bc6965':'#e0d59a')}C(250,148,22,'#344e5a');C(250,148,15,'#a8b8b2');C(250,148,5,'#344e5a');couple(252,215,1.6);person(365,213,'#e9e9d9',1.6)}return
-    }
-    if(scene==='pool'||scene==='stars'){deck();if(scene==='pool'){R(88,163,304,58,'#e9e6d5');R(96,167,288,50,'#5aaec5');R(100,174,280,2,'#bbe5dc');R(100,199,280,2,'#98d4d7');for(let x of [22,416]){R(x,172,40,9,'#b87559');R(x,181,40,7,'#f2dfca')}R(310,68,8,97,'#c6c6b2');P([[310,75],[348,75],[348,82],[318,82]],'#e4e3d2');hero(328,74,1.2);wife(403,209,1.2)}else{couple(230,194,1.8);for(let i=0;i<10;i++)R(100+i*30,151,6,2,'#d7be82')}return}
+    if(scene==='stars'){deck();couple(230,194,1.8);for(let i=0;i<10;i++)R(100+i*30,151,6,2,'#d7be82');return}
     if(scene==='aqua'||scene==='park'||scene==='village'||scene==='beach'||scene==='waste'){
       islandShape(235,130,1.45);R(0,163,480,77,scene==='waste'?'#b3ad8b':'#e2cb9a');for(let i=0;i<5;i++)palm(12+i*110,174,39+i%3*6);
       if(scene==='beach'){P([[0,218],[125,214],[228,198],[330,166],[480,165],[480,240],[0,240]],sea[0]);P([[0,226],[133,225],[242,208],[339,178],[480,177],[480,240],[0,240]],sea[1]);couple(185,189,1.4);return}

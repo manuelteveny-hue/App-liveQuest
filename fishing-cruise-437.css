@@ -345,3 +345,9 @@ html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseCasino453
 @media(prefers-reduced-motion:reduce){#coastWidget .cruiseSurpriseScroll455{scroll-behavior:auto}}
 #coastWidget .cruiseSurprise448{display:flex;flex-direction:column}
 #coastWidget .cruiseSurpriseScroll455{flex:1 1 auto;min-height:0;min-width:0}
+
+/* V456 — source artwork, original 2:1 framing, smooth HD sprite overlay. */
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseRestaurant456{background:#242536 url('./fishing-cruise-restaurant-456.jpg') center/cover no-repeat}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseBridge456{background:#222438 url('./fishing-cruise-bridge-456.jpg') center/cover no-repeat}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruisePool456{background:#167db1 url('./fishing-cruise-pool-456.jpg') center/cover no-repeat}
+#coastWidget :is(.cruiseRestaurant456,.cruiseBridge456,.cruisePool456) canvas{background:transparent!important;image-rendering:auto}
