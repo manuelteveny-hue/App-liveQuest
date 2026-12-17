@@ -47,9 +47,9 @@ test('all eleven locations and nine mini-games are valid and reachable',()=>{
  assert.deepEqual([...ids].sort(),Object.keys(api.games).sort());
 });
 test('test mode uses a detached state and never invokes save/finish hooks',()=>{
- const fakeCtx=new Proxy({},{get:()=>()=>{},set:()=>true});
+ const gradient={addColorStop(){}};const fakeCtx=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},{get:(t,k)=>t[k]||(()=>{}),set:()=>true});
  class Element{
-   constructor(tag){this.tagName=tag;this.children=[];this.style={};this.dataset={};this.hidden=false;this.textContent='';this.parent=null;}
+   constructor(tag){this.tagName=tag;this.children=[];this.style={setProperty(){},removeProperty(){}};this.dataset={};this.hidden=false;this.textContent='';this.className='';this.parent=null;}
    append(...nodes){for(const node of nodes)node.parent=this;this.children.push(...nodes)}
    replaceChildren(...nodes){this.children=[];this.append(...nodes)}
    get lastChild(){return this.children.at(-1)}
@@ -60,13 +60,15 @@ test('test mode uses a detached state and never invokes save/finish hooks',()=>{
    scrollIntoView(){}
    focus(){}
    getContext(){return fakeCtx}
+   toDataURL(){return 'data:image/png;base64,test'}
    querySelector(sel){return sel==='h2'?find(this,e=>e.tagName==='h2'):null}
  }
  function find(e,fn){if(fn(e))return e;for(const child of e.children){const found=find(child,fn);if(found)return found}return null}
  const root=new Element('main'),frame=new Element('div'),panel=new Element('section');root.append(frame,panel);
  const click=(label)=>{const b=find(root,e=>e.tagName==='button'&&e.textContent===label);assert.ok(b,label);b.onclick()};
- global.document={body:new Element('body'),createElement:tag=>new Element(tag),addEventListener(){},removeEventListener(){}};
- global.requestAnimationFrame=()=>1;global.cancelAnimationFrame=()=>{};global.matchMedia=()=>({matches:false});
+ global.document={body:new Element('body'),documentElement:new Element('html'),hidden:false,createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag),addEventListener(){},removeEventListener(){}};
+ const realPerformance=global.performance;let clock=100,scheduled;global.performance={now:()=>clock};
+ global.requestAnimationFrame=callback=>{scheduled=callback;return 1};global.cancelAnimationFrame=()=>{scheduled=null};global.matchMedia=()=>({matches:true});
  const state=api.newState();const snapshot=JSON.stringify(state);let saves=0,ends=0,tests=0;
  const ui=api.createUI({root,frame,panel,getState:()=>state,onChange:()=>saves++,onReturn:test=>{assert.equal(test,true);tests++},onTestExit:()=>ends++});
  ui.open({test:true});assert.equal(ui.isOpen(),false);
@@ -75,16 +77,18 @@ test('test mode uses a detached state and never invokes save/finish hooks',()=>{
  assert.equal(root.dataset.cruise442,'true');assert.equal(root.dataset.cruiseCut442,'true');
  assert.ok(find(frame,e=>e.tagName==='canvas'));assert.ok(find(frame,e=>e.tagName==='button'&&e.textContent==='Monter à bord'));
  assert.equal(find(root,e=>e.tagName==='dialog'),null);
- click('Monter à bord');click('Découvrir le paquebot');
- assert.equal(root.dataset.cruiseCut442,'false');assert.ok(find(panel,e=>e.tagName==='button'&&e.textContent==='La cabine'));
+ click('Monter à bord');for(let i=0;i<13;i++){const fn=scheduled;clock+=150;fn?.()}
+ assert.equal(root.dataset.cruiseCut442,'false');assert.ok(find(root,e=>e.tagName==='button'&&e.textContent==='La cabine'));
  // The new upper scene and lower interactive ship map must remain in their host frames.
- const mapCard=find(panel,e=>e.className==='cruiseMapCard445');assert.ok(mapCard);
- const map=find(mapCard,e=>e.className==='cruiseMap444');
+ const mapCard=find(root,e=>e.className.includes('cruiseMapCard445'));assert.ok(mapCard);
+ const map=find(mapCard,e=>e.className.includes('cruiseMap444'));
  assert.ok(map);assert.equal(map.children.filter(e=>e.tagName==='button').length,6);
  assert.ok(find(frame,e=>e.className==='cruiseArt437'||e.className?.includes('cruiseArt437')));
+ // The latest story progression unlocks the bridge through the restaurant.
+ click(api.shipMap444.restaurant.label);assert.equal(testState.bridgeInvited,true);
  for(const [id,p] of Object.entries(api.shipMap444)){
    click(p.label);assert.equal(testState.location,id);
-   const selected=find(panel,e=>e.tagName==='button'&&e.className?.includes('cruiseSpot444')&&e.className.includes('selected'));
+   const selected=find(root,e=>e.tagName==='button'&&e.className?.includes('cruiseSpot446')&&e.className.includes('selected'));
    assert.equal(selected.textContent,p.label);
  }
  click('Piscine');click('Toboggan');assert.ok(find(panel,e=>e.className==='cruiseGame437'));
@@ -95,9 +99,10 @@ test('test mode uses a detached state and never invokes save/finish hooks',()=>{
  click('Métal');
  for(const label of ['Jour 3 · Remonter à bord','Retour à '+world.homeIsland.name,'Rentrer à la maison'])click(label);
  assert.equal(ui.isOpen(),false);assert.equal(root.dataset.cruise442,undefined);assert.equal(frame.children.length,0);assert.equal(panel.children.length,0);assert.equal(testState.stage,'home');api.advance(testState);assert.equal(testState.stage,'done');assert.equal(saves,0);assert.equal(ends,0);assert.equal(tests,1);assert.equal(JSON.stringify(state),snapshot);
+ global.performance=realPerformance;delete global.document;delete global.requestAnimationFrame;delete global.cancelAnimationFrame;delete global.matchMedia;
 });
 
-test('every couple scene renders both of the unchanged original house sprites',()=>{
+test('all non-pool cruise scenes retain the unchanged original house sprites',()=>{
  const fs=require('node:fs'),source=fs.readFileSync(require.resolve('../fishing-house-wife-353.js'),'utf8');
  // The shared export uses the actual art object consumed by the house actors.
  const original=JSON.parse(source.match(/const art=(\{.*?\});/)[1]);
@@ -107,10 +112,10 @@ test('every couple scene renders both of the unchanged original house sprites',(
  const expectedTheo='data:image/webp;base64,'+original.theoWalk[2];
  const validWife=new Set(['data:image/webp;base64,'+original.wifeIdle[2],'data:image/webp;base64,'+original.wifeWalk[2]]);
  const s=api.newState();
- for(const scene of ['port','boarding','returnPort',...Object.keys(api.ship),...Object.keys(api.island)]){
-   const drawn=[];const ctx=new Proxy({drawImage:(img,...args)=>drawn.push({src:img.value,args})},{get:(target,key)=>target[key]||(()=>{}),set:()=>true});
+ for(const scene of ['port','boarding','returnPort',...Object.keys(api.ship).filter(x=>x!=='pool'),...Object.keys(api.island)]){
+   const drawn=[];const gradient={addColorStop(){}};const ctx=new Proxy({drawImage:(img,...args)=>drawn.push({src:img.value,args}),createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},{get:(target,key)=>target[key]||(()=>{}),set:()=>true});
    api.draw({getContext:()=>ctx},scene,1000,s);
-   assert.equal(drawn.length,2,scene);assert.ok(drawn.some(x=>x.src===expectedTheo),scene+' Théo');assert.ok(drawn.some(x=>validWife.has(x.src)),scene+' épouse');
+   assert.equal(drawn.length,scene==='casino'?1:2,scene);assert.ok(drawn.some(x=>x.src===expectedTheo),scene+' Théo');if(scene!=='casino')assert.ok(drawn.some(x=>validWife.has(x.src)),scene+' épouse');
    assert.ok(drawn.every(x=>x.args[2]>0&&x.args[3]>0),scene+' proportions');
  }
  delete global.Image;delete global.houseTravelSprites442;

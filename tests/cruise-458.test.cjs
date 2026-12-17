@@ -33,5 +33,5 @@ test('both supplied backgrounds are included in offline cache and use the new ve
     assert.ok(fs.statSync(path.join(__dirname,'..',name)).size>100000);
     assert.ok(css.includes(name));assert.ok(sw.includes(name));
   }
-  for(const f of ['fishing-cruise-437.js?v=460','fishing-cruise-437.css?v=460'])assert.ok(sw.includes(f)&&html.includes(f));
+  for(const f of ['fishing-cruise-437.js?v=461','fishing-cruise-437.css?v=461'])assert.ok(sw.includes(f)&&html.includes(f));
 });

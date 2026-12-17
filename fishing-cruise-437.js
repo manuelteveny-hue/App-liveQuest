@@ -175,7 +175,7 @@
     for(const [id,l] of Object.entries(shipMap444)){const on=id===selected,x=l.x,y=l.y,left=l.side==='left';c.beginPath();c.moveTo(x,y);c.lineTo(left?80:360,y);c.strokeStyle=on?'#f9e7ad':'#e2ffff';c.lineWidth=on?2:1.3;c.stroke();o(x,y,on?9:6,on?9:6,on?'#f0d7a1':'#eefefb');o(x,y,on?4:2.5,on?4:2.5,'#17668d')}
   }
   function createUI({getState,onChange,onReturn,onTestExit,onOpen,frame,panel,root}) {
-    let current=null,preview=false,scene=null,game=null,raf=0,view=null,canvas=null,body=null,lastArt=0,sceneArtRevision=-1,boardingElapsed448=0,boardingFrame448=0,arrivalElapsed458=0,arrivalFrame458=0,arrivalButton458=null;
+    let current=null,preview=false,scene=null,game=null,raf=0,view=null,canvas=null,body=null,lastArt=0,sceneArtRevision=-1,boardingElapsed448=0,boardingFrame448=0,arrivalElapsed458=0,arrivalFrame458=0,arrivalButton458=null,poolStarted460=0;
     const el=(tag,txt,cls)=>{const a=document.createElement(tag);if(txt)a.textContent=txt;if(cls)a.className=cls;return a};
     const button=(txt,fn,cls='')=>{const b=el('button',txt,cls);b.type='button';b.onclick=fn;return b};
     const changed=()=>{if(!preview)onChange(current)};
@@ -190,7 +190,7 @@
     };
     function close(){
       cancelAnimationFrame(raf);raf=0;game=null;
-      view?.remove();body?.remove();view=null;current=null;canvas=null;body=null;
+      view?.remove();body?.remove();view=null;current=null;canvas=null;body=null;poolStarted460=0;
       delete root.dataset.cruise442;delete root.dataset.cruiseCut442;delete root.dataset.cruiseTheme451;root.style?.removeProperty?.('--cruise-water444');
       delete document.documentElement.dataset.cruise447;delete document.documentElement.dataset.cruiseNarration448;delete document.documentElement.dataset.cruiseLight448;document.documentElement.style.removeProperty('--cruise-water447');
       document.removeEventListener('keydown',handleKey,true);
@@ -216,7 +216,9 @@
       cancelAnimationFrame(raf);raf=0;lastArt=0;sceneArtRevision=-1;view.replaceChildren();body.replaceChildren();
       const stage=current.stage,places=stage==='island'?island:ship,loc=places[current.location]||Object.values(places)[0];
       const poker=game?.id==='poker',cut=stageScenes[stage],title=cut?cut[0]:poker?'Table de poker':loc.name,aboard=stage==='ship'||stage==='returnShip';
+      const previousScene460=scene;
       scene=cut?stage:poker?'poker':(places[current.location]?current.location:Object.keys(places)[0]);
+      if(scene==='pool'&&(previousScene460!=='pool'||!poolStarted460))poolStarted460=performance.now();
       root.dataset.cruiseCut442=String(!!cut);document.documentElement.dataset.cruiseNarration448=String(!!cut);document.documentElement.dataset.cruiseLight448=stage==='returnPort'?'dusk':scene==='stars'?'night':'day';
       root.dataset.cruiseTheme451=cut?'travel':scene==='stars'?'night':['restaurant','casino','poker','village'].includes(scene)?'story':stage==='island'?'island':'deck';
       boardingElapsed448=0;boardingFrame448=0;arrivalElapsed458=0;arrivalFrame458=0;arrivalButton458=null;
@@ -391,7 +393,7 @@
       else if(arrivalFrame458&&!document.hidden)arrivalElapsed458=Math.min(ARRIVAL_MS458,arrivalElapsed458+Math.min(150,Math.max(0,t-arrivalFrame458)));
       arrivalFrame458=t;
       if(arrivalElapsed458>=ARRIVAL_MS458&&arrivalButton458?.disabled){arrivalButton458.disabled=false;arrivalButton458.textContent=stageScenes.approach[3]}
-    }if(!lastArt||sceneArtRevision!==spriteRevision442||(!reduced&&t-lastArt>(scene==='approach'?28:65))){draw(canvas,scene,scene==='boarding'?(reduced?4400:boardingElapsed448):scene==='approach'?arrivalElapsed458:reduced?0:t,current);lastArt=t;sceneArtRevision=spriteRevision442}if(game?.kind==='timing'&&!game.result){const b=body.querySelector('.cruiseTiming437 b');if(b)b.style.left=(100*timingPosition(game,t))+'%'}raf=requestAnimationFrame(animate)}
+    }if(!lastArt||sceneArtRevision!==spriteRevision442||(!reduced&&t-lastArt>(scene==='approach'?28:65))){draw(canvas,scene,scene==='boarding'?(reduced?4400:boardingElapsed448):scene==='approach'?arrivalElapsed458:scene==='pool'?(reduced?0:Math.max(0,t-poolStarted460)):reduced?0:t,current);lastArt=t;sceneArtRevision=spriteRevision442}if(game?.kind==='timing'&&!game.result){const b=body.querySelector('.cruiseTiming437 b');if(b)b.style.left=(100*timingPosition(game,t))+'%'}raf=requestAnimationFrame(animate)}
     return {open,close,isOpen:()=>!!view,isTest:()=>preview,restore:()=>{if(active(getState()))open()},};
   }
   // The actual house sprite source is exported by the house animation module.
@@ -412,6 +414,50 @@
     const w=height*entry.width/entry.height,bob=walk?Math.sin(t*12+(person==='wife'?1.5:0))*.9:0;
     c.save();c.translate(smooth?x:Math.round(x),smooth?y+bob:Math.round(y+bob));c.scale(person==='wife'?-direction:direction,1);
     c.imageSmoothingEnabled=smooth;if(smooth)c.imageSmoothingQuality='high';c.drawImage(entry.image,-w/2,-height,w,height);c.restore();
+  }
+  // Swimwear is intentionally scoped to the ship pool. The original house atlas
+  // remains the source for every other cruise scene and the rest of the game.
+  const SWIM_ATLAS460='./fishing-cruise-swim-460.webp';
+  const swimFrames460=Object.freeze({"theoIdle":[107,6,162,308],"theoStepA":[468,6,191,308],"theoStepB":[847,6,185,308],"theoArms":[1235,6,161,308],"wifeIdle":[105,326,166,308],"wifeStepA":[469,326,190,308],"wifeStepB":[848,326,183,308],"wifeWave":[1220,326,191,308],"hands":[36,646,303,308],"walkTogether":[395,646,338,308],"hug":[810,646,259,308],"kiss":[1192,646,248,308],"highfive":[19,966,337,308],"sit":[399,966,330,308]});
+  let swimImage460=null,swimReady460=false;
+  function poolImage460(){
+    if(swimImage460||typeof global.Image!=='function')return;
+    swimImage460=new global.Image();
+    swimImage460.onload=()=>{swimReady460=true;spriteRevision442++};
+    swimImage460.onerror=()=>{swimReady460=false};
+    swimImage460.src=SWIM_ATLAS460;
+  }
+  // Floor coordinates and animation keyframes (feet stay on the dry foreground).
+  function poolPose460(time,reduced=false){
+    const t=((Number(time)||0)%30000+30000)%30000/1000;
+    const lerp=(a,b,u)=>a+(b-a)*Math.max(0,Math.min(1,u));
+    const f=Math.floor(t*4.2)%2?'B':'A';
+    const solo=(theo,wife,x1,x2,d1=1,d2=-1,walking=false)=>[
+      {pose:theo,x:x1,y:224,h:74,flip:d1<0,bob:walking?Math.abs(Math.sin(t*13.2))*.7:0},
+      {pose:wife,x:x2,y:224,h:73,flip:d2>0,bob:walking?Math.abs(Math.sin(t*13.2+1.6))*.7:0}
+    ];
+    const pair=(pose,x=240,h=74,bob=0)=>[{pose,x,y:224,h,flip:false,bob}];
+    if(reduced)return pair('hands');
+    if(t<.8)return solo('theoIdle','wifeIdle',150,330);
+    if(t<4)return solo('theoStep'+f,'wifeStep'+f,lerp(150,221,(t-.8)/3.2),lerp(330,259,(t-.8)/3.2),1,-1,true);
+    if(t<6)return solo('theoArms','wifeWave',221,259);
+    if(t<8)return pair('hands');
+    if(t<12)return pair(f==='A'?'walkTogether':'hands',lerp(240,272,(t-8)/4),74,Math.abs(Math.sin(t*13.2))*.6);
+    if(t<14)return pair('hug',272);
+    if(t<16)return pair('kiss',272);
+    if(t<18)return pair('highfive',272);
+    if(t<22)return pair('sit',272,59);
+    if(t<24)return pair('hands',272);
+    return solo('theoStep'+f,'wifeStep'+f,lerp(253,150,(t-24)/6),lerp(291,330,(t-24)/6),-1,1,true);
+  }
+  function drawPool460(c,time,reduced){
+    poolImage460();if(!swimReady460)return;
+    for(const {pose,x,y,h,flip,bob} of poolPose460(time,reduced)){
+      const [sx,sy,sw,sh]=swimFrames460[pose],w=h*sw/sh;
+      c.save();c.fillStyle='rgba(15,18,26,.17)';c.beginPath();c.ellipse(x,y-1,w*.38,h*.043,0,0,Math.PI*2);c.fill();c.restore();
+      c.save();c.translate(x,y-bob);c.scale(flip?-1:1,1);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+      c.drawImage(swimImage460,sx,sy,sw,sh,-w/2,-h,w,h);c.restore();
+    }
   }
   // Prepare the supplied liner once; remove only exterior near-white pixels.
   let liner453=null;
@@ -470,11 +516,15 @@
       for(const [who,x,y,h,dir] of people)drawHouseCharacter442(c,who,x,y,h,!reduced,t,dir,true);
       return;
     }
+    if(scene==='pool'){
+      c.clearRect(0,0,480,240);
+      drawPool460(c,time,typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+      return;
+    }
     // Illustrated interiors: independent paths stay in foreground aisles and on the dry deck.
     const routes456={
       restaurant:[[173,216,15,12,95,0],[267,217,13,12,92.5,2.1]],
       bridge:[[176,220,16,10,93.6,0],[304,220,15,10,91.2,2.1]],
-      pool:[[162,224,20,7,82,0],[318,224,20,7,80,2.1]],
       stars:[[170,163,19,6,79,0],[292,163,19,6,77,2.1]]
     };
     if(routes456[scene]){
@@ -556,6 +606,6 @@
       if(scene==='waste'){R(42,78,327,111,'#a9aaa0');R(42,71,327,9,'#788981');R(65,107,112,82,'#757f75');R(220,109,119,38,'#697d7c');for(let i=0;i<3;i++){R(109+i*80,34,20,40,'#818a83');R(108+i*80,29,23,7,'#656e6c')}for(let i=0;i<Math.max(0,5-s.waste.length);i++){let x=96+i*61;R(x,210+i%2*8,13,6,['#7b9b9a','#bb7771','#6b7c71'][i%3]);R(x+3,206+i%2*8,6,4,'#d4cda6')}couple(34,215,1.2)}
     }
   }
-  global.LiveQuestCruise437={PRICE,newState,normalize,active,eligible,tick,offer,purchase,testOffer,purchaseTest,advance,canVisit,visitLocation,createUI,stageScenes,ship,island,games,draw,arrivalPose458,ARRIVAL_MS458,drawHouseCharacter442,shipMap444,drawShipMap444};
+  global.LiveQuestCruise437={PRICE,newState,normalize,active,eligible,tick,offer,purchase,testOffer,purchaseTest,advance,canVisit,visitLocation,createUI,stageScenes,ship,island,games,draw,arrivalPose458,ARRIVAL_MS458,drawHouseCharacter442,poolPose460,swimFrames460,shipMap444,drawShipMap444};
 })(typeof window==='undefined'?globalThis:window);
 
