@@ -145,3 +145,32 @@
 #coastWidget .cruiseVector446 .cruiseSpot446.right{right:2.5%}
 #coastWidget[data-cruise442="true"] .cruiseVector446 .cruiseSpot446.selected{background:#f9e4ac;border-color:#efb42c;color:#17335c;box-shadow:0 3px 0 #092c48aa,inset 0 0 0 1px #efb42c}
 #coastWidget .cruiseSpot446:focus-visible{outline:2px solid #ffdc87;outline-offset:3px}
+
+/* V447 — the page itself is the ocean. All decorative map/scene containers
+   are transparent; only legible UI and the narrative artwork retain surfaces. */
+html[data-cruise447="true"]{
+  min-height:100%;background-color:#42b9d1!important;
+  background-image:var(--cruise-water447,none),linear-gradient(145deg,#88dbdd 0%,#4bbbd0 46%,#239cbd 100%)!important;
+  background-repeat:repeat,no-repeat!important;background-size:440px 465px,100% 100%!important;
+  background-position:center top!important;background-attachment:fixed!important;
+}
+html[data-cruise447="true"] body{background:transparent!important;min-height:100vh;min-height:100dvh}
+html[data-cruise447="true"] main,html[data-cruise447="true"] #questHeader96{background:transparent!important}
+@media(min-width:800px){html[data-cruise447="true"] body.fishingOnly207 main{max-width:980px}}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"]{
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;
+}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .fishMap250.cruiseScene442[data-quest285]{
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:2px!important;
+}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseScene442 .cruiseHead437 h2,
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseScene442 .cruiseHead437 small{color:#102f49}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseVectorCard446{
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0;
+}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseMapHeading444 strong,
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseMapHeading444 small{color:#102f49}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseVector446{
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible;
+}
+html[data-cruise447="true"] #coastWidget .cruiseVector446 .cruiseMapArt444{background:transparent!important}

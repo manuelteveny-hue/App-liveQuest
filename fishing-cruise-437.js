@@ -1,5 +1,5 @@
 /* Le Petit Pêcheur — Une parenthèse en mer (V437).
-   V446 — original vector ship plan and responsive location navigation.
+   V447 — continuous page ocean and transparent vector ship.
    Independent state machine; the host supplies the real save and economy.
    Test state is deliberately never attached to the persistent fishing save. */
 (function (global) {
@@ -176,6 +176,7 @@
       cancelAnimationFrame(raf);raf=0;game=null;
       view?.remove();body?.remove();view=null;current=null;canvas=null;body=null;
       delete root.dataset.cruise442;delete root.dataset.cruiseCut442;root.style?.removeProperty?.('--cruise-water444');
+      delete document.documentElement.dataset.cruise447;document.documentElement.style.removeProperty('--cruise-water447');
       document.removeEventListener('keydown',handleKey,true);
     }
     function handleKey(e){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(preview){close();onTestExit?.()}}}
@@ -186,7 +187,9 @@
       view.setAttribute('aria-labelledby','cruiseTitle437');
       body=el('section','','cruiseBody437 cruiseControls442');body.setAttribute('aria-label','Activités de la croisière');
       root.dataset.cruise442='true';
-      const water=waterTexture444();if(water)root.style?.setProperty?.('--cruise-water444',water);
+      const water=waterTexture444();
+      document.documentElement.dataset.cruise447='true';
+      if(water){root.style?.setProperty?.('--cruise-water444',water);document.documentElement.style.setProperty('--cruise-water447',water)}
       frame.append(view);panel.append(body);
       for(const node of [view,body])for(const event of ['pointerdown','click'])node.addEventListener(event,e=>e.stopPropagation());
       document.addEventListener('keydown',handleKey,true);
@@ -246,7 +249,7 @@
       const visited=new Set(current.visits.filter(id=>ship[id]));visited.add(scene);
       heading.append(el('strong','Explorer le paquebot'),el('small',visited.size+' / 6 lieux visités'));
       const map=el('nav','','cruiseMap444 cruiseVector446');map.setAttribute('aria-label','Plan du Grand Horizon, six lieux visitables');
-      const art=el('img','','cruiseMapArt444');art.src='./fishing-cruise-ship-446.svg';art.alt='';art.width=1080;art.height=1560;art.draggable=false;map.append(art);
+      const art=el('img','','cruiseMapArt444');art.src='./fishing-cruise-ship-447.svg';art.alt='';art.width=1080;art.height=1560;art.draggable=false;map.append(art);
       const svg=(tag,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n};
       const overlay=svg('svg',{viewBox:'0 0 1080 1560',class:'cruiseMapOverlay446','aria-hidden':'true'});
       map.append(overlay);
