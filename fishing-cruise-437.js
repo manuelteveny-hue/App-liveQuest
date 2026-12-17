@@ -37,9 +37,9 @@
     cabin:{name:'La cabine',desc:'Une suite panoramique avec grand lit, jacuzzi et balcon privé sur l’océan.',speaker:'Son épouse',line:'Trois jours rien que tous les deux, Théo. Même ta canne à pêche prend des vacances.',memory:'Photo de la cabine'},
     pool:{name:'La piscine',desc:'Le soleil est haut, les transats sont libres et Kevin surveille le plongeoir.',speaker:'Kevin',line:'Le grand plongeon de 10 mètres ? Tranquille, chef. Enfin… presque.',games:['slide','dive']},
     restaurant:{name:'Restaurant panoramique',desc:'La mer s’étend par-delà les grandes baies vitrées. Le dîner est compris dans le billet.',speaker:'Madame de Saint-Clair',line:'Un pêcheur à table ! J’espère que vous ne comptez pas demander le poids du poisson.',games:['karaoke'],memory:'Photo du dîner'},
-    casino:{name:'Le casino',desc:'Marcel a trouvé une table. Les parties de vacances sont amicales, sans mise de pièces.',speaker:'Marcel',line:'Je te préviens, Théo, ma stratégie est irréprochable. C’est la chance qui manque.',games:['poker']},
+    casino:{name:'Le casino',desc:'Son épouse préfère profiter du paquebot. Théo retrouve Marcel au casino pour des parties amicales, sans mise de pièces.',speaker:'Marcel',line:'Je te préviens, Théo, ma stratégie est irréprochable. C’est la chance qui manque.',games:['poker']},
     bridge:{name:'Passerelle du commandant',desc:'Un gouvernail bien trop grand pour le petit bateau de Théo.',speaker:'Commandant',line:'Je vous laisse la barre trente secondes. Ne touchez surtout pas au bouton rouge.',games:['steer'],memory:'Maquette du Grand Horizon'},
-    stars:{name:'Pont des étoiles',desc:'Le vent tombe. Les constellations apparaissent une à une au-dessus du bateau.',speaker:'Son épouse',line:'Regarde… On devrait prendre le temps de faire ça plus souvent.',memory:'Photo sous les étoiles'}
+    stars:{name:'Pont extérieur',desc:'Au pont arrière, la vue plonge sur le sillage du Grand Horizon et le jacuzzi bouillonne.',speaker:'Son épouse',line:'Regarde… On devrait prendre le temps de faire ça plus souvent.',memory:'Photo sous les étoiles'}
   };
   const island={
     aqua:{name:'Aqua Azul',desc:'Toboggans, eau turquoise et une course de bouées dans le lagon.',speaker:'Kevin',line:'Le dernier à la ligne d’arrivée paye les jus de fruits !',games:['slide','race']},
@@ -203,8 +203,8 @@
       const stage=current.stage,places=stage==='island'?island:ship,loc=places[current.location]||Object.values(places)[0];
       const cut=stageScenes[stage],title=cut?cut[0]:loc.name,aboard=stage==='ship'||stage==='returnShip';
       scene=cut?stage:(places[current.location]?current.location:Object.keys(places)[0]);
-      root.dataset.cruiseCut442=String(!!cut);document.documentElement.dataset.cruiseNarration448=String(!!cut);document.documentElement.dataset.cruiseLight448=scene==='stars'?'night':stage==='returnPort'?'dusk':'day';
-      root.dataset.cruiseTheme451=cut?'travel':scene==='stars'?'night':['restaurant','casino','village'].includes(scene)?'story':stage==='island'?'island':'deck';
+      root.dataset.cruiseCut442=String(!!cut);document.documentElement.dataset.cruiseNarration448=String(!!cut);document.documentElement.dataset.cruiseLight448=stage==='returnPort'?'dusk':'day';
+      root.dataset.cruiseTheme451=cut?'travel':['restaurant','casino','village'].includes(scene)?'story':stage==='island'?'island':'deck';
       boardingElapsed448=0;boardingFrame448=0;
       body.hidden=!!cut;
       const header=el('header','','questHeader285 cruiseHead437'),titles=el('div','','cruiseTitles444');
@@ -223,7 +223,7 @@
       segments.setAttribute('aria-label','Jour '+current.day+' sur 3');
       for(let d=1;d<=3;d++){const segment=el('span');segment.dataset.state=d<current.day?'done':d===current.day?'current':'pending';segments.append(segment)}
       overview.append(route,segments);detail.append(overview);
-      const artwork=el('div','','questTravel285 cruiseArt437');if(scene==='cabin')artwork.className+=' cruiseCabin452';if(scene==='casino')artwork.className+=' cruiseCasino453';const illustrated456={restaurant:'cruiseRestaurant456',bridge:'cruiseBridge456',pool:'cruisePool456'};if(illustrated456[scene])artwork.className+=' '+illustrated456[scene];canvas=el('canvas');const hd455=['cabin','port','boarding','returnPort','restaurant','bridge','pool'].includes(scene);if(hd455)artwork.className+=' cruiseHD455';canvas.width=hd455?960:480;canvas.height=hd455?480:240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
+      const artwork=el('div','','questTravel285 cruiseArt437');if(scene==='cabin')artwork.className+=' cruiseCabin452';if(scene==='casino')artwork.className+=' cruiseCasino453';const illustrated456={restaurant:'cruiseRestaurant456',bridge:'cruiseBridge456',pool:'cruisePool456',stars:'cruiseStern457'};if(illustrated456[scene])artwork.className+=' '+illustrated456[scene];canvas=el('canvas');const hd455=['cabin','casino','port','boarding','returnPort','restaurant','bridge','pool','stars'].includes(scene),hd457=scene==='cabin'||scene==='casino'||!!illustrated456[scene];if(hd455)artwork.className+=' cruiseHD455';if(hd457)artwork.className+=' cruiseHD457';canvas.width=hd457?1440:hd455?960:480;canvas.height=canvas.width/2;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
       detail.append(dialogue(cut?cut[1]:loc.speaker,cut?cut[2]:loc.line,true));
       if(!cut)detail.append(el('p',loc.desc,'cruisePlaceCopy451'));
       if(cut&&stage==='boarding'){
@@ -365,7 +365,7 @@
     const name=person==='theo'?'theoWalk':walk?'wifeWalk':'wifeIdle',entry=houseImage442(name);
     if(!entry?.ready)return;
     const w=height*entry.width/entry.height,bob=walk?Math.sin(t*12+(person==='wife'?1.5:0))*.9:0;
-    c.save();c.translate(Math.round(x),Math.round(y+bob));c.scale(person==='wife'?-direction:direction,1);
+    c.save();c.translate(smooth?x:Math.round(x),smooth?y+bob:Math.round(y+bob));c.scale(person==='wife'?-direction:direction,1);
     c.imageSmoothingEnabled=smooth;if(smooth)c.imageSmoothingQuality='high';c.drawImage(entry.image,-w/2,-height,w,height);c.restore();
   }
   // Prepare the supplied liner once; remove only exterior near-white pixels.
@@ -395,15 +395,16 @@
       const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
       const tx=(cabin?240:58)+12*Math.sin(speed),ty=(cabin?230:230)+2*Math.sin(speed*.83);
       const wx=(cabin?385:345)+11*Math.sin(speed+phase),wy=(cabin?221:223)+2*Math.sin(speed*.84+phase);
-      const people=[['theo',tx,ty,cabin?128:99,Math.cos(speed)>=0?1:-1],['wife',wx,wy,cabin?124.8:96,Math.cos(speed+phase)>=0?1:-1]].sort((a,b)=>a[2]-b[2]);
-      for(const [who,x,y,h,dir] of people)drawHouseCharacter442(c,who,x,y,h,!reduced,t,dir,cabin);
+      const people=[['theo',tx,ty,cabin?105.6:106,Math.cos(speed)>=0?1:-1]];if(cabin)people.push(['wife',wx,wy,103,Math.cos(speed+phase)>=0?1:-1]);people.sort((a,b)=>a[2]-b[2]);
+      for(const [who,x,y,h,dir] of people)drawHouseCharacter442(c,who,x,y,h,!reduced,t,dir,true);
       return;
     }
     // Illustrated interiors: independent paths stay in foreground aisles and on the dry deck.
     const routes456={
-      restaurant:[[173,216,17,12,76,0],[267,217,15,12,74,2.1]],
-      bridge:[[176,220,16,10,78,0],[304,220,15,10,76,2.1]],
-      pool:[[162,224,20,7,82,0],[318,224,20,7,80,2.1]]
+      restaurant:[[173,216,15,12,95,0],[267,217,13,12,92.5,2.1]],
+      bridge:[[176,220,16,10,93.6,0],[304,220,15,10,91.2,2.1]],
+      pool:[[162,224,20,7,82,0],[318,224,20,7,80,2.1]],
+      stars:[[170,163,19,6,79,0],[292,163,19,6,77,2.1]]
     };
     if(routes456[scene]){
       c.clearRect(0,0,480,240);
@@ -476,7 +477,6 @@
       }else couple(56+Math.floor(t%5*5),216,1.35,true,true);return
     }
     if(scene==='approach'){islandShape(302,130,1.15);ship(-23+Math.floor(Math.sin(t*.3)*7),194,.64);return}
-    if(scene==='stars'){deck();couple(230,194,1.8);for(let i=0;i<10;i++)R(100+i*30,151,6,2,'#d7be82');return}
     if(scene==='aqua'||scene==='park'||scene==='village'||scene==='beach'||scene==='waste'){
       islandShape(235,130,1.45);R(0,163,480,77,scene==='waste'?'#b3ad8b':'#e2cb9a');for(let i=0;i<5;i++)palm(12+i*110,174,39+i%3*6);
       if(scene==='beach'){P([[0,218],[125,214],[228,198],[330,166],[480,165],[480,240],[0,240]],sea[0]);P([[0,226],[133,225],[242,208],[339,178],[480,177],[480,240],[0,240]],sea[1]);couple(185,189,1.4);return}

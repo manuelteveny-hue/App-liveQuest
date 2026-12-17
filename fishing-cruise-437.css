@@ -351,3 +351,12 @@ html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseRestauran
 html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseBridge456{background:#222438 url('./fishing-cruise-bridge-456.jpg') center/cover no-repeat}
 html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruisePool456{background:#167db1 url('./fishing-cruise-pool-456.jpg') center/cover no-repeat}
 #coastWidget :is(.cruiseRestaurant456,.cruiseBridge456,.cruisePool456) canvas{background:transparent!important;image-rendering:auto}
+
+/* V457 — illustrated stern, retina sprite surfaces and dedicated home departure focus. */
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseStern457{background:#147ab1 url('./fishing-cruise-stern-457.jpg') center/cover no-repeat}
+#coastWidget .cruiseStern457 canvas{background:transparent!important}
+#coastWidget .cruiseScene442 .cruiseHD457 canvas{image-rendering:auto!important}
+#coastWidget :is(.fishPanel90,.fishPhone236,.fishMapToggle250,.baitToggle409,.portHead251,.portFoot251){transition:opacity .32s ease,filter .32s ease}
+#coastWidget[data-cruise-home-focus457="true"] :is(.fishPanel90,.fishPhone236,.fishMapToggle250,.baitToggle409,.portHead251,.portFoot251){opacity:.22!important;filter:brightness(.65);pointer-events:none!important;user-select:none}
+#coastWidget[data-cruise-home-focus457="true"] :is(.fishPanel90,.fishPhone236,.fishMapToggle250,.baitToggle409,.portHead251,.portFoot251) *{pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){#coastWidget :is(.fishPanel90,.fishPhone236,.fishMapToggle250,.baitToggle409,.portHead251,.portFoot251){transition:none}}
