@@ -1,5 +1,5 @@
 /* Le Petit Pêcheur — Une parenthèse en mer (V437).
-   V444 — interactive overhead ship plan, azure setting.
+   V445 — framed azure setting and harmonized adventure cards.
    Independent state machine; the host supplies the real save and economy.
    Test state is deliberately never attached to the persistent fishing save. */
 (function (global) {
@@ -75,9 +75,24 @@
     if(typeof texture.toDataURL!=='function')return null;
     const c=texture.getContext('2d');if(!c)return null;
     let seed=23;const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+    // Tileable aerial water: the original fine ripples with wider, softer caustics.
+    // Paint each ripple across the right/bottom tile edge so the texture stays continuous.
+    const wrap=(x,y,w,draw)=>{
+      for(const dx of [-440,0,440])for(const dy of [-465,0,465]){
+        const a=x+dx,b=y+dy;if(a+w>=-20&&a<=460&&b>=-30&&b<=495)draw(a,b);
+      }
+    };
+    for(let i=0;i<95;i++){
+      const x=rng()*440,y=rng()*465,w=35+rng()*75,h=4+rng()*9;
+      wrap(x,y,w,(a,b)=>{c.strokeStyle=i%4===0?'#147da82d':'#d7ffff30';c.lineWidth=2.2;
+        c.beginPath();c.moveTo(a,b);c.bezierCurveTo(a+w*.22,b-h,a+w*.55,b+h,a+w*.8,b-h*.2);c.quadraticCurveTo(a+w*.9,b-h*.6,a+w,b);c.stroke();
+        c.strokeStyle='#e2ffff17';c.lineWidth=1;c.beginPath();c.moveTo(a+w*.14,b+5);c.bezierCurveTo(a+w*.38,b-h+6,a+w*.68,b+h+4,a+w*.92,b+3);c.stroke();
+      });
+    }
     for(let i=0;i<620;i++){
-      const x=rng()*440,y=rng()*465,w=8+rng()*38;c.strokeStyle=i%4===0?'#087fba20':'#e6ffff32';
-      c.lineWidth=.5+rng()*1.1;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+w*.28,y-3,x+w*.68,y+3,x+w,y-1);c.stroke();
+      const x=rng()*440,y=rng()*465,w=8+rng()*38,h=1.5+rng()*2.5;
+      c.strokeStyle=i%4===0?'#087fba32':'#e6ffff4d';c.lineWidth=.65+rng()*1.1;
+      wrap(x,y,w,(a,b)=>{c.beginPath();c.moveTo(a,b);c.bezierCurveTo(a+w*.28,b-h,a+w*.68,b+h,a+w,b-1);c.stroke()});
     }
     water444='url("'+texture.toDataURL()+'")';return water444;
   }
@@ -132,7 +147,7 @@
     for(let y=145;y<449;y+=10){rr(153,y,4,6,1,'#729cac');rr(283,y,4,6,1,'#729cac')}
     for(let y=237;y<339;y+=17)for(let x of [150,284]){rr(x,y,6,13,3,'#ef925a');r(x+1,y+3,4,7,'#f2b77f');r(x+2,y+1,2,10,'#ffe2b1')}
     for(let y=348;y<432;y+=12){r(159,y,2,2,'#f8fffb');r(279,y,2,2,'#f8fffb')}
-    for(const [id,l] of Object.entries(shipMap444)){const on=id===selected,x=l.x,y=l.y,left=l.side==='left';c.beginPath();c.moveTo(x,y);c.lineTo(left?117:323,y);c.strokeStyle=on?'#f9e7ad':'#d8f8f4';c.lineWidth=on?2:1.3;c.stroke();o(x,y,on?9:6,on?9:6,on?'#f0d7a1':'#eefefb');o(x,y,on?4:2.5,on?4:2.5,'#17668d')}
+    for(const [id,l] of Object.entries(shipMap444)){const on=id===selected,x=l.x,y=l.y,left=l.side==='left';c.beginPath();c.moveTo(x,y);c.lineTo(left?80:360,y);c.strokeStyle=on?'#f9e7ad':'#e2ffff';c.lineWidth=on?2:1.3;c.stroke();o(x,y,on?9:6,on?9:6,on?'#f0d7a1':'#eefefb');o(x,y,on?4:2.5,on?4:2.5,'#17668d')}
   }
   function createUI({getState,onChange,onReturn,onTestExit,onOpen,frame,panel,root}) {
     let current=null,preview=false,scene=null,game=null,raf=0,view=null,canvas=null,body=null,lastArt=0,sceneArtRevision=-1;
@@ -214,6 +229,7 @@
       animate();
     }
     function renderShipMap(){
+      const card=el('section','','cruiseMapCard445');
       const heading=el('div','','cruiseMapHeading444');
       const visited=new Set(current.visits.filter(id=>ship[id]));visited.add(scene);
       heading.append(el('strong','Explorer le paquebot'),el('small',visited.size+' / 6 lieux visités'));
@@ -229,7 +245,7 @@
         const nearest=Object.entries(shipMap444).map(([id,p])=>[id,Math.hypot(x-p.x,y-p.y)]).sort((a,b)=>a[1]-b[1])[0];
         if(nearest&&nearest[1]<52)visit(nearest[0]);
       };
-      body.append(heading,map);
+      card.append(heading,map);body.append(card);
     }
     function dialogue(name,line,upper=false){const d=el('div','',upper?'questVoyageDialogue313 cruiseDialogue437 cruiseNarration442':'cruiseDialogue437');d.append(el(upper?'b':'strong',name),el('p','« '+line+' »'));return d}
     function renderEco(){

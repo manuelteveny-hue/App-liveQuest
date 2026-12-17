@@ -69,7 +69,8 @@ test('test mode uses a detached state and never invokes save/finish hooks',()=>{
  click('Monter à bord');click('Découvrir le paquebot');
  assert.equal(root.dataset.cruiseCut442,'false');assert.ok(find(panel,e=>e.tagName==='button'&&e.textContent==='La cabine'));
  // The new upper scene and lower interactive ship map must remain in their host frames.
- const map=find(panel,e=>e.className==='cruiseMap444');
+ const mapCard=find(panel,e=>e.className==='cruiseMapCard445');assert.ok(mapCard);
+ const map=find(mapCard,e=>e.className==='cruiseMap444');
  assert.ok(map);assert.equal(map.children.filter(e=>e.tagName==='button').length,6);
  assert.ok(find(frame,e=>e.className==='cruiseArt437'||e.className?.includes('cruiseArt437')));
  for(const [id,p] of Object.entries(api.shipMap444)){
