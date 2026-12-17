@@ -73,8 +73,9 @@ function animateTaskCheck435(t,b,r,detail,vanish=false,wrapper=r,finishedLabel='
  const finish=()=>{taskAnimations435.delete(token);if(!root.hidden&&r.isConnected&&!Array.from(taskAnimations435).some(x=>x.r.isConnected))renderOG()};
  setTimeout(()=>{if(!r.isConnected){taskAnimations435.delete(token);return}if(vanish&&!reduced){wrapper.classList.add('og-task-fade435');setTimeout(finish,300)}else finish()},reduced?450:650);
 }
+function taskReminderLabel457(t){const r=s.reminders.find(x=>x.taskId===t.id&&!x.sent&&Number.isFinite(Number(x.at)));return r?'Rappel à '+new Date(Number(r.at)).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}
 function dashTask222(parent,t){
- const r=el('div','og-task-inline og-checkable436'),done=t.status==='Terminé',date=t.date?new Date(t.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'',copy=el('div'),title=el('b','',t.title),detail=el('small','',[t.status,date].filter(Boolean).join(' · '));
+ const r=el('div','og-task-inline og-checkable436'),done=t.status==='Terminé',date=t.date?new Date(t.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'',copy=el('div'),title=el('b','',t.title),detail=el('small','',[t.status,date,taskReminderLabel457(t)].filter(Boolean).join(' · '));
  const b=btn(done?'✓':'○',()=>animateTaskCheck435(t,b,r,detail,shouldFadeTask435(r),r.closest('.og-p-task263,.og-home-task432')||r,['Terminée',date].filter(Boolean).join(' · ')));
  b.classList.add('og-task-check436');b.dataset.done=String(done);b.setAttribute('aria-label',(done?'Réouvrir ':'Terminer ')+t.title);title.dataset.done=String(done);copy.append(title);if(detail.textContent)copy.append(detail);r.append(b);const mark=taskProjectMark454(t);if(mark)r.append(mark);r.append(copy);
  if(t.priority&&t.priority!=='Moyenne')r.append(dashChip222(t.priority));parent.append(r)
@@ -231,7 +232,7 @@ function taskList261(){
  if(editing?.k==='tasks'&&!editing.id)formRecord(c,'tasks',null,taskProject432==='__none'?'':taskProject432);
  const result=el('div','og-task-list432');c.append(result);
  const draw=()=>{result.replaceChildren();const groups=new Map(),query=agendaNorm220(taskSearch432);
- const list=data.tasks.filter(t=>{if(t.status==='Archivé')return false;if(taskProject432&&(taskProject432==='__none'?!!t.project:t.project!==taskProject432))return false;if(query&&!agendaNorm220(t.title+' '+(t.notes||'')+' '+projectName(t.project)).includes(query))return false;return taskView261==='all'||(taskView261==='done'?isClosed(t):!isClosed(t)&&(taskView261==='due'?!!t.dailyFocusPinned429||!!(t.date&&t.date<=today):taskView261==='priority'?!!t.homePriority||t.priority==='Haute'||!!(t.date&&t.date<=today):true))}).sort((a,b)=>Number(isClosed(a))-Number(isClosed(b))||urgency273(b)-urgency273(a)||dueSort261(a,b));
+ const list=data.tasks.filter(t=>{if(t.status==='Archivé')return false;if(taskProject432&&(taskProject432==='__none'?!!t.project:t.project!==taskProject432))return false;if(query&&!agendaNorm220(t.title+' '+(t.notes||'')+' '+projectName(t.project)).includes(query))return false;return taskView261==='all'||(taskView261==='done'?isClosed(t):!isClosed(t)&&(taskView261==='due'?!!(t.date&&t.date<=today)||(!t.date&&!!t.dailyFocusPinned429):taskView261==='priority'?!!t.homePriority||t.priority==='Haute'||!!(t.date&&t.date<=today):true))}).sort((a,b)=>Number(isClosed(a))-Number(isClosed(b))||urgency273(b)-urgency273(a)||dueSort261(a,b));
  result.append(el('small','og-count261',list.length+' tâche(s)'));
  for(const t of list){const k=t.project||'';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(t)}
  let first=true;for(const [id,items] of groups){const d=el('details','og-collapse261 og-task-group432');d.open=first||!!query||!!taskProject432||taskView261==='due'||items.some(t=>t.dailyFocusPinned429&&!isClosed(t)||editing?.k==='tasks'&&editing.id===t.id)||groups.size===1;
@@ -239,16 +240,20 @@ function taskList261(){
  if(!list.length)empty(result,'Aucune tâche dans cette vue.')};
  q.oninput=()=>{taskSearch432=q.value;draw()};select.onchange=()=>{taskProject432=select.value;editing=null;draw()};draw()
 }
+let dailyFocusId457='';
 function dashboard222(){
  const hist=dashHistory222(),stats=dashStats222(data.tasks),today=day(),active=projectsSorted261(data.projects.filter(p=>!isClosed(p))),pending=data.tasks.filter(t=>!isClosed(t)).sort((a,b)=>urgency273(b)-urgency273(a)||dueSort261(a,b));
  const greeting=el('div','og-home-heading432');greeting.append(el('h1','','Aujourd’hui'),el('small','',new Date(today+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})));panel.append(greeting);
- const daily=pending.find(t=>t.dailyFocusPinned429)||pending.find(t=>t.date&&t.date<=today)||pending.find(t=>t.homePriority||t.priority==='Haute')||pending[0];
+ const priorityFocus=pending.filter(t=>t.dailyFocusPinned429||(t.date&&t.date<=today)||t.homePriority||t.priority==='Haute'),focusList=priorityFocus.length?priorityFocus:pending;
+ const daily=focusList.find(t=>t.id===dailyFocusId457)||focusList[0];dailyFocusId457=daily?.id||'';
  const focus=card('');focus.classList.add('og-daily432');dashHeading222(focus,'Daily Focus','Toutes les tâches',()=>{taskView261='open';taskProject432='';taskSearch432='';setTab('tasks')});
  if(daily){
   const upper=el('div','og-daily-meta432');upper.append(el('small','',projectName(daily.project)||'Tâche professionnelle'));
-  const urgent=daily.dailyFocusPinned429||daily.date&&daily.date<=today;if(urgent)upper.append(dashChip222('Urgent'));else if(daily.priority==='Haute')upper.append(dashChip222('Haute'));focus.append(upper);
+  const urgent=!!(daily.date&&daily.date<=today)||(!daily.date&&daily.dailyFocusPinned429);if(urgent)upper.append(dashChip222('Urgent'));else if(daily.priority==='Haute')upper.append(dashChip222('Haute'));focus.append(upper);
   dashTask222(focus,daily);
-  const p=data.projects.find(x=>x.id===daily.project);if(p)focus.append(btn('Ouvrir le projet',()=>openProject223(p),'og-focus-open432'));
+  const controls=el('div','og-daily-controls457'),p=data.projects.find(x=>x.id===daily.project);if(p)controls.append(btn('Ouvrir le projet',()=>openProject223(p),'og-focus-open432'));
+   if(focusList.length>1){const move=(restore=false)=>{dailyFocusId457=focusList[(focusList.indexOf(daily)+1)%focusList.length].id;renderOG();if(restore)panel.querySelector('.og-daily-next457')?.focus({preventScroll:true})};const more=btn((focusList.indexOf(daily)+1)+' / '+focusList.length+'  ›',()=>move(true),'og-daily-next457');more.setAttribute('aria-label','Afficher le Daily Focus suivant');controls.append(more);focus.classList.add('og-daily-cycle457');focus.addEventListener('click',e=>{if(!e.target.closest('button,a,input,select,textarea,summary'))move()})}
+   focus.append(controls);
  }else empty(focus,'Aucune tâche à faire.');
  const projects=card('');projects.classList.add('og-home-projects432');dashHeading222(projects,'Projets en cours','Tout voir',()=>{projectFilter='';projectView261='active';setTab('projects')});
  const priority=priorityProject273(active),list=priority?[priority,...active.filter(p=>p!==priority)]:active;
@@ -399,7 +404,7 @@ function pcalState266(p){if(!pcalStates266.has(p.id)){const today=day();pcalStat
 function pcalDateRow266(parent,item,p,allowEdit=false,showTile=true){
  const r=el('div','og-date-row266'),tile=el('div','og-date-tile266'),date=new Date(item.date+'T12:00:00');tile.append(el('b','',String(date.getDate()).padStart(2,'0')),el('small','',date.toLocaleDateString('fr-FR',{month:'short'})));if(showTile)r.append(tile);
  const copy=el('div','og-date-copy266'),done=item.kind==='task'&&isClosed(item.task),past=item.date<day()&&!done;
- copy.append(el('b',done?'og-done':'',item.title),el('small',done?'og-done266':past&&item.kind==='task'?'og-late266':'og-date266',[item.kind==='task'?'Tâche':item.kind==='deadline'?'Échéance':item.type,item.task?.priority==='Haute'?'Priorité haute':'',item.time,item.kind==='reminder'?(item.reminder.sent?'Notification envoyée':Number(item.reminder.at)<Date.now()?'À rattraper':'Notification prévue'):'',done?'Terminée':past&&item.kind==='task'?'En retard':'',date.getFullYear()!==new Date().getFullYear()?String(date.getFullYear()):''].filter(Boolean).join(' · ')));
+ copy.append(el('b',done?'og-done':'',item.title),el('small',done?'og-done266':past&&item.kind==='task'?'og-late266':'og-date266',[item.kind==='task'?'Tâche':item.kind==='deadline'?'Échéance':item.type,item.task?.priority==='Haute'?'Priorité haute':'',item.kind==='task'?taskReminderLabel457(item.task):'',item.time,item.kind==='reminder'?(item.reminder.sent?'Notification envoyée':Number(item.reminder.at)<Date.now()?'À rattraper':'Notification prévue'):'',done?'Terminée':past&&item.kind==='task'?'En retard':'',date.getFullYear()!==new Date().getFullYear()?String(date.getFullYear()):''].filter(Boolean).join(' · ')));
  if(item.notes&&allowEdit)copy.append(el('small','',item.notes));r.append(copy);
  if(allowEdit&&item.kind==='event')r.append(btn('Modifier',()=>{const st=pcalState266(p);st.selected=item.date;st.month=item.date.slice(0,7);st.form=true;st.eventId=item.id;renderOG()}));
  if(allowEdit&&item.kind==='task'){r.classList.add('og-checkable436');const check=btn(done?'✓':'○',()=>animateTaskCheck435(item.task,check,r,copy.querySelector('small'),!r.closest('.og-card')?.querySelector('#projectCalendar267'),r,'Tâche · Terminée'));check.classList.add('og-task-check436');check.setAttribute('aria-label',(done?'Réouvrir ':'Terminer ')+item.title);r.append(check)}parent.append(r)
@@ -652,6 +657,9 @@ const layout432=el('style');layout432.textContent=`
 #ologram .og-daily432 .og-task-inline{border:0;padding:7px 0 11px;gap:9px}
 #ologram .og-daily432 .og-task-inline b{font-size:18px;line-height:1.28;color:#f4f8fc;letter-spacing:-.3px}
 #ologram .og-daily432 .og-task-inline>span.og-chip{display:none}
+ #ologram .og-daily-cycle457{cursor:pointer}
+ #ologram .og-daily-controls457{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ #ologram .og-daily-next457{min-height:40px;padding:8px 12px;color:#c4d5e6;background:transparent;border:1px solid #415366;border-radius:9px;font-size:12px;margin-left:auto}
 #ologram .og-focus-open432{min-height:40px;padding:8px 14px!important;font-weight:650;font-size:13px;background:#dce9f5!important;color:#13263c!important;border-color:#dce9f5!important;border-radius:9px}
 #ologram .og-home-projects432,#ologram .og-home-actions432,#ologram .og-home-upcoming432,#ologram .og-stats432,#ologram .og-page432{padding:14px;background:#101010;border:1px solid #242424;border-radius:16px;margin:12px 0}
 #ologram .og-home-projects432 .og-dash-head,#ologram .og-home-actions432 .og-dash-head,#ologram .og-home-upcoming432 .og-dash-head{margin:0 0 6px}
@@ -728,14 +736,28 @@ function seedChessDeclaration428(){
  data.receivedPackages=[...new Set([...(Array.isArray(previous)?previous:[]),marker])];
  if(!persist())data.receivedPackages=previous;
 }
-/* One-time follow-up call task. No cast identity or confidential records in the public template. */
-function seedChessFranceTravailCall456(){
- const marker='chess-france-travail-call-2026-12-17';
+/* One-time follow-up on the existing declaration task; preserve private local notes. */
+function updateChessFranceTravail457(){
+ const marker='chess-france-travail-call-linked-2026-12-18';
  if(Array.isArray(data.receivedPackages)&&data.receivedPackages.includes(marker))return;
  const p=chessProject271();if(!p)return;
- const task={id:chessId271+'-france-travail-call-20261217',title:'Appeler France Travail',project:p.id,date:'2026-12-17',status:'À faire',priority:'Haute',homePriority:true,focusGroup:'admin',notes:'Faire le point sur le dossier employeur, obtenir les renseignements sur le numéro de recouvrement et le numéro d’objet, puis demander la marche à suivre pour régulariser les cachets.'};
- const existing=data.tasks.find(x=>x.id===task.id||(x.project===p.id&&/\b(appeler|contacter|appel)\b/i.test(x.title||'')&&/france[\s-]*travail/i.test(x.title||'')));
- if(!existing)data.tasks.unshift(task);
+ const title='Déclarer le comédien intermittent auprès de France Travail',id=chessId271+'-declaration-20261216',callId=chessId271+'-france-travail-call-20261217';
+ let task=data.tasks.find(t=>t.project===p.id&&(t.id===id||agendaNorm220(t.title)===agendaNorm220(title)||(/france[\s-]*travail/i.test(t.title||'')&&/d[ée]clar|r[ée]gular/i.test(t.title||'')&&!/\b(appeler|contacter|appel)\b/i.test(t.title||''))));
+ if(!task){task={id,title,project:p.id,status:'À faire'};data.tasks.unshift(task)}
+ const duplicates=data.tasks.filter(t=>t!==task&&t.project===p.id&&(t.id===callId||(t.date==='2026-12-17'&&agendaNorm220(t.title)==='appeler france travail')));
+ const note='Appeler France Travail le vendredi 18 décembre à 10 h : faire le point sur le dossier employeur, le numéro de recouvrement, le numéro d’objet et les démarches de régularisation des cachets.';
+ task.notes=[...new Set([task.notes,...duplicates.map(t=>t.notes),note].filter(Boolean))].join('\n\n');
+ Object.assign(task,{date:'2026-12-18',priority:'Haute',homePriority:true,focusGroup:'admin',dailyFocusPinned429:true});
+ if(isClosed(task))task.status='En cours';
+ p.focusSelected273='admin';
+ const ids=new Set(duplicates.map(t=>t.id));data.tasks=data.tasks.filter(t=>!ids.has(t.id));
+ agendaPersist110();
+ const at=+new Date('2026-12-18T10:00:00+01:00'),body='CHESS — Appeler France Travail : régularisation des cachets',rid='chess-france-travail-call-20261218-10h';
+ let reminder=s.reminders.find(r=>r.id===rid||(!r.sent&&!r.eventDate&&(r.taskId===task.id||ids.has(r.taskId))&&/france[\s-]*travail/i.test(r.body||'')))||s.reminders.find(r=>Number(r.at)===at&&!r.eventDate&&/france[\s-]*travail/i.test(r.body||'')&&/chess|intermittent|cachets/i.test(r.body||''));
+ if(!reminder){reminder={id:rid,body,at,sent:false,scope:'ologram',taskId:task.id};s.reminders.push(reminder)}
+ else if(!reminder.sent){Object.assign(reminder,{body,at,scope:'ologram',taskId:task.id})}
+ p.reminderIds=[...new Set([...(Array.isArray(p.reminderIds)?p.reminderIds:[]),reminder.id])];
+ save();reminderList();extras();
  const previous=data.receivedPackages;
  data.receivedPackages=[...new Set([...(Array.isArray(previous)?previous:[]),marker])];
  if(!persist())data.receivedPackages=previous;
@@ -774,6 +796,20 @@ function seedBelly304(){
  save();reminderList();extras();
  data.receivedPackages=[...new Set([...(Array.isArray(data.receivedPackages)?data.receivedPackages:[]),marker])];
  persist();
+}
+
+/* Record delivery of the VFX version and keep client feedback as an open action. */
+function updateBellyFeedback457(){
+ const marker='belly-vfx-delivered-2026-12-17';
+ if(Array.isArray(data.receivedPackages)&&data.receivedPackages.includes(marker))return;
+ const p=data.projects.find(x=>x.id==='belly-2026'||/^belly(?:\s|$|[-—–])/i.test(String(x.title||'').trim()));if(!p)return;
+ const done=data.tasks.find(t=>t.project===p.id&&(t.id==='belly-2026-vfx'||agendaNorm220(t.title)==='realiser les effets speciaux / vfx'));
+ if(done){done.status='Terminé';done.notes=[...new Set([done.notes,'Version avec les effets spéciaux envoyée le 17 décembre.'].filter(Boolean))].join('\n');done.homePriority=false}
+ const task={id:'belly-2026-vfx-feedback',title:'Attendre le retour sur la version VFX envoyée',project:p.id,date:'',status:'En cours',priority:'Moyenne',homePriority:false,notes:'Version envoyée : attendre les retours avant les éventuelles corrections.'};
+ if(!data.tasks.some(t=>t.id===task.id||(t.project===p.id&&agendaNorm220(t.title)===agendaNorm220(task.title))))data.tasks.push(task);
+ const previous=data.receivedPackages;
+ data.receivedPackages=[...new Set([...(Array.isArray(previous)?previous:[]),marker])];
+ if(!persist())data.receivedPackages=previous;
 }
 
 /* Private debt register: the public source contains no creditor names or amounts. */
@@ -869,5 +905,5 @@ const checkStyle435=el('style');checkStyle435.textContent=`
 @keyframes og-check-pop435{0%{transform:scale(.92)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#ologram button.og-check-confirm435{animation:none}#ologram .og-task-fade435{transform:none;transition:none!important}}
 `;document.head.append(checkStyle435);
-const observer=new MutationObserver(()=>{if(!root.hidden){agendaPersist110();renderOG()}});observer.observe(root,{attributes:true,attributeFilter:['hidden']});window.addEventListener('storage',e=>{if(e.key===key){try{const next=JSON.parse(e.newValue);if(next&&kinds.every(k=>Array.isArray(next[k])))data=next}catch{}if(!root.hidden)renderOG()}});document.getElementById('eventForm').addEventListener('submit',()=>{if(!root.hidden&&tab==='agenda')queueMicrotask(()=>{selected=calendarSelected96;cursor=new Date(selected+'T12:00:00');renderOG()})});window.addEventListener('hashchange',()=>{readPrivateLink(location.href,true);privateBudgetLink273();debtHash427()});if(!data.projects.length||!data.tasks.length)restoreProjects262();seedNovy262();seedChess271();seedChessDeclaration428();pinChessDeclaration429();seedChessFranceTravailCall456();seedBelly304();renderOG();if(location.hash.includes('ogBudget='))setTimeout(privateBudgetLink273,0);if(location.hash.includes('ogImport='))setTimeout(()=>readPrivateLink(location.href,true),0);if(location.hash.includes('ogDebts='))setTimeout(debtHash427,0);
+const observer=new MutationObserver(()=>{if(!root.hidden){agendaPersist110();renderOG()}});observer.observe(root,{attributes:true,attributeFilter:['hidden']});window.addEventListener('storage',e=>{if(e.key===key){try{const next=JSON.parse(e.newValue);if(next&&kinds.every(k=>Array.isArray(next[k])))data=next}catch{}if(!root.hidden)renderOG()}});document.getElementById('eventForm').addEventListener('submit',()=>{if(!root.hidden&&tab==='agenda')queueMicrotask(()=>{selected=calendarSelected96;cursor=new Date(selected+'T12:00:00');renderOG()})});window.addEventListener('hashchange',()=>{readPrivateLink(location.href,true);privateBudgetLink273();debtHash427()});if(!data.projects.length||!data.tasks.length)restoreProjects262();seedNovy262();seedChess271();seedChessDeclaration428();pinChessDeclaration429();updateChessFranceTravail457();seedBelly304();updateBellyFeedback457();renderOG();if(location.hash.includes('ogBudget='))setTimeout(privateBudgetLink273,0);if(location.hash.includes('ogImport='))setTimeout(()=>readPrivateLink(location.href,true),0);if(location.hash.includes('ogDebts='))setTimeout(debtHash427,0);
 })();
