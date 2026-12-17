@@ -728,6 +728,18 @@ function seedChessDeclaration428(){
  data.receivedPackages=[...new Set([...(Array.isArray(previous)?previous:[]),marker])];
  if(!persist())data.receivedPackages=previous;
 }
+/* One-time follow-up call task. No cast identity or confidential records in the public template. */
+function seedChessFranceTravailCall456(){
+ const marker='chess-france-travail-call-2026-12-17';
+ if(Array.isArray(data.receivedPackages)&&data.receivedPackages.includes(marker))return;
+ const p=chessProject271();if(!p)return;
+ const task={id:chessId271+'-france-travail-call-20261217',title:'Appeler France Travail',project:p.id,date:'2026-12-17',status:'À faire',priority:'Haute',homePriority:true,focusGroup:'admin',notes:'Faire le point sur le dossier employeur, obtenir les renseignements sur le numéro de recouvrement et le numéro d’objet, puis demander la marche à suivre pour régulariser les cachets.'};
+ const existing=data.tasks.find(x=>x.id===task.id||(x.project===p.id&&/\b(appeler|contacter|appel)\b/i.test(x.title||'')&&/france[\s-]*travail/i.test(x.title||'')));
+ if(!existing)data.tasks.unshift(task);
+ const previous=data.receivedPackages;
+ data.receivedPackages=[...new Set([...(Array.isArray(previous)?previous:[]),marker])];
+ if(!persist())data.receivedPackages=previous;
+}
 /* Daily focus request: promote the existing task, without adding a second copy. */
 function pinChessDeclaration429(){
  const marker='chess-administrative-daily-focus-2026-12-16';
@@ -857,5 +869,5 @@ const checkStyle435=el('style');checkStyle435.textContent=`
 @keyframes og-check-pop435{0%{transform:scale(.92)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#ologram button.og-check-confirm435{animation:none}#ologram .og-task-fade435{transform:none;transition:none!important}}
 `;document.head.append(checkStyle435);
-const observer=new MutationObserver(()=>{if(!root.hidden){agendaPersist110();renderOG()}});observer.observe(root,{attributes:true,attributeFilter:['hidden']});window.addEventListener('storage',e=>{if(e.key===key){try{const next=JSON.parse(e.newValue);if(next&&kinds.every(k=>Array.isArray(next[k])))data=next}catch{}if(!root.hidden)renderOG()}});document.getElementById('eventForm').addEventListener('submit',()=>{if(!root.hidden&&tab==='agenda')queueMicrotask(()=>{selected=calendarSelected96;cursor=new Date(selected+'T12:00:00');renderOG()})});window.addEventListener('hashchange',()=>{readPrivateLink(location.href,true);privateBudgetLink273();debtHash427()});if(!data.projects.length||!data.tasks.length)restoreProjects262();seedNovy262();seedChess271();seedChessDeclaration428();pinChessDeclaration429();seedBelly304();renderOG();if(location.hash.includes('ogBudget='))setTimeout(privateBudgetLink273,0);if(location.hash.includes('ogImport='))setTimeout(()=>readPrivateLink(location.href,true),0);if(location.hash.includes('ogDebts='))setTimeout(debtHash427,0);
+const observer=new MutationObserver(()=>{if(!root.hidden){agendaPersist110();renderOG()}});observer.observe(root,{attributes:true,attributeFilter:['hidden']});window.addEventListener('storage',e=>{if(e.key===key){try{const next=JSON.parse(e.newValue);if(next&&kinds.every(k=>Array.isArray(next[k])))data=next}catch{}if(!root.hidden)renderOG()}});document.getElementById('eventForm').addEventListener('submit',()=>{if(!root.hidden&&tab==='agenda')queueMicrotask(()=>{selected=calendarSelected96;cursor=new Date(selected+'T12:00:00');renderOG()})});window.addEventListener('hashchange',()=>{readPrivateLink(location.href,true);privateBudgetLink273();debtHash427()});if(!data.projects.length||!data.tasks.length)restoreProjects262();seedNovy262();seedChess271();seedChessDeclaration428();pinChessDeclaration429();seedChessFranceTravailCall456();seedBelly304();renderOG();if(location.hash.includes('ogBudget='))setTimeout(privateBudgetLink273,0);if(location.hash.includes('ogImport='))setTimeout(()=>readPrivateLink(location.href,true),0);if(location.hash.includes('ogDebts='))setTimeout(debtHash427,0);
 })();
