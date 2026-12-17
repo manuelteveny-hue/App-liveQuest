@@ -57,6 +57,20 @@ const metric=(name,value,id='')=>`<div class="rq-metric"><small>${name}</small><
 const section=(title,body)=>`<section class="rq-card"><h3>${title}</h3>${body}</section>`;
 const subTabs=[['overview','Suivi'],['health','Santé'],['journal','Journal'],['sos','SOS envie'],['settings','Réglages']];
 const style=document.createElement('style');style.textContent=`
+
+#rqHomeWidget{display:block;width:100%;margin:12px 0;padding:15px 16px;text-align:left;background:linear-gradient(130deg,#172e35,#111d30 78%);border:1px solid #536c5a;border-radius:20px;box-shadow:none;color:#f4f7fc;min-width:0;font:inherit;cursor:pointer}
+#rqHomeWidget:active{opacity:.82}#rqHomeWidget:focus-visible{outline:2px solid #9fee66;outline-offset:3px}
+#rqHomeWidget .rq-home-head{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+#rqHomeWidget .rq-home-icon{background:#9fee6620;color:#9fee66;width:35px;height:35px;border-radius:11px;display:grid;place-items:center;flex:none;font-size:20px;font-weight:700}
+#rqHomeWidget .rq-home-title{flex:1;min-width:0;display:block}
+#rqHomeWidget .rq-home-title b{display:block;font-size:18px;line-height:1.15;letter-spacing:-.4px}#rqHomeWidget small{display:block;color:#aabbd2;font-size:11px;line-height:1.3}
+#rqHomeWidget .rq-home-title small{margin-top:3px}#rqHomeWidget .rq-home-arrow{font-size:27px;color:#c2d3e4;line-height:1}
+#rqHomeWidget .rq-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#rqHomeWidget .rq-home-stat{display:block;background:#ffffff0b;border:1px solid #ffffff0f;border-radius:11px;padding:9px 10px;overflow:hidden;min-width:0}
+#rqHomeWidget .rq-home-stat b{display:block;font-size:clamp(12px,3.8vw,16px);line-height:1.2;font-variant-numeric:tabular-nums;margin-top:3px;font-weight:750;color:#9fee66;overflow-wrap:anywhere}
+#rqHomeWidget .rq-home-stat[data-rq-home-kind="tabac"] b{color:#54d9ff}
+#rqHomeWidget .rq-home-foot{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:10px;font-size:12px;color:#aabbd2}
+#rqHomeWidget .rq-home-foot b{color:#f4f7fc;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
 #renouveau{--rq-accent:#9fee66;--rq-bg:#0d192d;--rq-line:#26394f;--rq-muted:#aabbd2;color:#f5f8ff;margin:15px 0 24px;font-size:14px;min-width:0}
 #renouveau *{box-sizing:border-box}#renouveau h2,#renouveau h3,#renouveau p{margin:0}#renouveau h2{font-size:30px;letter-spacing:-1.4px}#renouveau h3{font-size:17px;letter-spacing:-.3px}#renouveau p{line-height:1.55}#renouveau small{color:var(--rq-muted);font-size:12px;line-height:1.5}#renouveau a{color:#8ae5ff;text-decoration:underline}#renouveau button{font-size:13px;font-weight:650;min-height:44px;border-radius:12px;cursor:pointer;background:#22334c;color:#f4f8ff;border:1px solid #354760;padding:10px 12px;white-space:normal;line-height:1.2}
 #renouveau button:focus-visible,#renouveau input:focus-visible,#renouveau select:focus-visible,#renouveau textarea:focus-visible{outline:2px solid var(--rq-accent);outline-offset:2px}#renouveau .rq-primary{background:var(--rq-accent);color:#07141a;border-color:transparent}#renouveau .rq-wide{width:100%}#renouveau .rq-subtle{background:transparent}#renouveau .rq-danger{color:#ffb6bf;background:#2c1e30;border-color:#654454}
@@ -71,6 +85,25 @@ const style=document.createElement('style');style.textContent=`
 #renouveau .rq-quote{font-size:19px;font-weight:650;line-height:1.35;letter-spacing:-.4px;margin:8px 0 15px}
 @media(max-width:350px){#renouveau .rq-tabs button{font-size:10px}#renouveau .rq-card{padding:13px}#renouveau .rq-metric{padding:9px}#renouveau .rq-metric b{font-size:17px}}
 `;document.head.append(style);
+
+const homeWidget=document.getElementById('rqHomeWidget');
+function updateHomeWidget(now=Date.now()){
+ if(!homeWidget||document.getElementById('homeView')?.hidden)return;
+ const setHome=(id,value)=>{const el=document.getElementById(id);if(el&&el.textContent!==value)el.textContent=value};
+ for(const [kind,id] of [['cannabis','rqHomeCannabis'],['tabac','rqHomeTabac']]){
+  const st=stats(state.tracks[kind],now);
+  setHome(id,st.active?duration(st.streak):'À démarrer');
+ }
+ const total=getTotal(now);
+ setHome('rqHomeSaved',total==null?'À renseigner':euro(total));
+}
+if(homeWidget){
+ homeWidget.addEventListener('click',()=>{if(typeof view==='function'){view('renouveau');window.scrollTo({top:0,behavior:'auto'})}});
+ const home=document.getElementById('homeView');
+ if(home)new MutationObserver(()=>{if(!home.hidden)updateHomeWidget()}).observe(home,{attributes:true,attributeFilter:['hidden']});
+ updateHomeWidget();
+}
+
 function intro(t){const k=kinds[state.selected];return `<section class="rq-card rq-hero"><div class="rq-eyebrow">Point de départ</div><div class="rq-big">Jour 0</div><p>Quand tu es prêt, lance ton compteur ${k.name.toLowerCase()}. Tu peux choisir l’heure de ta dernière consommation, puis entrer tes anciennes habitudes.</p><div class="rq-actionrow">${button("Démarrer maintenant","start","rq-primary")}${button("Choisir la date","settings")}</div></section>`}
 function overview(){
  const t=track(), st=stats(t), now=Date.now(), k=kinds[state.selected], nextIndex=milestones.findIndex(m=>m*DAY>st.streak), next=nextIndex<0?365:milestones[nextIndex], j=entry(), total=getTotal(now), target=state.target;
@@ -107,6 +140,7 @@ function render(){
 }
 function timerText(){const s=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
 function tick(){
+ updateHomeWidget();
  if(timerEnd&&Date.now()>=timerEnd){timerEnd=0;timerFinished=true;if(!root.hidden&&tab==='sos'){const e=root.querySelector('#rq-timerstatus');if(e)e.textContent='Pause terminée. Comment te sens-tu ?'}}
  if(root.hidden)return;
  const set=(id,v)=>{const e=root.querySelector('#'+id);if(e)e.textContent=v};
@@ -149,7 +183,7 @@ root.addEventListener('submit',e=>{
  save();render();
 });
 new MutationObserver(()=>{if(!root.hidden){tab='overview';flash='';render();}}).observe(root,{attributes:true,attributeFilter:['hidden']});
-window.addEventListener('storage',e=>{if(e.key===KEY){try{state=normalize(JSON.parse(e.newValue||'null'));render()}catch{}}});
+window.addEventListener('storage',e=>{if(e.key===KEY){try{state=normalize(JSON.parse(e.newValue||'null'));updateHomeWidget();render()}catch{}}});
 setInterval(tick,1000);
 if(location.hash==='#renouveau'&&typeof view==='function')view('renouveau');
 window.addEventListener('hashchange',()=>{if(location.hash==='#renouveau'&&typeof view==='function')view('renouveau')});

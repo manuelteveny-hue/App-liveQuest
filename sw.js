@@ -1,6 +1,6 @@
 // LiveQuest V464 — resilient cache and audio range requests.
-const CACHE='livequest-mobile-465-renouveau';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./renouveau.js?v=465'];
+const CACHE='livequest-mobile-466-renouveau-home';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./renouveau.js?v=466'];
 const ASSETS=[
  './fishing-art.js',
  './fishing-cruise-ship-455.svg',
