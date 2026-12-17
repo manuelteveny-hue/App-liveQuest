@@ -232,15 +232,15 @@ function activate(id,arrive,celebration){
   const theoOrigin=lastTheo||key(0,244,264,true,'idle',1),wifeOrigin=lastWife||key(0,250,264,true,'idle',1);
   // First follow the existing stair and door paths, so the current routine never teleports.
   const approach=(origin,target)=>nightPath364(origin,target).map(p=>({...p,t:p.t*.63}));
-  const a=approach(theoOrigin,244),b=approach(wifeOrigin,250);
+  const a=approach(theoOrigin,232),b=approach(wifeOrigin,250);
   const packAt=Math.max(a.at(-1).t,b.at(-1).t)+.65;
   const walkOut=(track,stagger,person)=>{
    const last=track.at(-1),start=packAt+stagger;
    const exitY=264;
    return [...track,key(start,last.x,exitY,true,'walk',1),key(start+.85,333,exitY,true,'walk',1),key(start+1.05,333,exitY,false,'walk',1),key(start+1.4,380,exitY,false,'walk',1),key(start+3.45,590,exitY,false,'walk',1),key(start+4.0,651,exitY,false,'walk',1),key(start+4.3,654,exitY,false,'hidden',1)];
   };
-  const tracks={theo:walkOut(a,0,'theo'),wife:walkOut(b,.38,'wife')};
-  cruiseDeparture441={now:performance.now(),tracks,packAt,boardAt:tracks.wife.at(-1).t,end:tracks.wife.at(-1).t+1.65,done,completed:false};
+  const tracks={theo:walkOut(a,.85,'theo'),wife:walkOut(b,0,'wife')};
+  cruiseDeparture441={now:performance.now(),tracks,packAt,boardAt:Math.max(tracks.theo.at(-1).t,tracks.wife.at(-1).t),end:Math.max(tracks.theo.at(-1).t,tracks.wife.at(-1).t)+1.65,done,completed:false};
   manual432=null;skipArrival432=true;nightMode=null;return true;
  }
  cruiseDepartureHandler441=startCruiseDeparture441;
@@ -365,6 +365,7 @@ const start=performance.now();let lastPaint397=-Infinity;
     drawBoat(13.8);
     const pTheo=sample(d.tracks.theo,age),pWife=sample(d.tracks.wife,age);
     drawActor(t,'theo',pTheo,age);drawActor(w,'wife',pWife,age);
+    if(age>=d.packAt&&w.parentNode===t.parentNode&&w.parentNode&&w.parentNode.lastElementChild!==w)w.parentNode.appendChild(w);
     if(age>=d.packAt){drawTripBag441(tripTheo441,'theo',pTheo,age);drawTripBag441(tripWife441,'wife',pWife,age)}
    }else{
     show(t,false);show(w,false);
@@ -445,3 +446,4 @@ window.houseWife353=(bg,arrive=false)=>{
  '<defs><radialGradient id="homeDoorPool365"><stop stop-color="#ffe4ae" stop-opacity=".47"/><stop offset=".48" stop-color="#ffd395" stop-opacity=".21"/><stop offset="1" stop-color="#ffbb6c" stop-opacity="0"/></radialGradient><radialGradient id="homeDoorAir365"><stop stop-color="#ffe8b7" stop-opacity=".15"/><stop offset="1" stop-color="#ffbc6b" stop-opacity="0"/></radialGradient></defs><g data-door-glow365 opacity="0" pointer-events="none"><path d="M309 254L361 254L403 277L284 277Z" fill="url(#homeDoorPool365)"/><ellipse cx="342" cy="228" rx="24" ry="36" fill="url(#homeDoorAir365)"/></g><g data-outdoor358>'+actor('wife')+actor('theo')+pair('outside')+'</g>'+bgImage(bg,'houseRail358')+skipFx360+gardenFx360+'<g data-ground360></g><g data-hearts364 display="none" pointer-events="none" fill="#eb8891" stroke="#b95062" stroke-width=".65"><path d="M0 5C-3 2-9-2-9-6C-9-12-3-13 0-8C3-13 9-12 9-6C9-2 3 2 0 5Z"/><path transform="translate(13 -9) scale(.52)" fill="#ffd2cb" d="M0 5C-3 2-9-2-9-6C-9-12-3-13 0-8C3-13 9-12 9-6C9-2 3 2 0 5Z"/></g></g>';
 };
 })();
+

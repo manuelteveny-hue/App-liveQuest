@@ -208,7 +208,6 @@
       boardingElapsed448=0;boardingFrame448=0;
       body.hidden=!!cut;
       const header=el('header','','questHeader285 cruiseHead437'),titles=el('div','','cruiseTitles444');
-      const logo=el('canvas','','cruiseLogo444');logo.width=106;logo.height=80;logo.setAttribute('aria-hidden','true');drawCruiseLogo444(logo);header.append(logo);
       titles.append(el('small',preview?'APERÇU · CROISIÈRE TEST':'CARNET D’AVENTURES · LE GRAND HORIZON'),el('h2',title));titles.lastChild.id='cruiseTitle437';titles.lastChild.tabIndex=-1;
       header.append(titles,el('span','Jour '+current.day+' / 3','cruiseDay437'));
       if(preview)header.append(button('Quitter le test',()=>{close();onTestExit?.()},'cruiseSmall437'));
@@ -224,7 +223,7 @@
       segments.setAttribute('aria-label','Jour '+current.day+' sur 3');
       for(let d=1;d<=3;d++){const segment=el('span');segment.dataset.state=d<current.day?'done':d===current.day?'current':'pending';segments.append(segment)}
       overview.append(route,segments);detail.append(overview);
-      const artwork=el('div','','questTravel285 cruiseArt437');canvas=el('canvas');canvas.width=480;canvas.height=240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
+      const artwork=el('div','','questTravel285 cruiseArt437');if(scene==='cabin')artwork.className+=' cruiseCabin452';canvas=el('canvas');canvas.width=480;canvas.height=240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
       detail.append(dialogue(cut?cut[1]:loc.speaker,cut?cut[2]:loc.line,true));
       if(!cut)detail.append(el('p',loc.desc,'cruisePlaceCopy451'));
       if(cut&&stage==='boarding'){
@@ -237,6 +236,9 @@
         if(loc.games)for(const id of loc.games)actions.append(button(games[id].name+(current.wins.includes(id)?' ✓':''),()=>startGame(id)));
         if(loc.memory){const saved=current.memories.includes(loc.memory),memory=button(saved?'Souvenir conservé ✓':'Garder un souvenir · '+loc.memory,()=>collect(loc.memory));memory.disabled=saved;actions.append(memory)}
         if(loc.extra&&!current.memories.includes(loc.extra))actions.append(button('Prendre · '+loc.extra,()=>collect(loc.extra)));
+        // The scene frame shows at most two contextual actions. Other controls live below the ship.
+        const extraActions=el('div','','cruiseActions437 cruiseUpperActions444');
+        if(aboard)for(const action of Array.from(actions.children).slice(2))extraActions.append(action);
         if(actions.children.length)detail.append(actions);
         if(!aboard){
           const nav=el('nav','','cruisePlaces437 cruisePlaces451');nav.setAttribute('aria-label','Lieux de l’île');
@@ -249,8 +251,17 @@
         if(aboard&&scene!=='cabin')nav.append(button('Retour à la cabine',()=>visit('cabin'),'questBack286'));
         if(!aboard&&scene!=='village')nav.append(button('Retour au village',()=>visit('village'),'questBack286'));
         nav.append(button(next,()=>{step();if(view)frame.scrollIntoView({block:'start',behavior:'instant'})},'questNext285 cruisePrimary437'));
-        footer.append(el('small','Souvenirs '+current.memories.length+' · Activités '+current.wins.length+'/9'+(current.eco?' · Île protégée ✓':'')),nav);detail.append(footer);
-        if(aboard)renderShipMap(layout);
+        footer.append(el('small','Souvenirs '+current.memories.length+' · Activités '+current.wins.length+'/9'+(current.eco?' · Île protégée ✓':'')),nav);
+        if(aboard){
+          renderShipMap(layout);
+          const lower=el('section','','cruiseStoryFrame449 cruiseExpedition451 cruiseLower452');
+          lower.append(el('h3','À bord du Grand Horizon'),el('p','Choisir un lieu à explorer','cruisePlaceCopy451'));
+          if(extraActions.children.length)lower.append(extraActions);
+          const destinations=el('nav','','cruisePlaces437 cruisePlaces451');
+          destinations.setAttribute('aria-label','Tous les lieux à bord');
+          for(const [id,p] of Object.entries(ship)){const b=button(p.name,()=>visit(id),id===scene?'selected':'');b.setAttribute('aria-pressed',String(id===scene));destinations.append(b)}
+          lower.append(destinations,footer);layout.append(lower);
+        }else detail.append(footer);
         if(scene==='waste')renderEco();
         body.hidden=scene!=='waste';
       }
@@ -300,7 +311,7 @@
       if(def.kind==='targets')game.cells=Array.from({length:12},(_,i)=>i).sort(()=>Math.random()-.5).map((_,i)=>({good:i<6,hit:false})).sort(()=>Math.random()-.5);
       if(def.kind==='sequence'){game.seq=Array.from({length:3},()=>Math.floor(Math.random()*4));game.reveal=true}
       if(def.kind==='poker'){game.deck=Array.from({length:52},(_,i)=>i);for(let i=game.deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[game.deck[i],game.deck[j]]=[game.deck[j],game.deck[i]]}game.cards=game.deck.splice(0,5);game.selected=[]}
-      render();
+      render();body.scrollIntoView({block:'start',behavior:'smooth'});
     }
     function win(message,success=true){
       if(!game)return;
@@ -357,10 +368,23 @@
     c.save();c.translate(Math.round(x),Math.round(y+bob));c.scale(person==='wife'?-direction:direction,1);
     c.imageSmoothingEnabled=false;c.drawImage(entry.image,-w/2,-height,w,height);c.restore();
   }
+  let liner452=null;
+  if(typeof global.Image==='function'){liner452=new global.Image();liner452.onload=()=>{spriteRevision442++};liner452.src='./fishing-cruise-liner-452.svg'}
   // Pixel-art travel vignettes, intentionally self-contained and offline.
   function draw(canvas,scene,time,s){
     const c=canvas.getContext('2d');if(!c)return;
     const t=time/1000,night=scene==='stars',sunset=scene==='returnPort';
+    if(scene==='cabin'){
+      c.clearRect(0,0,480,240);
+      // Walk on the clear foreground parquet, independently, never over the bed or balcony furniture.
+      const speed=t*.53,phase=2.1;
+      const tx=271+29*Math.sin(speed),ty=214+4*Math.sin(speed*.83);
+      const wx=353+28*Math.sin(speed+phase),wy=202+5*Math.sin(speed*.84+phase);
+      const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const people=[['theo',tx,ty,43,Math.cos(speed)>=0?1:-1],['wife',wx,wy,42,Math.cos(speed+phase)>=0?1:-1]].sort((a,b)=>a[2]-b[2]);
+      for(const [who,x,y,h,dir] of people)drawHouseCharacter442(c,who,x,y,h,!reduced,t,dir);
+      return;
+    }
     const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
     const P=(points,col)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=col;c.fill()};
     const C=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
@@ -372,31 +396,14 @@
     const person=(x,y,col,scale=1,walk=false)=>{c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);const k=walk?Math.floor(Math.sin(t*5)*2):0;R(-3,-8,3,8+k,'#263b4a');R(2,-8,3,8-k,'#263b4a');R(-4,-1,4,2,'#302b2a');R(2,-1,4,2,'#302b2a');R(-5,-19,10,12,col);R(-7,-17,2,9,col);R(5,-16,2,9,col);R(-4,-27,8,7,'#e7b08c');R(-5,-28,10,3,'#5c3a2f');c.restore()};
     const hero=(x,y,scale=1,walk=false,dir=1)=>drawHouseCharacter442(c,'theo',x,y,30*scale,walk,t,dir);
     const wife=(x,y,scale=1,walk=false,dir=1)=>drawHouseCharacter442(c,'wife',x,y,29.4*scale,walk,t,dir);
-    const couple=(x,y,scale=1,walk=false,bags=false)=>{const xx=x+22*scale;hero(x,y,scale,walk);wife(xx,y,scale,walk);
+    const couple=(x,y,scale=1,walk=false,bags=false)=>{const xx=x+(bags?38:22)*scale;hero(x,y,scale,walk);wife(xx,y,scale,walk);
       if(bags){for(const [bx,col] of [[x-12*scale,'#906344'],[xx+10*scale,'#7a6268']]){R(bx-2,y-14*scale,5,4,'#513f32');R(bx-5,y-11*scale,11*scale,10*scale,'#513f32');R(bx-4,y-10*scale,9*scale,8*scale,col);R(bx+1,y-10*scale,1,8*scale,'#c7a984')}}};
     const palm=(x,y,h)=>{P([[x-2,y],[x+3,y],[x+9,y-h],[x+5,y-h]],'#8b674b');for(let i=0;i<5;i++){const a=-Math.PI*.95+i*Math.PI*.42;P([[x+7,y-h],[x+7+Math.cos(a)*h*.55,y-h+Math.sin(a)*h*.45],[x+7+Math.cos(a+.22)*h*.7,y-h+Math.sin(a+.22)*h*.55]],'#426f59')}};
     const islandShape=(x,y,scale=1)=>{c.save();c.translate(x,y);c.scale(scale,scale);P([[-150,15],[-115,-12],[-82,-9],[-52,-50],[-40,-62],[-15,-57],[13,-80],[32,-62],[59,-33],[81,-30],[108,-5],[145,15]],'#628c7b');P([[-130,15],[-92,-5],[-53,9],[-18,-38],[13,-72],[32,-49],[54,-20],[100,-2],[140,15]],'#8eb18b');P([[-152,15],[-96,7],[-55,15],[0,9],[58,1],[110,7],[146,15],[125,22],[-110,23]],'#ebce93');for(let i=0;i<12;i++){let a=-98+i*17;palm(a,16,16+i%4*3)}c.restore()};
-    const ship=(x,y,scale=1)=>{c.save();c.translate(x,y);c.scale(scale,scale);P([[0,0],[330,0],[305,33],[36,33]],'#335268');P([[4,0],[330,0],[317,14],[18,14]],'#e5e6db');R(30,-96,252,95,'#e7e6d9');R(48,-114,207,18,'#f3edda');R(86,-134,135,20,'#f3edda');R(135,-157,36,23,'#507e91');R(137,-161,33,7,'#c87362');R(32,-12,250,6,'#35566b');for(let j=0;j<5;j++){R(34,-91+j*16,244,2,'#b3c2c0');for(let i=0;i<22;i++)R(38+i*10,-87+j*16,6,6,j%2?'#47758c':'#7199a6')}R(47,-107,208,3,'#718e9b');for(let i=0;i<13;i++)R(57+i*14,-103,9,5,'#47758c');R(90,-127,116,11,'#40697f');R(263,-111,2,22,'#647f87');R(264,-111,17,9,'#b86655');R(41,18,259,3,'#5d7983');c.restore()};
+    const ship=(x,y,scale=1)=>{if(!liner452?.complete||!liner452.naturalWidth)return;const w=330*scale,h=w*160/600;c.save();c.imageSmoothingEnabled=true;c.drawImage(liner452,x,y-h*144/160,w,h);c.restore()};
     const deck=()=>{R(0,153,480,87,'#d7c6a9');for(let x=0;x<480;x+=20)R(x,155,1,85,'#baa98b');R(0,139,480,4,'#e4e6d9');R(0,151,480,3,'#f3ead4');for(let x=0;x<480;x+=46)R(x,139,3,17,'#e9e6d8')};
-    if(scene==='port'||scene==='returnPort'||scene==='boarding'){ship(scene==='boarding'?19:56,154,scene==='boarding'?1.41:1.16);R(0,190,480,50,'#968674');R(0,186,480,5,'#c6b7a0');for(let x=0;x<480;x+=45){R(x,190,3,50,'#7c7568');R(x+15,179,6,15,'#59636a')}if(scene==='boarding'){P([[204,186],[251,135],[275,135],[224,186]],'#9aaeb0');for(let i=0;i<7;i++)R(210+i*7,180-i*7,22,2,'#e7e7d8');const passenger=(who,delay,col)=>{const a=Math.max(0,t-delay);if(a>=3.65)return;let x,y;if(a<1.25){x=139+60*a;y=204-12*a}else{const u=Math.min(1,(a-1.25)/2.4);x=214+49*u;y=186-51*u}const size=1.28-.25*Math.max(0,Math.min(1,(a-1.25)/2.4));(who==='hero'?hero:wife)(x,y,size,true);R(x-13,y-12,9,10,col);R(x-10,y-15,4,3,'#493b34')};passenger('hero',0,'#906344');passenger('wife',.68,'#7a6268')}else couple(56+Math.floor(t%5*5),216,1.35,true,true);return}
+    if(scene==='port'||scene==='returnPort'||scene==='boarding'){ship(scene==='boarding'?5:15,154,scene==='boarding'?1.42:1.36);R(0,190,480,50,'#968674');R(0,186,480,5,'#c6b7a0');for(let x=0;x<480;x+=45){R(x,190,3,50,'#7c7568');R(x+15,179,6,15,'#59636a')}if(scene==='boarding'){P([[204,186],[251,135],[275,135],[224,186]],'#9aaeb0');for(let i=0;i<7;i++)R(210+i*7,180-i*7,22,2,'#e7e7d8');const passenger=(who,delay,col)=>{const a=Math.max(0,t-delay);if(a>=3.65)return;let x,y;if(a<1.25){x=139+60*a;y=204-12*a}else{const u=Math.min(1,(a-1.25)/2.4);x=214+49*u;y=186-51*u}const size=1.28-.25*Math.max(0,Math.min(1,(a-1.25)/2.4));(who==='hero'?hero:wife)(x,y,size,true);R(x-13,y-12,9,10,col);R(x-10,y-15,4,3,'#493b34')};passenger('hero',.80,'#906344');passenger('wife',0,'#7a6268')}else couple(56+Math.floor(t%5*5),216,1.35,true,true);return}
     if(scene==='approach'){islandShape(302,130,1.15);ship(-23+Math.floor(Math.sin(t*.3)*7),194,.64);return}
-    if(scene==='cabin'){
-      // Modern suite, double bed, balcony and jacuzzi. Use the same house couple.
-      const E=(x,y,rx,ry,col)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=col;c.fill()};
-      R(0,0,229,178,'#dcd6c8');R(229,0,251,12,'#e9e9df');
-      R(238,12,231,97,sky[1]);R(238,109,231,54,sea[0]);
-      for(let i=0;i<35;i++)R(240+(i*59+Math.floor(t*4))%220,113+(i*17)%47,4+i%9,1,sea[2]);
-      R(238,127,231,4,'#e6eeee');R(238,152,231,3,'#e6eeee');for(let x=243;x<469;x+=45)R(x,127,3,28,'#b8d2d4');
-      R(232,12,5,158,'#91a7ad');R(349,12,6,154,'#cadbdc');R(470,12,10,156,'#e5e5db');
-      R(0,173,480,67,'#c2af92');for(let y=177;y<240;y+=13)R(0,y,480,1,'#af9f87');
-      R(31,83,166,65,'#af9b80');R(34,87,160,20,'#bdb09d');P([[43,109],[178,109],[210,182],[14,182]],'#f3f0e5');R(14,178,196,26,'#9b8e7a');
-      P([[43,113],[178,113],[209,178],[17,178]],'#fffdf4');P([[32,145],[192,145],[207,177],[18,177]],'#83aebe');P([[32,148],[192,148],[203,167],[22,167]],'#b6d6d9');
-      R(47,118,55,18,'#fafbf5');R(119,118,55,18,'#fafbf5');R(50,134,49,2,'#dce2dc');R(122,134,48,2,'#dce2dc');
-      R(3,139,22,35,'#9d876e');R(10,110,4,25,'#b8a382');P([[4,107],[20,107],[17,95],[7,95]],'#e8dfb4');
-      E(407,187,64,22,'#8a9490');R(343,159,128,28,'#d9dfd9');E(407,159,64,22,'#f5f5ec');E(407,159,53,15,'#5bbbd8');E(407,159,43,9,'#85d5e0');
-      for(let i=0;i<17;i++)R(367+i*5,154+(i*7+Math.floor(t*2))%10,3,1,'#eafff8');
-      couple(274,219,1.35);return
-    }
     if(scene==='restaurant'||scene==='casino'||scene==='bridge'){
       R(0,0,480,240,scene==='casino'?'#495264':'#d5c8b3');R(0,171,480,69,'#b49a7b');
       for(let x=0;x<480;x+=80)R(x,171,1,69,'#967f69');
@@ -417,3 +424,4 @@
   }
   global.LiveQuestCruise437={PRICE,newState,normalize,active,eligible,tick,offer,purchase,testOffer,purchaseTest,advance,createUI,stageScenes,ship,island,games,draw,drawHouseCharacter442,shipMap444,drawShipMap444};
 })(typeof window==='undefined'?globalThis:window);
+
