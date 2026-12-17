@@ -42,8 +42,8 @@ test('restaurant invitation enables the map and arrival shows the supplied vista
  mapButton('bridge').onclick();assert.equal(s.location,'cabin');
  mapButton('restaurant').onclick();assert.equal(s.bridgeInvited,true);
  assert.equal(mapButton('bridge').disabled,false);
- assert.ok(find(root,e=>e.textContent.includes('Venez tous les deux me rendre visite')));
- find(root,e=>e.textContent==='Rejoindre la passerelle').onclick();assert.equal(s.location,'bridge');
+ assert.ok(find(root,e=>e.textContent.includes('Venez, suivez-moi tous les deux')));
+ find(root,e=>e.textContent==='Suivre le commandant').onclick();assert.equal(s.location,'bridge');
  assert.ok(find(root,e=>e.textContent==='Piloter le paquebot'));
  find(root,e=>e.textContent==='Jour 2 · Cap sur Santa Azul').onclick();
  const vista=find(root,e=>e.className==='cruiseArrivalVista460');

@@ -37,6 +37,6 @@ test('the alpha sprite atlas is packaged and cached with the matching cruise ver
  const image=fs.readFileSync(path.join(root,'fishing-cruise-swim-460.webp'));
  assert.equal(image.toString('ascii',0,4),'RIFF');assert.equal(image.toString('ascii',8,12),'WEBP');assert.ok(image.length>10000&&image.length<600000);
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
- assert.ok(sw.includes('./fishing-cruise-swim-460.webp'));assert.ok(sw.includes('livequest-mobile-461-cruise-pool-swim'));
- assert.ok(sw.includes('fishing-cruise-437.js?v=461')&&html.includes('fishing-cruise-437.js?v=461'));
+ assert.ok(sw.includes('./fishing-cruise-swim-460.webp'));assert.ok(sw.includes('livequest-mobile-462-cruise-captain-dialogue'));
+ assert.ok(sw.includes('fishing-cruise-437.js?v=462')&&html.includes('fishing-cruise-437.js?v=462'));
 });

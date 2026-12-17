@@ -39,7 +39,7 @@
   const ship={
     cabin:{name:'La cabine',desc:'Théo et son épouse déposent leurs valises dans leur suite face à l’océan, puis découvrent le plan du Grand Horizon.',speaker:'Son épouse',line:'On a enfin les pieds à bord ! On pose les valises et on va explorer ? Trois jours rien que tous les deux.',memory:'Photo de la cabine'},
     pool:{name:'La piscine',desc:'Le soleil est haut, les transats sont libres et Kevin surveille le plongeoir.',speaker:'Son épouse',line:'J’ai pris nos maillots ! On se baigne ? Mais laisse-moi gagner une fois au toboggan…',games:['slide','dive']},
-    restaurant:{name:'Restaurant panoramique',desc:'Un dîner en amoureux face à l’océan. Le commandant vient saluer les passagers et s’arrête à leur table.',speaker:'Commandant',line:'Bonsoir ! Alors, vous êtes pêcheur ? Venez tous les deux me rendre visite à la passerelle. Je vous montrerai les commandes du Grand Horizon !',games:['karaoke'],memory:'Photo du dîner'},
+    restaurant:{name:'Restaurant panoramique',desc:'Un dîner en amoureux face à l’océan. Le commandant vient saluer les passagers et s’arrête à leur table.',speaker:'Commandant',line:'Bonsoir à tous les deux ! Je suis le commandant du Grand Horizon. Vous passez un agréable séjour ?',games:['karaoke'],memory:'Photo du dîner'},
     casino:{name:'Le casino',desc:'Son épouse préfère profiter du paquebot. Théo retrouve Marcel au casino pour des parties amicales, sans mise de pièces.',speaker:'Marcel',line:'Je te préviens, Théo, ma stratégie est irréprochable. C’est la chance qui manque.',games:['poker']},
     bridge:{name:'Passerelle',desc:'Invités par le commandant, les amoureux découvrent la salle de navigation et son immense vue panoramique.',speaker:'Commandant',line:'Bienvenue à la passerelle ! Théo, vous connaissez la mer. Ça vous dirait de prendre la barre un instant ?',games:['steer'],memory:'Maquette du Grand Horizon'},
     stars:{name:'Pont extérieur',desc:'Au pont arrière, la vue plonge sur le sillage du Grand Horizon et le jacuzzi bouillonne.',speaker:'Son épouse',line:'Regarde… On devrait prendre le temps de faire ça plus souvent.',memory:'Photo sous les étoiles'}
@@ -248,9 +248,13 @@
       if(poker)renderPokerTable459(artwork,game);
       detail.append(artwork);
       const restaurantAfter=scene==='restaurant'&&current.visits.includes('bridge');
-       detail.append(dialogue(poker?'Croupier':cut?cut[1]:restaurantAfter?'Son épouse':loc.speaker,poker?'Bienvenue à la table. Bernard et Marcel sont prêts !':cut?cut[2]:restaurantAfter?'On ne racontera à personne que je t’ai vu piloter un paquebot !':loc.line,true));
+       const conversation=dialogue(poker?'Croupier':cut?cut[1]:restaurantAfter?'Son épouse':loc.speaker,poker?'Bienvenue à la table. Bernard et Marcel sont prêts !':cut?cut[2]:restaurantAfter?'On ne racontera à personne que je t’ai vu piloter un paquebot !':loc.line,true);
+       if(scene==='restaurant'&&!restaurantAfter){
+         conversation.append(el('b','Théo'),el('p','Oui, merci ! Je suis pêcheur à Saint-Célestin. J’ai moi aussi un petit bateau, mais il est loin d’être aussi grand que le vôtre !'),el('b','Commandant'),el('p','Ah, vous aussi, vous avez un bateau ! Venez, suivez-moi tous les deux. Je vais vous montrer la passerelle et les commandes du paquebot.'));
+       }
+       detail.append(conversation);
       if(!cut&&!poker)detail.append(el('p',restaurantAfter?'Le couple profite de la vue et reprend tranquillement son dîner.':loc.desc,'cruisePlaceCopy451'));
-       if(scene==='restaurant'&&current.bridgeInvited&&!current.visits.includes('bridge')&&!game){detail.append(button('Rejoindre la passerelle',()=>visit('bridge'),'questNext285 cruisePrimary437'));}
+       if(scene==='restaurant'&&current.bridgeInvited&&!current.visits.includes('bridge')&&!game){detail.append(button('Suivre le commandant',()=>visit('bridge'),'questNext285 cruisePrimary437'));}
       if(cut&&stage==='boarding'){
         const status=el('div','Embarquement en cours…','cruiseBoarding448');status.setAttribute('role','status');detail.append(status);
       }else if(stage==='approach'){
