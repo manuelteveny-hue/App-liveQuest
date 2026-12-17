@@ -68,6 +68,18 @@ test('test mode uses a detached state and never invokes save/finish hooks',()=>{
  assert.equal(find(root,e=>e.tagName==='dialog'),null);
  click('Monter à bord');click('Découvrir le paquebot');
  assert.equal(root.dataset.cruiseCut442,'false');assert.ok(find(panel,e=>e.tagName==='button'&&e.textContent==='La cabine'));
+ // The new upper scene and lower interactive ship map must remain in their host frames.
+ const map=find(panel,e=>e.className==='cruiseMap444');
+ assert.ok(map);assert.equal(map.children.filter(e=>e.tagName==='button').length,6);
+ assert.ok(find(frame,e=>e.className==='cruiseArt437'||e.className?.includes('cruiseArt437')));
+ for(const [id,p] of Object.entries(api.shipMap444)){
+   click(p.label);assert.equal(testState.location,id);
+   const selected=find(panel,e=>e.tagName==='button'&&e.className?.includes('cruiseSpot444')&&e.className.includes('selected'));
+   assert.equal(selected.textContent,p.label);
+ }
+ click('Piscine');click('Toboggan');assert.ok(find(panel,e=>e.className==='cruiseGame437'));
+ click('Quitter l’activité');click('La cabine');
+
  for(const label of ['Garder un souvenir · Photo de la cabine','Jour 2 · Cap sur Santa Azul','Débarquer sur l’île','Centrale de déchets'])click(label);
  for(const waste of ['Bouteille en plastique','Canette','Filet abandonné','Sac plastique','Morceau de polystyrène'])click('Ramasser · '+waste);
  click('Métal');
