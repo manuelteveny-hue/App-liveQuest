@@ -37,13 +37,16 @@ function stats(t,now=Date.now()){
  const elapsed=now-t.start,streak=now-last;
  return {active:true,elapsed,streak,best:Math.max(best,streak),avoided:t.qty==null?null:Math.max(0,Math.floor(t.qty*elapsed/DAY-used+1e-8)),saved:t.budget==null||unknown?null:t.budget*elapsed/DAY-spent,slips:logs.length};
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={fresh,normalize,stats,DAY};return}
+const isPlanned=(t,now=Date.now())=>Boolean(t.start&&t.start>now);
+const getStatus=(t,now=Date.now())=>isPlanned(t,now)?'Arrêt programmé':t.start?'Suivi lancé':'À démarrer';
+if(typeof module!=='undefined'&&module.exports){module.exports={fresh,normalize,stats,isPlanned,getStatus,DAY};return}
 const root=document.getElementById('renouveau'); if(!root)return;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const euro=v=>v==null?'À renseigner':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(v);
 const localDate=d=>{const x=new Date(d),pad=n=>String(n).padStart(2,'0');return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`};
 const dateValue=v=>{const d=new Date(v||Date.now()),pad=n=>String(n).padStart(2,'0');return `${localDate(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const duration=ms=>{const m=Math.max(0,Math.floor(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return `${d}j ${String(h).padStart(2,'0')}h ${String(m%60).padStart(2,'0')}m`};
+const countdown=(start,now=Date.now())=>duration(Math.ceil(Math.max(0,start-now)/60000)*60000);
 const fmtDate=t=>new Date(t).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
 const dayIndex=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY)};
 let state=fresh(), storageOK=true, tab='overview', flash='', timerEnd=0, timerFinished=false;
@@ -51,7 +54,7 @@ try{state=normalize(JSON.parse(localStorage.getItem(KEY)||'null'))}catch{storage
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch{storageOK=false}}
 const track=()=>state.tracks[state.selected],today=()=>localDate(Date.now());
 const entry=()=>state.journal[today()]||{mood:null,sleep:null,craving:null,note:'',done:false,checked:false};
-const getTotal=now=>{const vals=Object.values(state.tracks).map(t=>stats(t,now)).filter(x=>x.active);return vals.length&&vals.every(x=>x.saved!=null)?vals.reduce((s,x)=>s+x.saved,0):null};
+const getTotal=now=>{const vals=Object.values(state.tracks).map(t=>stats(t,now)).filter(x=>x.active);return vals.length?vals.every(x=>x.saved!=null)?vals.reduce((s,x)=>s+x.saved,0):null:Object.values(state.tracks).some(t=>isPlanned(t,now))?0:null};
 const button=(txt,act,cls='')=>`<button type="button" class="${cls}" data-rq-act="${act}">${txt}</button>`;
 const metric=(name,value,id='')=>`<div class="rq-metric"><small>${name}</small><b ${id?'id="'+id+'"':''}>${value}</b></div>`;
 const section=(title,body)=>`<section class="rq-card"><h3>${title}</h3>${body}</section>`;
@@ -91,8 +94,8 @@ function updateHomeWidget(now=Date.now()){
  if(!homeWidget||document.getElementById('homeView')?.hidden)return;
  const setHome=(id,value)=>{const el=document.getElementById(id);if(el&&el.textContent!==value)el.textContent=value};
  for(const [kind,id] of [['cannabis','rqHomeCannabis'],['tabac','rqHomeTabac']]){
-  const st=stats(state.tracks[kind],now);
-  setHome(id,st.active?duration(st.streak):'À démarrer');
+  const t=state.tracks[kind],st=stats(t,now);
+  setHome(id,st.active?duration(st.streak):isPlanned(t,now)?'Dans '+countdown(t.start,now):'À démarrer');
  }
  const total=getTotal(now);
  setHome('rqHomeSaved',total==null?'À renseigner':euro(total));
@@ -105,9 +108,10 @@ if(homeWidget){
 }
 
 function intro(t){const k=kinds[state.selected];return `<section class="rq-card rq-hero"><div class="rq-eyebrow">Point de départ</div><div class="rq-big">Jour 0</div><p>Quand tu es prêt, lance ton compteur ${k.name.toLowerCase()}. Tu peux choisir l’heure de ta dernière consommation, puis entrer tes anciennes habitudes.</p><div class="rq-actionrow">${button("Démarrer maintenant","start","rq-primary")}${button("Choisir la date","settings")}</div></section>`}
+function planned(t,now){const k=kinds[state.selected];return `<section class="rq-card rq-hero"><div class="rq-eyebrow">${k.name} · Arrêt programmé</div><div class="rq-big" id="rq-countdown">${countdown(t.start,now)}</div><p>Avant ton départ le <b>${fmtDate(t.start)}</b>.</p><small>Ton compteur, tes économies et tes paliers démarreront automatiquement à cette date.</small><div class="rq-actionrow">${button('Modifier la date','settings','rq-primary')}${button('Démarrer maintenant','start')}</div></section>`}
 function overview(){
  const t=track(), st=stats(t), now=Date.now(), k=kinds[state.selected], nextIndex=milestones.findIndex(m=>m*DAY>st.streak), next=nextIndex<0?365:milestones[nextIndex], j=entry(), total=getTotal(now), target=state.target;
- return (st.active?`<section class="rq-card rq-hero"><div class="rq-eyebrow">${k.name} · Depuis la dernière consommation</div><div class="rq-big" id="rq-clock">${duration(st.streak)}</div><small>Départ : ${fmtDate(t.start)} · Record : <span id="rq-best">${duration(st.best)}</span></small><div class="rq-track" role="progressbar" aria-label="Prochain objectif" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.floor(st.streak/(next*DAY)*100))}"><i id="rq-nextbar" style="width:${Math.min(100,st.streak/(next*DAY)*100)}%"></i></div><div class="rq-row"><small id="rq-nexttitle">${nextIndex<0?'Tous les paliers atteints':'Prochain cap : '+titles[nextIndex]}</small><small id="rq-nexttime">${nextIndex<0?'Bravo !':duration(next*DAY-st.streak)}</small></div><div class="rq-grid">${metric('Économies estimées',euro(st.saved),'rq-saved')}${metric(k.unit+' évité(e)s',st.avoided==null?'À renseigner':st.avoided,'rq-avoided')}</div><div class="rq-actionrow">${button('SOS envie','sos','rq-primary')}${button('Noter un écart','lapse')}</div></section>`:intro(t))+
+ return (st.active?`<section class="rq-card rq-hero"><div class="rq-eyebrow">${k.name} · Depuis la dernière consommation</div><div class="rq-big" id="rq-clock">${duration(st.streak)}</div><small>Départ : ${fmtDate(t.start)} · Record : <span id="rq-best">${duration(st.best)}</span></small><div class="rq-track" role="progressbar" aria-label="Prochain objectif" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.floor(st.streak/(next*DAY)*100))}"><i id="rq-nextbar" style="width:${Math.min(100,st.streak/(next*DAY)*100)}%"></i></div><div class="rq-row"><small id="rq-nexttitle">${nextIndex<0?'Tous les paliers atteints':'Prochain cap : '+titles[nextIndex]}</small><small id="rq-nexttime">${nextIndex<0?'Bravo !':duration(next*DAY-st.streak)}</small></div><div class="rq-grid">${metric('Économies estimées',euro(st.saved),'rq-saved')}${metric(k.unit+' évité(e)s',st.avoided==null?'À renseigner':st.avoided,'rq-avoided')}</div><div class="rq-actionrow">${button('SOS envie','sos','rq-primary')}${button('Noter un écart','lapse')}</div></section>`:isPlanned(t,now)?planned(t,now):intro(t))+
  section('Mon budget retrouvé',`<div class="rq-grid">${metric('Par jour',euro(t.budget))}${metric('Par semaine',euro(t.budget==null?null:t.budget*7))}${metric('Sur 30 jours',euro(t.budget==null?null:t.budget*30))}${metric('Sur un an',euro(t.budget==null?null:t.budget*365))}</div><div class="rq-row"><span>Total depuis les départs</span><b id="rq-total">${euro(total)}</b></div>${target>0?`<small>Objectif : ${euro(target)}</small><div class="rq-track"><i id="rq-target" style="width:${total==null?0:Math.min(100,Math.max(0,total/target*100))}%"></i></div>`:''}<p class="rq-caption">Projections à consommation nulle. Cumul estimé au prorata du temps, dépenses des écarts déduites. Évite de compter deux fois le tabac inclus dans les joints. ${button('Modifier mon budget','settings','rq-subtle')}</p>`) +
  section('Ta mission du jour',`<p class="rq-quote">« ${esc(messages[dayIndex()%messages.length])} »</p>${state.reason?`<p><small>Mon pourquoi</small><br>${esc(state.reason)}</p>`:''}<label class="rq-check"><input type="checkbox" id="rq-quest" ${j.done?'checked':''}> ${quests[dayIndex()%quests.length]}</label><div class="rq-actionrow">${button(j.checked?'Modifier mon bilan':'Faire mon bilan','journal','rq-primary')}${button('Mon pourquoi','settings')}</div>`) +
  section('Les caps de ton aventure',`<div class="rq-grid">${milestones.map((m,i)=>`<div class="rq-medal" data-done="${st.active&&st.best>=m*DAY}"><span>${st.active&&st.best>=m*DAY?'★':'◇'}</span><b>${titles[i]}</b><small>${st.active&&st.best>=m*DAY?'Acquis':'À atteindre'}</small></div>`).join('')}</div><p class="rq-caption">Les caps déjà franchis restent acquis même après un écart, tant que ta date de départ ne change pas.</p>`);
@@ -127,16 +131,16 @@ function sos(){
 }
 function settings(){
  const t=track(), k=kinds[state.selected];
- return section('Paramètres · '+k.name,`<form class="rq-form" data-rq-form="settings"><label>Date et heure de la dernière consommation<input type="datetime-local" name="start" value="${t.start?dateValue(t.start):dateValue(Date.now())}" max="${dateValue(Date.now())}" required></label><div class="rq-grid"><label>${k.unit} par jour avant l’arrêt<input type="number" name="qty" value="${esc(t.qty)}" placeholder="Ex. 10" min="0" max="200" step=".1"></label><label>Ancien budget journalier (€)<input type="number" name="budget" value="${esc(t.budget)}" placeholder="Ex. 8,50" min="0" max="1000" step=".01"></label></div><small>Le budget cannabis ne doit pas inclure les dépenses tabac déjà comptées dans l’autre suivi. Les estimations ne sont pas un relevé bancaire.</small><button type="submit" class="rq-primary">${t.start?'Enregistrer les paramètres':'Démarrer le suivi à cette date'}</button></form><details><summary>Historique des écarts (${t.lapses.length})</summary>${t.lapses.length?t.lapses.slice().reverse().map(e=>`<div class="rq-row"><small>${fmtDate(e.at)} · ${e.qty} ${k.unit} · ${euro(e.cost)}</small></div>`).join(''):'<small>Aucun écart enregistré.</small>'}${t.start?button('Annuler le dernier écart','undo','rq-subtle'):''}</details>`) +section('Ma motivation',`<form class="rq-form" data-rq-form="motivation"><label>Pourquoi j’arrête<textarea name="reason" maxlength="350" placeholder="Ce qui compte pour moi…">${esc(state.reason)}</textarea></label><label>Objectif d’économies (€)<input type="number" name="target" min="0" max="1000000" step="1" value="${esc(state.target)}" placeholder="Un projet qui te motive"></label><button type="submit" class="rq-primary">Enregistrer</button></form>`)+section('Confidentialité',`<p>Le suivi est conservé sur cet appareil dans le navigateur, sans compte ni synchronisation. Il n’est pas publié sur GitHub. Effacer les données du navigateur peut le supprimer.</p><div class="rq-actionrow">${button('Effacer ce suivi','reset','rq-danger')}</div>`);
+ return section('Paramètres · '+k.name,`<form class="rq-form" data-rq-form="settings"><label>Date et heure d’arrêt (passée ou à venir)<input type="datetime-local" name="start" value="${t.start?dateValue(t.start):dateValue(Date.now())}" required></label><small>Choisis ta dernière consommation ou programme ton arrêt dans le futur. Le suivi commencera à la date et à l’heure choisies.</small><div class="rq-grid"><label>${k.unit} par jour avant l’arrêt<input type="number" name="qty" value="${esc(t.qty)}" placeholder="Ex. 10" min="0" max="200" step=".1"></label><label>Ancien budget journalier (€)<input type="number" name="budget" value="${esc(t.budget)}" placeholder="Ex. 8,50" min="0" max="1000" step=".01"></label></div><small>Le budget cannabis ne doit pas inclure les dépenses tabac déjà comptées dans l’autre suivi. Les estimations ne sont pas un relevé bancaire.</small><button type="submit" class="rq-primary">Enregistrer la date et les paramètres</button></form><details><summary>Historique des écarts (${t.lapses.length})</summary>${t.lapses.length?t.lapses.slice().reverse().map(e=>`<div class="rq-row"><small>${fmtDate(e.at)} · ${e.qty} ${k.unit} · ${euro(e.cost)}</small></div>`).join(''):'<small>Aucun écart enregistré.</small>'}${t.start?button('Annuler le dernier écart','undo','rq-subtle'):''}</details>`) +section('Ma motivation',`<form class="rq-form" data-rq-form="motivation"><label>Pourquoi j’arrête<textarea name="reason" maxlength="350" placeholder="Ce qui compte pour moi…">${esc(state.reason)}</textarea></label><label>Objectif d’économies (€)<input type="number" name="target" min="0" max="1000000" step="1" value="${esc(state.target)}" placeholder="Un projet qui te motive"></label><button type="submit" class="rq-primary">Enregistrer</button></form>`)+section('Confidentialité',`<p>Le suivi est conservé sur cet appareil dans le navigateur, sans compte ni synchronisation. Il n’est pas publié sur GitHub. Effacer les données du navigateur peut le supprimer.</p><div class="rq-actionrow">${button('Effacer ce suivi','reset','rq-danger')}</div>`);
 }
 function lapse(){
- const t=track(), k=kinds[state.selected]; if(!t.start)return settings();
+ const t=track(), k=kinds[state.selected]; if(!stats(t).active)return settings();
  return section('Un écart ne définit pas ton parcours',`<p>Enregistre seulement ce qui s’est réellement passé. Le compteur depuis la dernière consommation repartira de maintenant ; le record, les efforts et les notes restent.</p><form class="rq-form" data-rq-form="lapse"><label>Quantité consommée (${k.unit})<input type="number" name="qty" required min=".1" max="200" step=".1" value="1"></label><label>Coût réel (€), si connu<input type="number" name="cost" min="0" max="1000" step=".01" placeholder="Estimé si possible"></label><small>Sans montant, une approximation est calculée à partir de ton budget et de ta consommation de référence. Si aucun prix ne peut être estimé, le cumul n’est pas chiffré.</small><button class="rq-primary" type="submit">Enregistrer et continuer</button>${button('Annuler','overview')}</form>`);
 }
 function render(){
  if(root.hidden)return;
  root.style.setProperty('--rq-accent',kinds[state.selected].color);
- root.innerHTML=`<div class="rq-title"><div><small>MA SANTÉ</small><h2>Renouveau.</h2></div><span class="rq-brand">✦ LiveQuest</span></div><div class="rq-switch">${Object.keys(kinds).map(k=>`<button type="button" data-rq-kind="${k}" aria-pressed="${state.selected===k}"><span>${kinds[k].name}<small>${state.tracks[k].start?'Suivi lancé':'À démarrer'}</small></span><span>${state.selected===k?'●':'○'}</span></button>`).join('')}</div><div class="rq-tabs" role="tablist" aria-label="Renouveau">${subTabs.map(([id,text])=>`<button type="button" role="tab" data-rq-act="${id}" aria-selected="${tab===id}">${text}</button>`).join('')}</div>${!storageOK?'<p class="rq-flash" role="alert">Stockage indisponible : les modifications peuvent être perdues au rechargement.</p>':''}${flash?`<p class="rq-flash" role="status">${esc(flash)}</p>`:''}<div role="tabpanel">${({overview,health:healthView,journal,sos,settings,lapse}[tab]||overview)()}</div>`;
+ root.innerHTML=`<div class="rq-title"><div><small>MA SANTÉ</small><h2>Renouveau.</h2></div><span class="rq-brand">✦ LiveQuest</span></div><div class="rq-switch">${Object.keys(kinds).map(k=>`<button type="button" data-rq-kind="${k}" aria-pressed="${state.selected===k}"><span>${kinds[k].name}<small>${getStatus(state.tracks[k])}</small></span><span>${state.selected===k?'●':'○'}</span></button>`).join('')}</div><div class="rq-tabs" role="tablist" aria-label="Renouveau">${subTabs.map(([id,text])=>`<button type="button" role="tab" data-rq-act="${id}" aria-selected="${tab===id}">${text}</button>`).join('')}</div>${!storageOK?'<p class="rq-flash" role="alert">Stockage indisponible : les modifications peuvent être perdues au rechargement.</p>':''}${flash?`<p class="rq-flash" role="status">${esc(flash)}</p>`:''}<div role="tabpanel">${({overview,health:healthView,journal,sos,settings,lapse}[tab]||overview)()}</div>`;
 }
 function timerText(){const s=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
 function tick(){
@@ -145,8 +149,15 @@ function tick(){
  if(root.hidden)return;
  const set=(id,v)=>{const e=root.querySelector('#'+id);if(e)e.textContent=v};
  if(tab==='sos')set('rq-timer',timerEnd?timerText():timerFinished?'✓':'3:00');
+ const now=Date.now(),t=track(),st=stats(t,now);
+ for(const k of Object.keys(kinds)){
+  const el=root.querySelector('[data-rq-kind="'+k+'"] small'),status=getStatus(state.tracks[k],now);
+  if(el&&el.textContent!==status)el.textContent=status;
+ }
  if(tab!=='overview')return;
- const st=stats(track()),total=getTotal(Date.now()),nextIndex=milestones.findIndex(m=>m*DAY>st.streak),next=nextIndex<0?365:milestones[nextIndex];
+ if(st.active&&!root.querySelector('#rq-clock')||!st.active&&root.querySelector('#rq-clock')){render();return}
+ if(isPlanned(t,now))set('rq-countdown',countdown(t.start,now));
+ const total=getTotal(now),nextIndex=milestones.findIndex(m=>m*DAY>st.streak),next=nextIndex<0?365:milestones[nextIndex];
  set('rq-clock',duration(st.streak));set('rq-best',duration(st.best));set('rq-saved',euro(st.saved));set('rq-avoided',st.avoided==null?'À renseigner':st.avoided);set('rq-total',euro(total));set('rq-nexttitle',nextIndex<0?'Tous les paliers atteints':'Prochain cap : '+titles[nextIndex]);set('rq-nexttime',nextIndex<0?'Bravo !':duration(next*DAY-st.streak));
  const b=root.querySelector('#rq-nextbar');if(b){const pct=Math.min(100,st.streak/(next*DAY)*100);b.style.width=pct+'%';b.parentElement.setAttribute('aria-valuenow',String(Math.floor(pct)))}
  const target=root.querySelector('#rq-target');if(target)target.style.width=(total!=null&&state.target>0?Math.min(100,Math.max(0,total/state.target*100)):0)+'%';
@@ -157,7 +168,7 @@ root.addEventListener('click',e=>{
  if(k&&kinds[k]){state.selected=k;tab='overview';flash='';save();render();return}
  const a=e.target.closest('[data-rq-act]')?.dataset.rqAct;if(!a)return;
  flash='';
- if(a==='start'){const t=track();if(!t.start){t.start=Date.now();save();flash='Ton suivi commence. Tu peux renseigner tes habitudes dans les réglages.'}tab='overview'}
+ if(a==='start'){const t=track();if(!t.start||isPlanned(t)){if(t.start&&!confirm('Démarrer ton arrêt maintenant au lieu de la date programmée ?'))return;t.start=Date.now();save();flash='Ton suivi commence. Tu peux renseigner tes habitudes dans les réglages.'}tab='overview'}
  else if(a==='timer'){timerEnd=Date.now()+180000;timerFinished=false;tick();return}
  else if(a==='timer-stop'){timerEnd=0;timerFinished=false;tick();return}
  else if(a==='undo'){const t=track();if(t.lapses.length&&confirm('Annuler uniquement le dernier écart enregistré ?')){t.lapses.pop();save();flash='Dernier écart annulé.'}}
@@ -169,15 +180,15 @@ root.addEventListener('change',e=>{if(e.target.id==='rq-quest'){state.journal[to
 root.addEventListener('submit',e=>{
  const form=e.target;if(!form.dataset.rqForm)return;e.preventDefault();const f=new FormData(form),t=track(),now=Date.now();
  switch(form.dataset.rqForm){
- case 'settings':{const start=+new Date(String(f.get('start')));if(!Number.isFinite(start)||start>now||start<=0){flash='Choisis une date passée ou actuelle.';render();return}
+ case 'settings':{const start=+new Date(String(f.get('start')));if(!Number.isFinite(start)||start<=0){flash='Choisis une date et une heure valides.';render();return}
   if(t.start&&Math.abs(start-t.start)<60000){/* preserve exact seconds from original start */}
   else if(t.start&&t.lapses.length&&!confirm('Changer le début du suivi modifie les calculs historiques. Continuer ?'))return;
   else t.start=start;
-  t.qty=num(f.get('qty'),200);t.budget=num(f.get('budget'),1000);tab='overview';flash='Paramètres enregistrés.';break}
+  t.qty=num(f.get('qty'),200);t.budget=num(f.get('budget'),1000);tab='overview';flash=isPlanned(t,now)?'Arrêt programmé le '+fmtDate(t.start)+'.':'Paramètres enregistrés.';break}
  case 'motivation':state.reason=String(f.get('reason')||'').trim().slice(0,350);state.target=num(f.get('target'),1000000);flash='Motivation enregistrée.';break;
  case 'journal':state.journal[today()]={...entry(),mood:num(f.get('mood'),5),sleep:num(f.get('sleep'),12),craving:num(f.get('craving'),10),note:String(f.get('note')||'').trim().slice(0,500),checked:true};flash='Bilan enregistré. Un pas de plus.';break;
  case 'urge':state.urges.push({at:now,kind:state.selected,intensity:num(f.get('intensity'),10),trigger:String(f.get('trigger')||''),helped:f.get('helped')==='on'});state.urges=state.urges.slice(-500);timerEnd=0;timerFinished=false;flash='Envie enregistrée. Merci de prendre soin de toi.';break;
- case 'lapse':{const q=num(f.get('qty'),200);if(!t.start||!q)return;let cost=num(f.get('cost'),1000);if(cost==null&&t.qty>0&&t.budget!=null)cost=Math.round(t.budget/t.qty*q*100)/100;t.lapses.push({at:now,qty:q,cost});tab='overview';flash='Écart enregistré. Tu peux reprendre dès maintenant.';break}
+ case 'lapse':{const q=num(f.get('qty'),200);if(!stats(t,now).active||!q)return;let cost=num(f.get('cost'),1000);if(cost==null&&t.qty>0&&t.budget!=null)cost=Math.round(t.budget/t.qty*q*100)/100;t.lapses.push({at:now,qty:q,cost});tab='overview';flash='Écart enregistré. Tu peux reprendre dès maintenant.';break}
  default:return;
  }
  save();render();
