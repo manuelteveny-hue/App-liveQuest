@@ -177,7 +177,8 @@ function activate(id,arrive,celebration){
  if(dock){dock.style.animation='none';dock.style.opacity='0'}
  const reduced=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const arrivalNight369=svg?.dataset.homeNight364==='true';
- const arrivalMode369=!arrive?'none':Math.random()<.5?'door':arrivalNight369?'inside':Math.random()<.5?'garden':'sit';
+ const cruiseWelcome449=svg?.closest('.coastFrame90')?.dataset.cruiseHug449==='true';let cruiseHugShown449=false;
+ const arrivalMode369=!arrive?'none':cruiseWelcome449?'door':Math.random()<.5?'door':arrivalNight369?'inside':Math.random()<.5?'garden':'sit';
  const arrivalWelcome369=arrivalMode369==='garden'?welcomeGarden369:arrivalMode369==='sit'?welcomeSit369:welcome;
  let departure=null,cruiseDeparture441=null,lastTheo=null,lastWife=null,nightMode=null,nightStart=0,nightTracks=null,dayStart=arrive?13.8:0;
  let manual432=null,skipArrival432=false,virtual432=0,lastReal432=performance.now();
@@ -411,6 +412,7 @@ const start=performance.now();let lastPaint397=-Infinity;
   else if(arrive&&!skipArrival432&&sec<7.5){show(hearts,false);drawActor(w,'wife',sample(arrivalWelcome369,sec),sec);drawActor(t,'theo',sample(returning,sec),sec);show(po,false);show(pi,false)}
    else if(arrive&&!skipArrival432&&sec<13.8){
     arrivalPair434(sec);
+    if(cruiseWelcome449&&!cruiseHugShown449){cruiseHugShown449=true;window.dispatchEvent(new CustomEvent('housecruisehug449'))}
   }else{
    show(po,false);show(pi,false);
    const night=svg?.dataset.homeNight364==='true'||svg?.dataset.homeRain394==='true';

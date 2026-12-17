@@ -1,5 +1,5 @@
 /* Le Petit Pêcheur — Une parenthèse en mer (V437).
-   V448 — animated deep ocean and automatic boarding.
+   V449 — unified narrative frame and cleaner conversation.
    Independent state machine; the host supplies the real save and economy.
    Test state is deliberately never attached to the persistent fishing save. */
 (function (global) {
@@ -209,19 +209,20 @@
       titles.append(el('small',preview?'LE GRAND HORIZON · TEST':'LE GRAND HORIZON · UNE PARENTHÈSE EN MER'),el('h2',title));titles.lastChild.id='cruiseTitle437';titles.lastChild.tabIndex=-1;
       header.append(titles,el('span','Jour '+current.day+' / 3','cruiseDay437'));
       if(preview)header.append(button('Quitter le test',()=>{close();onTestExit?.()},'cruiseSmall437'));
-      view.append(header);
+      const layout=aboard&&!game?el('div','','cruiseLayout446'):null;
+      const detail=el('section','','cruiseDetail446 cruiseStoryFrame449');
+      if(layout){layout.append(detail);view.append(layout)}else view.append(detail);
+      detail.append(header);
       const route=el('div','','cruiseRoute444'),track=el('span','','cruiseTrack444'),progress=el('i');
       progress.style.width=(stage==='port'||stage==='boarding'?8:stage==='ship'?42:stage==='approach'?86:stage==='island'?100:stage==='returnShip'?60:100)+'%';
       track.append(progress);route.append(el('span',current.day===3?'Santa Azul':'Anse Blanche'),track,el('span',current.day===3?'Anse Blanche':'Santa Azul'));
-      view.append(route);
-      const layout=aboard&&!game?el('div','','cruiseLayout446'):null, detail=layout?el('div','','cruiseDetail446'):view;
-      if(layout){layout.append(detail);view.append(layout)}
+      detail.append(route);
       const artwork=el('div','','questTravel285 cruiseArt437');canvas=el('canvas');canvas.width=480;canvas.height=240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
       detail.append(dialogue(cut?cut[1]:loc.speaker,cut?cut[2]:loc.line,true));
       if(cut&&stage==='boarding'){
-        const status=el('div','Embarquement en cours…','cruiseBoarding448');status.setAttribute('role','status');view.append(status);
+        const status=el('div','Embarquement en cours…','cruiseBoarding448');status.setAttribute('role','status');detail.append(status);
       }else if(cut){
-        view.append(button(cut[3],()=>{step();if(view){view.querySelector('h2').focus({preventScroll:true});frame.scrollIntoView({block:'start',behavior:'instant'})}},'questNext285 cruisePrimary437'));
+        detail.append(button(cut[3],()=>{step();if(view){view.querySelector('h2').focus({preventScroll:true});frame.scrollIntoView({block:'start',behavior:'instant'})}},'questNext285 cruisePrimary437'));
       }else if(game){renderGame();}
       else{
         const actions=el('div','','cruiseActions437 cruiseUpperActions444');
@@ -269,7 +270,7 @@
       }
       card.append(heading,map);target.append(card);
     }
-    function dialogue(name,line,upper=false){const d=el('div','',upper?'questVoyageDialogue313 cruiseDialogue437 cruiseNarration442':'cruiseDialogue437');d.append(el(upper?'b':'strong',name),el('p','« '+line+' »'));return d}
+    function dialogue(name,line,upper=false){const d=el('div','',upper?'questVoyageDialogue313 cruiseDialogue437 cruiseNarration442':'cruiseDialogue437');d.append(el(upper?'b':'strong',name),el('p',line));return d}
     function renderEco(){
       const junk=['Bouteille en plastique','Canette','Filet abandonné','Sac plastique','Morceau de polystyrène'];
       body.append(el('h3','Une île à protéger'));
