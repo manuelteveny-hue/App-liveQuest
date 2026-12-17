@@ -4,6 +4,8 @@
    Test state is deliberately never attached to the persistent fishing save. */
 (function (global) {
   'use strict';
+  const WORLD=global.LiveQuestWorld||(typeof module!=='undefined'&&module.exports?require('./fishing-world.js'):null);
+  const HOME=WORLD.homeIsland.name,DEST=WORLD.cruise.destination;
   const PRICE=4800, STAGES=['locked','offer','tickets','packing','port','boarding','ship','approach','island','returnShip','returnPort','home','done'];
   const newState=()=>({version:1,stage:'locked',seaSeconds:0,delay:300+Math.floor(Math.random()*301),day:1,visits:[],memories:[],wins:[],waste:[],eco:false,location:'cabin'});
   function normalize(s) {
@@ -58,10 +60,10 @@
     karaoke:{name:'Karaoké',kind:'sequence',text:'Mémorise et reproduis les notes qui s’affichent. Trois refrains !'}
   };
   const stageScenes={
-    port:['Au port','Son épouse','Mais Théo… il est immense, ce bateau ! On dirait un immeuble !','Monter à bord'],
+    port:[WORLD.homeIsland.portName,'Son épouse','Mais Théo… il est immense, ce bateau ! On dirait un immeuble !','Monter à bord'],
     boarding:['Le Grand Horizon','Commandant','Bienvenue à bord ! Trois jours de détente, cap sur Santa Azul.','Découvrir le paquebot'],
     approach:['Santa Azul à l’horizon','Son épouse','Regarde cette île ! L’eau est tellement bleue qu’on dirait un tableau.','Débarquer sur l’île'],
-    returnPort:['Retour à Anse Blanche','Théo','Trois jours… et aucune sardine à vendre. Ça fait du bien.','Rentrer à la maison']
+    returnPort:['Retour à '+HOME,'Théo','Trois jours… et aucune sardine à vendre. Ça fait du bien.','Rentrer à la maison']
   };
   // The cutaway is intentionally an accessible overview of multiple decks.
   const shipMap444={
@@ -215,7 +217,7 @@
       detail.append(header);
       const route=el('div','','cruiseRoute444'),track=el('span','','cruiseTrack444'),progress=el('i');
       progress.style.width=(stage==='port'||stage==='boarding'?8:stage==='ship'?42:stage==='approach'?86:stage==='island'?100:stage==='returnShip'?60:100)+'%';
-      track.append(progress);route.append(el('span',current.day===3?'Santa Azul':'Anse Blanche'),track,el('span',current.day===3?'Anse Blanche':'Santa Azul'));
+      track.append(progress);route.append(el('span',current.day===3?DEST:HOME),track,el('span',current.day===3?HOME:DEST));
       detail.append(route);
       const artwork=el('div','','questTravel285 cruiseArt437');canvas=el('canvas');canvas.width=480;canvas.height=240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
       detail.append(dialogue(cut?cut[1]:loc.speaker,cut?cut[2]:loc.line,true));
@@ -240,7 +242,7 @@
         }
         if(scene==='waste')renderEco();
         const footer=el('footer','','cruiseFooter437');
-        const next=stage==='ship'?'Jour 2 · Cap sur Santa Azul':stage==='island'?'Jour 3 · Remonter à bord':'Retour à Anse Blanche';
+        const next=stage==='ship'?'Jour 2 · Cap sur Santa Azul':stage==='island'?'Jour 3 · Remonter à bord':'Retour à '+HOME;
         footer.append(el('small','Souvenirs '+current.memories.length+' · Activités '+current.wins.length+'/9'+(current.eco?' · Île protégée ✓':'')),button(next,()=>{step();if(view)frame.scrollIntoView({block:'start',behavior:'instant'})},'cruisePrimary437'));body.append(footer);
       }
       animate();

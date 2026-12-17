@@ -1,7 +1,16 @@
 /* Run with node --test tests/cruise-437.test.cjs */
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
+const world=require('../fishing-world.js');
 require('../fishing-cruise-437.js');
+test('canonical world distinguishes home island, treasure adventure and cruise',()=>{
+ assert.equal(world.homeIsland.name,'Saint-Célestin');
+ assert.equal(world.homeIsland.portName,'Port de Saint-Célestin');
+ assert.equal(world.homeIsland.radioName,'Radio Saint-Célestin FM');
+ assert.equal(world.firstAdventure.place,'Anse Blanche');
+ assert.equal(world.cruise.destination,'Santa Azul');
+ assert.equal(world.boat.name,'Luigi');
+});
 const api=global.LiveQuestCruise437;
 test('offer only after the treasure and five to ten active fishing minutes',()=>{
  const s=api.newState();assert.ok(s.delay>=300&&s.delay<=600);s.delay=300;
@@ -84,7 +93,7 @@ test('test mode uses a detached state and never invokes save/finish hooks',()=>{
  for(const label of ['Garder un souvenir · Photo de la cabine','Jour 2 · Cap sur Santa Azul','Débarquer sur l’île','Centrale de déchets'])click(label);
  for(const waste of ['Bouteille en plastique','Canette','Filet abandonné','Sac plastique','Morceau de polystyrène'])click('Ramasser · '+waste);
  click('Métal');
- for(const label of ['Jour 3 · Remonter à bord','Retour à Anse Blanche','Rentrer à la maison'])click(label);
+ for(const label of ['Jour 3 · Remonter à bord','Retour à '+world.homeIsland.name,'Rentrer à la maison'])click(label);
  assert.equal(ui.isOpen(),false);assert.equal(root.dataset.cruise442,undefined);assert.equal(frame.children.length,0);assert.equal(panel.children.length,0);assert.equal(testState.stage,'home');api.advance(testState);assert.equal(testState.stage,'done');assert.equal(saves,0);assert.equal(ends,0);assert.equal(tests,1);assert.equal(JSON.stringify(state),snapshot);
 });
 
