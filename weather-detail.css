@@ -1,12 +1,9 @@
 /* LiveQuest weather detail — scoped to its two triggers and native dialog. */
-#coastWidget .coastFrame90 .lqw-trigger {
-  pointer-events:auto; background:#0b152a99; border:1px solid #ffffff30;
-  border-radius:11px; padding:3px 8px; min-height:42px; color:white; text-align:left;
-  font-weight:600; text-shadow:0 1px 5px #07132399; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px)
-}
-#coastWidget .coastFrame90 .lqw-trigger .lqw-trigger-copy {font-size:11px;min-width:0}
-#coastWidget .coastFrame90 .lqw-trigger-copy>span,#coastWidget .coastFrame90 .lqw-trigger-copy>small {display:block;color:white;line-height:1.2}
-#coastWidget .coastFrame90 #weatherSource.lqw-open {background:#0b152a99;color:#fff;border:1px solid #ffffff45;padding:8px 10px;min-height:36px;font-size:11px;font-weight:700;border-radius:10px;white-space:nowrap;pointer-events:auto}
+/* Keep the original text-only weather overlay and attribution. */
+#coastWidget .coastFrame90 .lqw-trigger,
+#coastWidget .coastFrame90 #weatherSource.lqw-open {pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#coastWidget .coastFrame90 .lqw-trigger:focus-visible,
+#coastWidget .coastFrame90 #weatherSource.lqw-open:focus-visible {outline:2px solid #fff;outline-offset:3px;border-radius:4px}
 body.lqw-modal-open {overflow:hidden;overscroll-behavior:none}
 #lqWeatherDialog {--surface:#10213a;--edge:#283c58;--muted:#a9bad3;--blue:#08a9f4;--gold:#ffcf51;--paper:#f5f8ff;box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;width:min(560px,calc(100% - 24px));max-width:none;height:min(800px,calc(100vh - 28px));height:min(800px,calc(100dvh - 28px));max-height:none;background:#080f20;color:var(--paper);border:1px solid #344962;border-radius:24px;overflow:hidden;box-shadow:0 20px 70px #000b;font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif;line-height:1.4}
 #lqWeatherDialog::backdrop {background:#030913bb;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
@@ -94,7 +91,6 @@ body.lqw-modal-open {overflow:hidden;overscroll-behavior:none}
  #lqWeatherDialog .lqw-header{padding-left:12px;padding-right:12px}#lqWeatherDialog .lqw-tabs{margin-left:12px;margin-right:12px}#lqWeatherDialog .lqw-scroll{padding-left:12px;padding-right:12px}
  #lqWeatherDialog .lqw-card,#lqWeatherDialog .lqw-hero{padding:11px}#lqWeatherDialog .lqw-dayrow{grid-template-columns:minmax(0,1.3fr) 23px minmax(0,.9fr) 46px;gap:4px;padding:8px 5px}
  #lqWeatherDialog .lqw-dailyicon{font-size:18px}#lqWeatherDialog .lqw-hero-icon{font-size:54px}
- #coastWidget .coastFrame90 #weatherSource.lqw-open{padding:6px 7px}
 }
 /* Image-tile radar: no WebGL, with observation timestamps and an animated timeline. */
 #lqWeatherDialog .lqw-scroll {scrollbar-color:#38536c #0a1628;scrollbar-width:thin}

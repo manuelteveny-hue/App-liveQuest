@@ -69,28 +69,21 @@
   const source = $('weatherSource');
   const oldMain = overlay?.querySelector('.weatherMain');
   if (!overlay || !source || !oldMain || $('lqWeatherDialog')) return;
-  const mainButton = document.createElement('button');
-  mainButton.type='button';
-  mainButton.className='weatherMain lqw-trigger';
+  // Preserve the original home overlay exactly; only add accessible activation.
+  const mainButton = oldMain;
+  mainButton.classList.add('lqw-trigger');
+  mainButton.setAttribute('role','button');
+  mainButton.tabIndex=0;
   mainButton.setAttribute('aria-label','Afficher les prévisions météo de Paris');
   mainButton.setAttribute('aria-haspopup','dialog');
-  while (oldMain.firstChild) mainButton.append(oldMain.firstChild);
-  const oldText = mainButton.querySelector('div');
-  if (oldText) {
-    const label = document.createElement('span');
-    label.className='lqw-trigger-copy';
-    while(oldText.firstChild) label.append(oldText.firstChild);
-    oldText.replaceWith(label);
-  }
-  oldMain.replaceWith(mainButton);
-  const detailButton = document.createElement('button');
-  detailButton.type='button';
-  detailButton.id='weatherSource';
-  detailButton.className='lqw-open';
-  detailButton.textContent='Prévisions ›';
+  const detailButton = source;
+  detailButton.classList.add('lqw-open');
+  detailButton.setAttribute('href','#lqWeatherDialog');
+  detailButton.removeAttribute('target');
+  detailButton.removeAttribute('rel');
+  detailButton.setAttribute('role','button');
   detailButton.setAttribute('aria-haspopup','dialog');
-  detailButton.title=source.title;
-  source.replaceWith(detailButton);
+  detailButton.setAttribute('aria-label','Ouvrir les prévisions météo de Paris');
   const dialog = document.createElement('dialog');
   dialog.id='lqWeatherDialog';
   dialog.setAttribute('aria-labelledby','lqwTitle');
@@ -173,14 +166,15 @@
     const max=Math.max(...daily.map(x=>x.temperature_2m_max).filter(number));
     const spread=Math.max(1,max-min);
     const selected=daily.find(r=>r.time===selection);
-    return '<section class="lqw-card">'+heading('Prévisions sur 10 jours','Pluie : probabilité maximale du jour · cumul en mm')+
+    const details=(selected?'<section class="lqw-card" id="lqwDayDetail">'+heading(dateLabel(selection,'long'),'Prévisions heure par heure')+weatherStrip(h.filter(r=>r.time.slice(0,10)===selection))+'<div class="lqw-kpis">'+kpi('Rafales max.',mean(selected.wind_gusts_10m_max,' km/h'))+kpi('UV max.',mean(selected.uv_index_max,'',1))+kpi('Lever du soleil',safe(time(selected.sunrise)))+kpi('Coucher du soleil',safe(time(selected.sunset)))+'</div></section>':'');
+    const days='<section class="lqw-card">'+heading('Prévisions sur 10 jours','Pluie : probabilité maximale du jour · cumul en mm')+
       '<div class="lqw-dayrows">'+daily.map(r=>{
         const [icon,desc]=condition(r.weather_code);
         const hasRange=number(r.temperature_2m_min)&&number(r.temperature_2m_max)&&Number.isFinite(min)&&Number.isFinite(max);
         const start=hasRange?(r.temperature_2m_min-min)/spread*100:0,end=hasRange?(r.temperature_2m_max-min)/spread*100:0;
         return '<button type="button" class="lqw-dayrow" data-wx-date="'+safe(r.time)+'" aria-pressed="'+(selection===r.time)+'" aria-label="'+safe(dateLabel(r.time,'long')+' · '+desc+' · min '+format(r.temperature_2m_min,' degrés')+' · max '+format(r.temperature_2m_max,' degrés')+' · pluie '+format(r.precipitation_probability_max,'%'))+'"><span class="lqw-dayname"><b>'+safe(r.time===now.slice(0,10)?'Aujourd’hui':dateLabel(r.time))+'</b><small>'+safe(desc)+'</small></span><span class="lqw-dailyicon" aria-hidden="true">'+icon+'</span><span class="lqw-range"><span><small>'+mean(r.temperature_2m_min,'°')+'</small><b>'+mean(r.temperature_2m_max,'°')+'</b></span><i>'+(hasRange?'<em style="left:'+start+'%;width:'+Math.max(0,end-start)+'%"></em>':'')+'</i></span><span class="lqw-dayrain"><b>'+mean(r.precipitation_probability_max,'%')+'</b><small>'+mean(r.precipitation_sum,' mm',1)+'</small></span></button>';
-      }).join('')+'</div></section>'+
-      (selected?'<section class="lqw-card" id="lqwDayDetail">'+heading(dateLabel(selection,'long'),'Prévisions heure par heure')+weatherStrip(h.filter(r=>r.time.slice(0,10)===selection))+'<div class="lqw-kpis">'+kpi('Rafales max.',mean(selected.wind_gusts_10m_max,' km/h'))+kpi('UV max.',mean(selected.uv_index_max,'',1))+kpi('Lever du soleil',safe(time(selected.sunrise)))+kpi('Coucher du soleil',safe(time(selected.sunset)))+'</div></section>':'');
+      }).join('')+'</div></section>';
+    return details+days;
   }
   function renderRain(d,h,now) {
     const short=next(rows(d.minutely_15),now,8), longer=next(h,now,12);
@@ -236,6 +230,7 @@
     scroll.scrollTop=0; render();
   }
   function open(event) {
+    event?.preventDefault();
     event?.stopPropagation();
     if(dialog.open) return;
     opener=event?.currentTarget||mainButton;
@@ -250,6 +245,7 @@
   }
   mainButton.addEventListener('click',open);
   detailButton.addEventListener('click',open);
+  for(const trigger of [mainButton,detailButton]) trigger.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(e);}});
   $('lqwClose').addEventListener('click',()=>dialog.close());
   refresh.addEventListener('click',()=>{ if(tab==='rain')radarWidget?.refresh(true);load(true); });
   dialog.addEventListener('click',e=>{

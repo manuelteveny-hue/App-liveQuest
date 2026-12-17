@@ -1,6 +1,6 @@
 // LiveQuest V464 — resilient cache and audio range requests.
-const CACHE='livequest-mobile-468-weather-radar';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./renouveau.js?v=466','./weather-detail.js?v=468','./weather-detail.css?v=468','./radar-widget.js?v=468'];
+const CACHE='livequest-mobile-469-weather-home';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon.svg','./renouveau.js?v=466','./weather-detail.js?v=469','./weather-detail.css?v=469','./radar-widget.js?v=468'];
 const ASSETS=[
  './fishing-art.js',
  './fishing-cruise-ship-455.svg',
