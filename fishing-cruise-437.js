@@ -8,7 +8,7 @@
   const HOME=WORLD.homeIsland.name,DEST=WORLD.cruise.destination;
   const ARRIVAL_MS458=6500;
   const PRICE=4800, STAGES=['locked','offer','tickets','packing','port','boarding','ship','approach','island','returnShip','returnPort','home','done'];
-  const newState=()=>({version:1,stage:'locked',seaSeconds:0,delay:300+Math.floor(Math.random()*301),day:1,visits:[],memories:[],wins:[],waste:[],eco:false,location:'cabin'});
+  const newState=()=>({version:1,stage:'locked',seaSeconds:0,delay:300+Math.floor(Math.random()*301),day:1,visits:[],memories:[],wins:[],waste:[],eco:false,bridgeInvited:false,location:'cabin'});
   function normalize(s) {
     if(!s||typeof s!=='object')return newState();
     if(!STAGES.includes(s.stage))s.stage='locked';
@@ -17,6 +17,8 @@
     for(const k of ['visits','memories','wins','waste'])s[k]=Array.isArray(s[k])?[...new Set(s[k].filter(v=>typeof v==='string'))]:[];
     s.day=s.stage==='island'||s.stage==='approach'?2:['returnShip','returnPort','home','done'].includes(s.stage)?3:1;
     s.eco=!!s.eco;
+    // Existing saves that have already boarded the bridge keep their access.
+    s.bridgeInvited=!!s.bridgeInvited||s.visits.includes('bridge')||s.location==='bridge';
     return s;
   }
   const active=s=>STAGES.indexOf(s.stage)>=STAGES.indexOf('packing')&&s.stage!=='done';
@@ -35,13 +37,22 @@
   }
   function add(s,k,v){if(!s[k].includes(v))s[k].push(v)}
   const ship={
-    cabin:{name:'La cabine',desc:'Une suite panoramique avec grand lit, jacuzzi et balcon privé sur l’océan.',speaker:'Son épouse',line:'Trois jours rien que tous les deux, Théo. Même ta canne à pêche prend des vacances.',memory:'Photo de la cabine'},
-    pool:{name:'La piscine',desc:'Le soleil est haut, les transats sont libres et Kevin surveille le plongeoir.',speaker:'Kevin',line:'Le grand plongeon de 10 mètres ? Tranquille, chef. Enfin… presque.',games:['slide','dive']},
-    restaurant:{name:'Restaurant panoramique',desc:'La mer s’étend par-delà les grandes baies vitrées. Le dîner est compris dans le billet.',speaker:'Madame de Saint-Clair',line:'Un pêcheur à table ! J’espère que vous ne comptez pas demander le poids du poisson.',games:['karaoke'],memory:'Photo du dîner'},
+    cabin:{name:'La cabine',desc:'Théo et son épouse déposent leurs valises dans leur suite face à l’océan, puis découvrent le plan du Grand Horizon.',speaker:'Son épouse',line:'On a enfin les pieds à bord ! On pose les valises et on va explorer ? Trois jours rien que tous les deux.',memory:'Photo de la cabine'},
+    pool:{name:'La piscine',desc:'Le soleil est haut, les transats sont libres et Kevin surveille le plongeoir.',speaker:'Son épouse',line:'J’ai pris nos maillots ! On se baigne ? Mais laisse-moi gagner une fois au toboggan…',games:['slide','dive']},
+    restaurant:{name:'Restaurant panoramique',desc:'Un dîner en amoureux face à l’océan. Le commandant vient saluer les passagers et s’arrête à leur table.',speaker:'Commandant',line:'Bonsoir ! Alors, vous êtes pêcheur ? Venez tous les deux me rendre visite à la passerelle. Je vous montrerai les commandes du Grand Horizon !',games:['karaoke'],memory:'Photo du dîner'},
     casino:{name:'Le casino',desc:'Son épouse préfère profiter du paquebot. Théo retrouve Marcel au casino pour des parties amicales, sans mise de pièces.',speaker:'Marcel',line:'Je te préviens, Théo, ma stratégie est irréprochable. C’est la chance qui manque.',games:['poker']},
-    bridge:{name:'Passerelle du commandant',desc:'Un gouvernail bien trop grand pour le petit bateau de Théo.',speaker:'Commandant',line:'Je vous laisse la barre trente secondes. Ne touchez surtout pas au bouton rouge.',games:['steer'],memory:'Maquette du Grand Horizon'},
+    bridge:{name:'Passerelle',desc:'Invités par le commandant, les amoureux découvrent la salle de navigation et son immense vue panoramique.',speaker:'Commandant',line:'Bienvenue à la passerelle ! Théo, vous connaissez la mer. Ça vous dirait de prendre la barre un instant ?',games:['steer'],memory:'Maquette du Grand Horizon'},
     stars:{name:'Pont extérieur',desc:'Au pont arrière, la vue plonge sur le sillage du Grand Horizon et le jacuzzi bouillonne.',speaker:'Son épouse',line:'Regarde… On devrait prendre le temps de faire ça plus souvent.',memory:'Photo sous les étoiles'}
   };
+  // The couple can explore freely; only the crew-only bridge needs an invitation.
+  const canVisit=(s,id)=>s.stage==='island'?!!island[id]:!!ship[id]&&(id!=='bridge'||s.bridgeInvited);
+  function visitLocation(s,id){
+    if(!['ship','returnShip','island'].includes(s.stage)||!canVisit(s,id))return false;
+    if(s.stage!=='island'&&ship[s.location])add(s,'visits',s.location);
+    s.location=id;add(s,'visits',id);
+    if(s.stage!=='island'&&id==='restaurant')s.bridgeInvited=true;
+    return true;
+  }
   const island={
     aqua:{name:'Aqua Azul',desc:'Toboggans, eau turquoise et une course de bouées dans le lagon.',speaker:'Kevin',line:'Le dernier à la ligne d’arrivée paye les jus de fruits !',games:['slide','race']},
     park:{name:'Parc d’attractions',desc:'Les néons s’allument et les attractions tournent près de la grande roue.',speaker:'Gérard',line:'Je suis imbattable aux autos tamponneuses. C’est un fait scientifique.',games:['cars','balloons'],memory:'Peluche de Santa Azul'},
@@ -69,13 +80,13 @@
   };
   // The cutaway is intentionally an accessible overview of multiple decks.
   const shipMap444={
-    bridge:{label:'Commandant',x:219,y:96,side:'right'},pool:{label:'Piscine',x:220,y:182,side:'left'},
+    bridge:{label:'Passerelle',x:219,y:96,side:'right'},pool:{label:'Piscine',x:220,y:182,side:'left'},
     restaurant:{label:'Restaurant',x:184,y:284,side:'left'},casino:{label:'Casino',x:256,y:299,side:'right'},
     cabin:{label:'La cabine',x:184,y:376,side:'left'},stars:{label:'Pont extérieur',x:220,y:461,side:'right'}
   };
   // Coordinates from the supplied 1080 × 1560 vector plan (not the legacy canvas).
   const shipMap446={
-    bridge:{label:'Commandant',x:540,y:372,side:'right',zone:[300,320,480,100]},
+    bridge:{label:'Passerelle',x:540,y:372,side:'right',zone:[300,320,480,100]},
     pool:{label:'Piscine',x:540,y:576,side:'left',zone:[370,438,340,276]},
     restaurant:{label:'Restaurant',x:455,y:966,side:'left',zone:[386,878,150,176]},
     casino:{label:'Casino',x:625,y:966,side:'right',zone:[544,878,150,176]},
@@ -172,7 +183,8 @@
       if(view)return;
       preview=test;current=state||(!test?getState():null);
       if(!current||!active(current)||['packing','home'].includes(current.stage)||!frame||!panel||!root)return;
-      game=null;onOpen?.();mount();render();
+      normalize(current);if(['ship','returnShip'].includes(current.stage)&&current.location==='restaurant'&&!current.bridgeInvited){visitLocation(current,'restaurant');changed()}
+       game=null;onOpen?.();mount();render();
       view.querySelector('h2').focus({preventScroll:true});
       frame.scrollIntoView({block:'start',behavior:'instant'});
     };
@@ -197,7 +209,7 @@
       document.addEventListener('keydown',handleKey,true);
     }
     function step(){advance(current);changed();game=null;if(current.stage==='home'){const test=preview;close();onReturn?.(test);return}render()}
-    function visit(id){const places=current.stage==='island'?island:ship;if(!places[id])return;if(places===ship&&ship[current.location])add(current,'visits',current.location);current.location=id;add(current,'visits',id);changed();game=null;render();frame.scrollIntoView({block:'start',behavior:'instant'})}
+    function visit(id){if(!visitLocation(current,id))return;changed();game=null;render();frame.scrollIntoView({block:'start',behavior:'instant'})}
     function collect(id){add(current,'memories',id);changed();render()}
     function render() {
       if(!view||!current)return;
@@ -225,14 +237,18 @@
       segments.setAttribute('aria-label','Jour '+current.day+' sur 3');
       for(let d=1;d<=3;d++){const segment=el('span');segment.dataset.state=d<current.day?'done':d===current.day?'current':'pending';segments.append(segment)}
       overview.append(route,segments);detail.append(overview);
-      const artwork=el('div','','questTravel285 cruiseArt437');if(scene==='cabin')artwork.className+=' cruiseCabin452';if(scene==='casino')artwork.className+=' cruiseCasino453';const illustrated456={poker:'cruisePokerScene459',restaurant:'cruiseRestaurant456',bridge:'cruiseBridge456',pool:'cruisePool456',stars:'cruiseStern457',approach:'cruiseIsland458'};if(illustrated456[scene])artwork.className+=' '+illustrated456[scene];canvas=el('canvas');const hd455=['cabin','casino','port','boarding','returnPort','restaurant','bridge','pool','stars','approach','poker'].includes(scene),hd457=scene==='cabin'||scene==='casino'||!!illustrated456[scene];if(hd455)artwork.className+=' cruiseHD455';if(hd457)artwork.className+=' cruiseHD457';canvas.width=hd457?1440:hd455?960:480;canvas.height=canvas.width/2;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);
+      const artwork=el('div','','questTravel285 cruiseArt437');if(scene==='cabin')artwork.className+=' cruiseCabin452';if(scene==='casino')artwork.className+=' cruiseCasino453';const illustrated456={poker:'cruisePokerScene459',restaurant:'cruiseRestaurant456',bridge:'cruiseBridge456',pool:'cruisePool456',stars:'cruiseStern457',approach:'cruiseIsland458'};if(illustrated456[scene])artwork.className+=' '+illustrated456[scene];canvas=el('canvas');const hd455=['cabin','casino','port','boarding','returnPort','restaurant','bridge','pool','stars','approach','poker'].includes(scene),hd457=scene==='cabin'||scene==='casino'||!!illustrated456[scene];if(hd455)artwork.className+=' cruiseHD455';if(hd457)artwork.className+=' cruiseHD457';canvas.width=hd457?1440:hd455?960:480;canvas.height=canvas.width/2;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);
+       if(scene==='approach'){const vista=el('img','','cruiseArrivalVista460');vista.src='./fishing-cruise-island-458.jpg';vista.alt='Santa Azul : le quai, le village coloré, la grande roue et les toboggans au bord de l’eau';vista.width=1536;vista.height=768;vista.draggable=false;artwork.append(vista);}
+       artwork.append(canvas);
       if(scene==='casino'){
         const hit=button('Poker',()=>startGame('poker'),'cruisePokerHit459');hit.setAttribute('aria-label','Jouer à la table de poker');artwork.append(hit);
       }
       if(poker)renderPokerTable459(artwork,game);
       detail.append(artwork);
-      detail.append(dialogue(poker?'Croupier':cut?cut[1]:loc.speaker,poker?'Bienvenue à la table. Bernard et Marcel sont prêts !':cut?cut[2]:loc.line,true));
-      if(!cut&&!poker)detail.append(el('p',loc.desc,'cruisePlaceCopy451'));
+      const restaurantAfter=scene==='restaurant'&&current.visits.includes('bridge');
+       detail.append(dialogue(poker?'Croupier':cut?cut[1]:restaurantAfter?'Son épouse':loc.speaker,poker?'Bienvenue à la table. Bernard et Marcel sont prêts !':cut?cut[2]:restaurantAfter?'On ne racontera à personne que je t’ai vu piloter un paquebot !':loc.line,true));
+      if(!cut&&!poker)detail.append(el('p',restaurantAfter?'Le couple profite de la vue et reprend tranquillement son dîner.':loc.desc,'cruisePlaceCopy451'));
+       if(scene==='restaurant'&&current.bridgeInvited&&!current.visits.includes('bridge')&&!game){detail.append(button('Rejoindre la passerelle',()=>visit('bridge'),'questNext285 cruisePrimary437'));}
       if(cut&&stage==='boarding'){
         const status=el('div','Embarquement en cours…','cruiseBoarding448');status.setAttribute('role','status');detail.append(status);
       }else if(stage==='approach'){
@@ -266,11 +282,11 @@
         if(aboard){
           renderShipMap(layout);
           const lower=el('section','','cruiseStoryFrame449 cruiseExpedition451 cruiseLower452');
-          lower.append(el('h3','À bord du Grand Horizon'),el('p','Choisir un lieu à explorer','cruisePlaceCopy451'));
+          lower.append(el('h3','À bord du Grand Horizon'),el('p',current.bridgeInvited?'Choisir un lieu à explorer':'Explorez le paquebot. La passerelle est réservée à l’équipage.','cruisePlaceCopy451'));
           if(extraActions.children.length)lower.append(extraActions);
           const destinations=el('nav','','cruisePlaces437 cruisePlaces451');
           destinations.setAttribute('aria-label','Tous les lieux à bord');
-          for(const [id,p] of Object.entries(ship)){const b=button(p.name,()=>visit(id),id===scene?'selected':'');b.setAttribute('aria-pressed',String(id===scene));destinations.append(b)}
+          for(const [id,p] of Object.entries(ship)){const unlocked=canVisit(current,id),b=button(p.name+(unlocked?'':' · 🔒'),()=>visit(id),id===scene?'selected':'');b.disabled=!unlocked;b.setAttribute('aria-pressed',String(id===scene));if(!unlocked)b.title='Accessible sur invitation du commandant au restaurant';destinations.append(b)}
           lower.append(destinations,footer);layout.append(lower);
         }else detail.append(footer);
         if(scene==='waste')renderEco();
@@ -292,14 +308,15 @@
       for(const [id,p] of Object.entries(shipMap446)){
         const [x,y,w,h]=p.zone,on=id===scene;
         const hit=svg('rect',{x,y,width:w,height:h,rx:14,fill:on?'#ffd36a22':'transparent',stroke:on?'#ffcd55':'none','stroke-width':8,class:'cruiseDeckHit446'});
-        hit.addEventListener('click',()=>visit(id));overlay.append(hit);
+        if(canVisit(current,id))hit.addEventListener('click',()=>visit(id));else hit.setAttribute('pointer-events','none');overlay.append(hit);
       }
       for(const [id,p] of Object.entries(shipMap446)){
         const on=id===scene,x2=p.side==='left'?285:795;
         overlay.append(svg('path',{d:'M'+p.x+' '+p.y+'H'+x2,fill:'none',stroke:'#17335c','stroke-width':8,'pointer-events':'none'}),svg('path',{d:'M'+p.x+' '+p.y+'H'+x2,fill:'none',stroke:on?'#ffdc87':'#fff','stroke-width':4,'pointer-events':'none'}));
         const point=svg('circle',{cx:p.x,cy:p.y,r:20,fill:on?'#efb42c':'#153855',stroke:'#fff','stroke-width':7,'pointer-events':'none'});overlay.append(point);
         const b=button(p.label,e=>{visit(id);if(e?.detail===0)view?.querySelector('[data-cruise-location="'+id+'"]')?.focus({preventScroll:true})},'cruiseSpot446 '+p.side+(on?' selected':''));
-        b.dataset.cruiseLocation=id;b.style.top=(p.y/1560*100)+'%';b.setAttribute('aria-label',ship[id].name);b.setAttribute('aria-pressed',String(on));map.append(b);
+        b.disabled=!canVisit(current,id);if(b.disabled){b.textContent=p.label+' 🔒';b.title='Sur invitation du commandant au restaurant'}
+         b.dataset.cruiseLocation=id;b.style.top=(p.y/1560*100)+'%';b.setAttribute('aria-label',ship[id].name+(b.disabled?' — accès sur invitation au restaurant':''));b.setAttribute('aria-pressed',String(on));map.append(b);
       }
       card.append(heading,map);target.append(card);
     }
@@ -539,6 +556,6 @@
       if(scene==='waste'){R(42,78,327,111,'#a9aaa0');R(42,71,327,9,'#788981');R(65,107,112,82,'#757f75');R(220,109,119,38,'#697d7c');for(let i=0;i<3;i++){R(109+i*80,34,20,40,'#818a83');R(108+i*80,29,23,7,'#656e6c')}for(let i=0;i<Math.max(0,5-s.waste.length);i++){let x=96+i*61;R(x,210+i%2*8,13,6,['#7b9b9a','#bb7771','#6b7c71'][i%3]);R(x+3,206+i%2*8,6,4,'#d4cda6')}couple(34,215,1.2)}
     }
   }
-  global.LiveQuestCruise437={PRICE,newState,normalize,active,eligible,tick,offer,purchase,testOffer,purchaseTest,advance,createUI,stageScenes,ship,island,games,draw,arrivalPose458,ARRIVAL_MS458,drawHouseCharacter442,shipMap444,drawShipMap444};
+  global.LiveQuestCruise437={PRICE,newState,normalize,active,eligible,tick,offer,purchase,testOffer,purchaseTest,advance,canVisit,visitLocation,createUI,stageScenes,ship,island,games,draw,arrivalPose458,ARRIVAL_MS458,drawHouseCharacter442,shipMap444,drawShipMap444};
 })(typeof window==='undefined'?globalThis:window);
 

@@ -384,3 +384,9 @@ html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruisePokerScen
 #coastWidget .cruisePokerCard459[data-red="true"]{color:#a44949!important}
 #coastWidget .cruisePokerCard459[aria-pressed="true"]{transform:translateY(-13%);outline:2px solid #f1ce7b;background:#d8e6e2!important}
 #coastWidget .cruisePokerCard459:disabled{opacity:1}
+
+/* V460 — Santa Azul: explicit 2:1 vista behind the animated liner. */
+#coastWidget .cruiseScene442 .cruiseIsland458{position:relative;isolation:isolate;aspect-ratio:2/1}
+#coastWidget .cruiseScene442 .cruiseArrivalVista460{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:fill;display:block;z-index:0;pointer-events:none}
+#coastWidget .cruiseScene442 .cruiseIsland458 canvas{position:relative;z-index:1;background:transparent!important;width:100%;height:auto}
+#coastWidget .cruiseVector446 .cruiseSpot446:disabled,#coastWidget .cruisePlaces451 button:disabled{opacity:.55;cursor:not-allowed;filter:saturate(.6)}
