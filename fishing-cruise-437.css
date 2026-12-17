@@ -390,3 +390,40 @@ html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruisePokerScen
 #coastWidget .cruiseScene442 .cruiseArrivalVista460{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:fill;display:block;z-index:0;pointer-events:none}
 #coastWidget .cruiseScene442 .cruiseIsland458 canvas{position:relative;z-index:1;background:transparent!important;width:100%;height:auto}
 #coastWidget .cruiseVector446 .cruiseSpot446:disabled,#coastWidget .cruisePlaces451 button:disabled{opacity:.55;cursor:not-allowed;filter:saturate(.6)}
+
+/* V463 — home announcement is layered just below the house rather than over the scene. */
+body.fishingOnly207 #coastWidget[data-cruise-home-focus457="true"]>.cruiseSurprise448,
+#coastWidget[data-cruise-home-focus457="true"]>.cruiseSurprise448{position:relative;display:flex!important;left:auto;right:auto;bottom:auto;margin:6px 12px -64px;z-index:45;min-height:44px;max-height:72px;box-sizing:border-box;pointer-events:auto}
+#coastWidget[data-cruise-home-focus457="true"]>.cruiseSurprise448 .cruiseSurpriseScroll455{max-height:70px}
+/* The illustrated chairs anchor the seated bodies: hips at seat level, feet down toward the carpet. */
+#coastWidget .cruisePokerActor459.bernard{left:4.7%;top:24.7%;width:14.4%;transform:rotate(-2deg);transform-origin:50% 65%}
+#coastWidget .cruisePokerActor459.marcel{right:4.7%;top:24.7%;width:14.4%;transform:rotate(2deg);transform-origin:50% 65%}
+#coastWidget .cruisePokerActor459.dealer{left:43.7%;top:7%;width:12.6%;height:34%;overflow:hidden}
+#coastWidget .cruisePokerActor459[data-folded="true"]{opacity:.55}
+#coastWidget .cruisePokerSeat463{position:absolute;z-index:4;display:grid;gap:1px;color:#ffe9ca;background:#182536e8;border:1px solid #c9ab73a0;border-radius:6px;padding:3px 6px;font-size:clamp(8px,1.9vw,13px);line-height:1.04;min-width:16%;text-align:center;pointer-events:none}
+#coastWidget .cruisePokerSeat463.bernard{left:3%;top:4%}#coastWidget .cruisePokerSeat463.marcel{right:3%;top:4%}
+#coastWidget .cruisePokerSeat463 small{font-size:.77em;color:#d9e7ef}#coastWidget .cruisePokerSeat463[data-turn="true"]{border-color:#ffe28c;box-shadow:0 0 7px #f4c46c88}
+#coastWidget .cruisePokerBoard463,#coastWidget .cruisePokerOpp463,#coastWidget .cruisePokerHero463{position:absolute;z-index:5;display:flex;justify-content:center;align-items:center;gap:4%;line-height:1;pointer-events:none}
+#coastWidget .cruisePokerBoard463{left:35%;right:35%;top:51%;height:16%;gap:3%}
+#coastWidget .cruisePokerOpp463{top:50.5%;height:12%;width:13%}#coastWidget .cruisePokerOpp463.bernard{left:21%}#coastWidget .cruisePokerOpp463.marcel{right:21%}
+#coastWidget .cruisePokerHero463{left:39%;right:39%;bottom:3%;height:23%;gap:5%}
+#coastWidget .cruisePokerCard463{display:grid;place-items:center;aspect-ratio:0.73;height:100%;max-width:45%;box-sizing:border-box;background:#fff8e6;border:1px solid #dac394;border-radius:4px;color:#17283a;font-weight:800;font-size:clamp(11px,2.4vw,22px);box-shadow:0 2px 6px #0007;white-space:nowrap;animation:pokerDeal463 .22s ease-out both}
+#coastWidget .cruisePokerBoard463 .cruisePokerCard463{max-width:18%;font-size:clamp(9px,1.9vw,17px)}#coastWidget .cruisePokerOpp463 .cruisePokerCard463{font-size:clamp(8px,1.9vw,14px)}
+#coastWidget .cruisePokerCard463[data-red="true"]{color:#af352f}#coastWidget .cruisePokerCard463.back{color:#f5dc9b;background:repeating-linear-gradient(45deg,#24496c 0 4px,#183451 4px 8px);border:1px solid #e6ca82}#coastWidget .cruisePokerCard463.empty{background:#163b231f;border:1px dashed #e2c97375;box-shadow:none}
+#coastWidget .cruisePokerPot463{position:absolute;z-index:5;top:43%;left:50%;transform:translateX(-50%);background:#193323e8;color:#ffe0a2;border:1px solid #cfaa68;border-radius:10px;padding:3px 8px;font-size:clamp(9px,2.1vw,15px);font-weight:750;white-space:nowrap}
+@keyframes pokerDeal463{from{opacity:0;transform:translateY(-5px) scale(.93)}to{opacity:1;transform:none}}
+#coastWidget .cruiseHoldem463{display:grid;gap:9px;padding:9px 0;color:inherit}
+#coastWidget .cruiseHoldem463 p,#coastWidget .cruiseHoldem463 h3{margin:0}
+#coastWidget .cruisePokerStatus463{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;border:1px solid #94734c77;border-radius:8px;padding:8px 10px;background:#1a2934;color:#fbedda;font-size:12px;font-variant-numeric:tabular-nums}
+#coastWidget .cruisePokerStatus463 strong{color:#f9d487}#coastWidget .cruisePokerTurn463{font-weight:700;color:#e8c984}
+#coastWidget .cruisePokerActions463{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#coastWidget .cruisePokerActions463 button{min-height:42px}#coastWidget .cruisePokerFold463{color:#ffb6ad!important;border-color:#985e5a!important}#coastWidget .cruisePokerCall463{color:#d9f9ee!important;border-color:#719f8d!important}
+#coastWidget .cruisePokerAmount463{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #98795688;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:700}
+#coastWidget .cruisePokerAmount463 input{width:50%;box-sizing:border-box;min-height:40px;padding:4px 8px;border:1px solid #aa956d;border-radius:7px;color:#faf1df;background:#1c2a37;font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
+#coastWidget .cruisePokerAmount463 input[aria-invalid="true"]{border-color:#f58d83}
+#coastWidget .cruisePokerShortcuts463{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#coastWidget .cruisePokerShortcuts463 button{min-height:35px;font-size:12px;padding:3px 2px}
+#coastWidget .cruisePokerLog463{border-top:1px solid #b39a7455;padding-top:6px;color:#ccc4ae;font-size:11px}
+@media(prefers-reduced-motion:reduce){#coastWidget .cruisePokerCard463{animation:none}}
+/* Align the hips with the cushion and the dealer's hands with the table edge. */
+#coastWidget .cruisePokerActor459.bernard,#coastWidget .cruisePokerActor459.marcel{top:27.5%}
+#coastWidget .cruisePokerActor459.dealer{top:16.5%;height:26.5%}

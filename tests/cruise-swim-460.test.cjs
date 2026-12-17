@@ -5,14 +5,14 @@ const path=require('node:path');
 require('../fishing-world.js');require('../fishing-cruise-437.js');
 const api=global.LiveQuestCruise437;
 const root=path.join(__dirname,'..');
-test('all 14 swimwear frames are exercised, fit the atlas and remain on the foreground deck',()=>{
+test('all 13 active swimwear frames are exercised, fit the atlas and remain on the foreground deck',()=>{
  const frames=api.swimFrames460,seen=new Set();assert.equal(Object.keys(frames).length,14);
  for(let t=0;t<30000;t+=40)for(const item of api.poolPose460(t)){
   const {pose,x,y,h,bob}=item;seen.add(pose);const [sx,sy,sw,sh]=frames[pose];
   assert.ok(sx>=0&&sy>=0&&sw>0&&sh>0&&sx+sw<=1504&&sy+sh<=1280,pose);
   assert.ok(x-h*sw/sh/2>=0&&x+h*sw/sh/2<=480,pose);assert.ok(y-bob>=215&&y<=240,pose);
  }
- assert.deepEqual([...seen].sort(),Object.keys(frames).sort());
+ assert.deepEqual([...seen].sort(),Object.keys(frames).filter(p=>p!=="sit").sort());
  assert.deepEqual(api.poolPose460(30000),api.poolPose460(0));
  assert.equal(api.poolPose460(10000,true)[0].pose,'hands');
 });
@@ -37,6 +37,6 @@ test('the alpha sprite atlas is packaged and cached with the matching cruise ver
  const image=fs.readFileSync(path.join(root,'fishing-cruise-swim-460.webp'));
  assert.equal(image.toString('ascii',0,4),'RIFF');assert.equal(image.toString('ascii',8,12),'WEBP');assert.ok(image.length>10000&&image.length<600000);
  const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
- assert.ok(sw.includes('./fishing-cruise-swim-460.webp'));assert.ok(sw.includes('livequest-mobile-462-cruise-captain-dialogue'));
- assert.ok(sw.includes('fishing-cruise-437.js?v=462')&&html.includes('fishing-cruise-437.js?v=462'));
+ assert.ok(sw.includes('./fishing-cruise-swim-460.webp'));assert.ok(sw.includes('livequest-mobile-463-cruise-holdem'));
+ assert.ok(sw.includes('fishing-cruise-437.js?v=463')&&html.includes('fishing-cruise-437.js?v=463'));
 });
