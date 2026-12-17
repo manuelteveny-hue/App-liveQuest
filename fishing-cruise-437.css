@@ -251,3 +251,64 @@ html[data-cruise447="true"][data-cruise-light448="night"]{--cruiseVeil448:rgba(2
 html[data-cruise447="true"][data-cruise-narration448="true"]{--cruiseVeil448:rgba(2,13,28,.53)}
 html[data-cruise447="true"][data-cruise-narration448="true"][data-cruise-light448="dusk"]{--cruiseVeil448:rgba(11,14,32,.65)}
 html[data-cruise447="true"][data-cruise-narration448="true"][data-cruise-light448="night"]{--cruiseVeil448:rgba(1,7,23,.76)}
+
+/* V451 — same palette, layer hierarchy and navigation as the treasure expedition. */
+#coastWidget[data-cruise442="true"]{
+ --cruise-shell451:#19393d;--cruise-outline451:#628c80;--cruise-inset451:#365b58;
+ --cruise-pane451:#244247;--cruise-line451:#547e75;--cruise-ink451:#e5efdf;
+ --cruise-accent451:#b9d6bd;--cruise-button451:#527d68;--cruise-button-edge451:#779785;
+}
+#coastWidget[data-cruise-theme451="story"]{
+ --cruise-shell451:#29211e;--cruise-outline451:#a17b51;--cruise-inset451:#4b3325;
+ --cruise-pane451:#493327;--cruise-line451:#b98f54;--cruise-ink451:#fff0d4;
+ --cruise-accent451:#eac48b;--cruise-button451:#855f3f;--cruise-button-edge451:#ba9567;
+}
+#coastWidget[data-cruise-theme451="night"]{
+ --cruise-shell451:#1b293e;--cruise-outline451:#687fa0;--cruise-inset451:#354861;
+ --cruise-pane451:#253751;--cruise-line451:#526e93;--cruise-ink451:#e1e9f8;
+ --cruise-accent451:#e4cc94;--cruise-button451:#435d86;--cruise-button-edge451:#8096b5;
+}
+#coastWidget[data-cruise-theme451="island"]{
+ --cruise-shell451:#24392e;--cruise-outline451:#81986c;--cruise-inset451:#405845;
+ --cruise-pane451:#324838;--cruise-line451:#7b9568;--cruise-accent451:#edda98;
+}
+html[data-cruise447="true"] #coastWidget .cruiseLayout446{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseExpedition451{
+ color:var(--cruise-ink451);background:var(--cruise-shell451);border:1px solid var(--cruise-outline451);
+ border-radius:12px;box-shadow:inset 0 0 0 2px var(--cruise-inset451),0 3px 0 #09243280;
+ padding:10px;gap:8px;transition:background .28s,border-color .28s;animation:cruiseEnter451 .35s ease-out both;
+}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseExpedition451 .cruiseHead437{
+ padding:0 2px 4px;gap:7px;min-width:0;
+}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseExpedition451 .cruiseHead437 small{color:var(--cruise-accent451);font:700 9px ui-monospace,monospace;letter-spacing:1px}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseExpedition451 .cruiseHead437 h2{color:#f4dfbc;font:700 17px/1.2 system-ui}
+#coastWidget .cruiseOverview451{display:grid;gap:5px}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseExpedition451 .cruiseRoute444{background:var(--cruise-pane451);border:1px solid var(--cruise-line451);color:var(--cruise-ink451);border-radius:5px}
+#coastWidget .cruiseSteps451{width:100%;margin:0;gap:4px}
+#coastWidget .cruiseSteps451 span{height:3px;background:#a2a19a36;border-radius:2px;transition:background .3s}
+#coastWidget .cruiseSteps451 [data-state="done"]{background:#c9a56d}
+#coastWidget .cruiseSteps451 [data-state="current"]{background:#f0d7a2;animation:cruiseCurrent451 3s ease-in-out infinite}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseExpedition451 .cruiseArt437{border:1px solid var(--cruise-line451);border-radius:7px;aspect-ratio:2/1}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseExpedition451 .cruiseNarration442{
+ background:var(--cruise-pane451);border:1px solid var(--cruise-line451);border-radius:5px;
+ padding:8px 10px;box-shadow:2px 2px 0 #10212b55;gap:3px;
+}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseExpedition451 .cruiseNarration442 b{color:var(--cruise-accent451)!important;font:700 10px ui-monospace,monospace}
+#coastWidget .cruisePlaceCopy451{font:12px/1.45 system-ui;color:var(--cruise-ink451);margin:0;padding:2px 3px;opacity:.86}
+#coastWidget .cruiseExpedition451 .cruiseUpperActions444,#coastWidget .cruisePlaces451{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#coastWidget .cruiseExpedition451 .cruiseUpperActions444 button,#coastWidget .cruiseExpedition451 .cruisePlaces451 button{background:var(--cruise-pane451);color:var(--cruise-ink451);border:1px solid var(--cruise-line451);border-radius:5px;min-height:38px;white-space:normal;font:650 11px/1.25 system-ui;padding:7px}
+#coastWidget .cruiseExpedition451 .cruisePlaces451 button.selected{background:var(--cruise-accent451);color:var(--cruise-shell451);border-color:var(--cruise-accent451)}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseExpedition451 .cruiseNav451{display:grid;gap:5px;margin:0;padding:8px;background:var(--cruise-pane451);border:1px solid var(--cruise-line451);border-radius:7px}
+#coastWidget .cruiseNav451 small{font:10px/1.3 system-ui;color:var(--cruise-accent451)}
+#coastWidget .cruiseNavButtons451{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:6px 0 0;border-top:1px solid var(--cruise-line451)}
+#coastWidget .cruiseExpedition451 .cruiseNavButtons451 button{flex:1 1 105px;width:auto;max-width:none;min-height:38px;margin:0;padding:7px 8px;white-space:normal;border-radius:5px;font:650 11px/1.25 system-ui}
+html[data-cruise447="true"] #coastWidget[data-cruise442="true"] .cruiseExpedition451 :is(.cruisePrimary437,.questNext285){background:var(--cruise-button451);color:#fff3d4;border:1px solid var(--cruise-button-edge451)}
+#coastWidget .cruiseExpedition451 .cruiseNavButtons451 .questBack286{background:transparent;color:var(--cruise-ink451);border:1px solid var(--cruise-line451)}
+#coastWidget[data-cruise442="true"] .cruiseControls442>section{border:1px solid var(--cruise-line451);background:var(--cruise-pane451)}
+#coastWidget[data-cruise442="true"] .fishPanel90:has(.cruiseControls442[hidden]){display:none!important}
+@keyframes cruiseEnter451{from{opacity:.72;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cruiseCurrent451{0%,100%{opacity:1}50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){#coastWidget .cruiseExpedition451,#coastWidget .cruiseSteps451 span{animation:none!important}}
+/* Continuous animated water is a single image, not a moving box. */
+html[data-cruise447="true"]{background-image:linear-gradient(var(--cruiseVeil448),var(--cruiseVeil448)),url('./fishing-cruise-water-451.svg')!important}

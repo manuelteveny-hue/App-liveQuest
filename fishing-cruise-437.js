@@ -177,7 +177,7 @@
     function close(){
       cancelAnimationFrame(raf);raf=0;game=null;
       view?.remove();body?.remove();view=null;current=null;canvas=null;body=null;
-      delete root.dataset.cruise442;delete root.dataset.cruiseCut442;root.style?.removeProperty?.('--cruise-water444');
+      delete root.dataset.cruise442;delete root.dataset.cruiseCut442;delete root.dataset.cruiseTheme451;root.style?.removeProperty?.('--cruise-water444');
       delete document.documentElement.dataset.cruise447;delete document.documentElement.dataset.cruiseNarration448;delete document.documentElement.dataset.cruiseLight448;document.documentElement.style.removeProperty('--cruise-water447');
       document.removeEventListener('keydown',handleKey,true);
     }
@@ -204,23 +204,29 @@
       const cut=stageScenes[stage],title=cut?cut[0]:loc.name,aboard=stage==='ship'||stage==='returnShip';
       scene=cut?stage:(places[current.location]?current.location:Object.keys(places)[0]);
       root.dataset.cruiseCut442=String(!!cut);document.documentElement.dataset.cruiseNarration448=String(!!cut);document.documentElement.dataset.cruiseLight448=scene==='stars'?'night':stage==='returnPort'?'dusk':'day';
+      root.dataset.cruiseTheme451=cut?'travel':scene==='stars'?'night':['restaurant','casino','village'].includes(scene)?'story':stage==='island'?'island':'deck';
       boardingElapsed448=0;boardingFrame448=0;
       body.hidden=!!cut;
       const header=el('header','','questHeader285 cruiseHead437'),titles=el('div','','cruiseTitles444');
       const logo=el('canvas','','cruiseLogo444');logo.width=106;logo.height=80;logo.setAttribute('aria-hidden','true');drawCruiseLogo444(logo);header.append(logo);
-      titles.append(el('small',preview?'LE GRAND HORIZON · TEST':'LE GRAND HORIZON · UNE PARENTHÈSE EN MER'),el('h2',title));titles.lastChild.id='cruiseTitle437';titles.lastChild.tabIndex=-1;
+      titles.append(el('small',preview?'APERÇU · CROISIÈRE TEST':'CARNET D’AVENTURES · LE GRAND HORIZON'),el('h2',title));titles.lastChild.id='cruiseTitle437';titles.lastChild.tabIndex=-1;
       header.append(titles,el('span','Jour '+current.day+' / 3','cruiseDay437'));
       if(preview)header.append(button('Quitter le test',()=>{close();onTestExit?.()},'cruiseSmall437'));
       const layout=aboard&&!game?el('div','','cruiseLayout446'):null;
-      const detail=el('section','','cruiseDetail446 cruiseStoryFrame449');
+      const detail=el('section','','cruiseDetail446 cruiseStoryFrame449 cruiseExpedition451');
       if(layout){layout.append(detail);view.append(layout)}else view.append(detail);
       detail.append(header);
       const route=el('div','','cruiseRoute444'),track=el('span','','cruiseTrack444'),progress=el('i');
       progress.style.width=(stage==='port'||stage==='boarding'?8:stage==='ship'?42:stage==='approach'?86:stage==='island'?100:stage==='returnShip'?60:100)+'%';
       track.append(progress);route.append(el('span',current.day===3?DEST:HOME),track,el('span',current.day===3?HOME:DEST));
-      detail.append(route);
+      const overview=el('div','','cruiseOverview451');
+      const segments=el('div','','questProgress297 cruiseSteps451');
+      segments.setAttribute('aria-label','Jour '+current.day+' sur 3');
+      for(let d=1;d<=3;d++){const segment=el('span');segment.dataset.state=d<current.day?'done':d===current.day?'current':'pending';segments.append(segment)}
+      overview.append(route,segments);detail.append(overview);
       const artwork=el('div','','questTravel285 cruiseArt437');canvas=el('canvas');canvas.width=480;canvas.height=240;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);artwork.append(canvas);detail.append(artwork);
       detail.append(dialogue(cut?cut[1]:loc.speaker,cut?cut[2]:loc.line,true));
+      if(!cut)detail.append(el('p',loc.desc,'cruisePlaceCopy451'));
       if(cut&&stage==='boarding'){
         const status=el('div','Embarquement en cours…','cruiseBoarding448');status.setAttribute('role','status');detail.append(status);
       }else if(cut){
@@ -231,19 +237,22 @@
         if(loc.games)for(const id of loc.games)actions.append(button(games[id].name+(current.wins.includes(id)?' ✓':''),()=>startGame(id)));
         if(loc.memory){const saved=current.memories.includes(loc.memory),memory=button(saved?'Souvenir conservé ✓':'Garder un souvenir · '+loc.memory,()=>collect(loc.memory));memory.disabled=saved;actions.append(memory)}
         if(loc.extra&&!current.memories.includes(loc.extra))actions.append(button('Prendre · '+loc.extra,()=>collect(loc.extra)));
-        if(aboard){
-          if(actions.children.length)detail.append(actions);
-          renderShipMap(layout);
-        }else{
-          const nav=el('nav','','cruisePlaces437');nav.setAttribute('aria-label','Lieux de l’île');
+        if(actions.children.length)detail.append(actions);
+        if(!aboard){
+          const nav=el('nav','','cruisePlaces437 cruisePlaces451');nav.setAttribute('aria-label','Lieux de l’île');
           for(const [id,p] of Object.entries(places)){const b=button(p.name,()=>visit(id),id===scene?'selected':'');b.setAttribute('aria-pressed',String(id===scene));nav.append(b)}
-          body.append(nav,el('p',loc.desc));
-          if(actions.children.length)body.append(actions);
+          detail.append(nav);
         }
-        if(scene==='waste')renderEco();
-        const footer=el('footer','','cruiseFooter437');
+        const footer=el('footer','','cruiseFooter437 cruiseNav451');
         const next=stage==='ship'?'Jour 2 · Cap sur Santa Azul':stage==='island'?'Jour 3 · Remonter à bord':'Retour à '+HOME;
-        footer.append(el('small','Souvenirs '+current.memories.length+' · Activités '+current.wins.length+'/9'+(current.eco?' · Île protégée ✓':'')),button(next,()=>{step();if(view)frame.scrollIntoView({block:'start',behavior:'instant'})},'cruisePrimary437'));body.append(footer);
+        const nav=el('nav','','questChoices286 cruiseNavButtons451');nav.setAttribute('aria-label','Navigation de la croisière');
+        if(aboard&&scene!=='cabin')nav.append(button('Retour à la cabine',()=>visit('cabin'),'questBack286'));
+        if(!aboard&&scene!=='village')nav.append(button('Retour au village',()=>visit('village'),'questBack286'));
+        nav.append(button(next,()=>{step();if(view)frame.scrollIntoView({block:'start',behavior:'instant'})},'questNext285 cruisePrimary437'));
+        footer.append(el('small','Souvenirs '+current.memories.length+' · Activités '+current.wins.length+'/9'+(current.eco?' · Île protégée ✓':'')),nav);detail.append(footer);
+        if(aboard)renderShipMap(layout);
+        if(scene==='waste')renderEco();
+        body.hidden=scene!=='waste';
       }
       animate();
     }
@@ -253,7 +262,7 @@
       const visited=new Set(current.visits.filter(id=>ship[id]));visited.add(scene);
       heading.append(el('strong','Explorer le paquebot'),el('small',visited.size+' / 6 lieux visités'));
       const map=el('nav','','cruiseMap444 cruiseVector446');map.setAttribute('aria-label','Plan du Grand Horizon, six lieux visitables');
-      const art=el('img','','cruiseMapArt444');art.src='./fishing-cruise-ship-448.svg';art.alt='';art.width=1080;art.height=1560;art.draggable=false;map.append(art);
+      const art=el('img','','cruiseMapArt444');art.src='./fishing-cruise-ship-451.svg';art.alt='';art.width=1080;art.height=1560;art.draggable=false;map.append(art);
       const svg=(tag,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n};
       const overlay=svg('svg',{viewBox:'0 0 1080 1560',class:'cruiseMapOverlay446','aria-hidden':'true'});
       map.append(overlay);
