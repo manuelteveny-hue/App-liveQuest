@@ -660,16 +660,19 @@ function syncTabacAgenda(force=false,now=Date.now()){
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch{storageOK=false}if(storageOK)syncTabacAgenda();}
 // Offset only the visible timer. Keep the saved history and health calculations intact.
+const directClock=new URLSearchParams(location.search).get('clock')==='51322';
+if(directClock)state.selected='cannabis';
 const clockAnchor=(()=>{
  const initialDuration=5*DAY+(13*60+22)*60000;
  const key=KEY+'-cannabis-clock-v2',t=state.tracks.cannabis,now=Date.now(),st=stats(t,now);
- try{const saved=localStorage.getItem(key);if(saved)return JSON.parse(saved)}catch{}
- const anchor=st.active&&st.streak<initialDuration?{start:t.start,last:now-st.streak,from:now-initialDuration}:null;
+ try{const saved=localStorage.getItem(key);if(saved&&saved!=="null")return JSON.parse(saved)}catch{}
+ const anchor=(st.active&&st.streak<initialDuration)||(!t.start&&directClock)?{start:t.start,last:st.active?now-st.streak:null,from:now-initialDuration}:null;
  try{localStorage.setItem(key,JSON.stringify(anchor))}catch{}
  return anchor;
 })();
 function clockStats(t,now){
  const st=stats(t,now);
+ if(t===state.tracks.cannabis&&!t.start&&clockAnchor?.last===null)st.preview=now-clockAnchor.from;
  if(t===state.tracks.cannabis&&st.active&&clockAnchor?.start===t.start&&clockAnchor.last===now-st.streak){
   st.streak=now-clockAnchor.from;
   st.best=Math.max(st.best,st.streak);
@@ -748,7 +751,7 @@ function updateHomeWidget(now=Date.now()){
  const setHome=(id,value)=>{const el=document.getElementById(id);if(el&&el.textContent!==value)el.textContent=value};
  for(const [kind,id] of [['cannabis','rqHomeCannabis'],['tabac','rqHomeTabac']]){
   const t=state.tracks[kind],st=clockStats(t,now);
-  setHome(id,st.active?duration(st.streak):isPlanned(t,now)?'Dans '+countdown(t.start,now):'À démarrer');
+  setHome(id,st.preview!=null?duration(st.preview):st.active?duration(st.streak):isPlanned(t,now)?'Dans '+countdown(t.start,now):'À démarrer');
  }
  const total=getTotal(now);
  setHome('rqHomeSaved',total==null?'À renseigner':euro(total));
@@ -760,7 +763,10 @@ if(homeWidget){
  updateHomeWidget();
 }
 
-function intro(t){const k=kinds[state.selected];return `<section class="rq-card rq-hero"><div class="rq-eyebrow">Point de départ</div><div class="rq-big">Jour 0</div><p>Quand tu es prêt, lance ton compteur ${k.name.toLowerCase()}. Tu peux choisir l’heure de ta dernière consommation, puis entrer tes anciennes habitudes.</p><div class="rq-actionrow">${button("Démarrer maintenant","start","rq-primary")}${button("Choisir la date","settings")}</div></section>`}
+function intro(t){
+ const preview=clockStats(t,Date.now()).preview;
+ if(preview!=null)return `<section class="rq-card rq-hero"><div class="rq-eyebrow">Cannabis · Aperçu</div><div class="rq-big" id="rq-preview">${duration(preview)}</div><small>Aucun suivi enregistré dans ce navigateur.</small><div class="rq-actionrow">${button("Choisir la date","settings")}</div></section>`;
+ const k=kinds[state.selected];return `<section class="rq-card rq-hero"><div class="rq-eyebrow">Point de départ</div><div class="rq-big">Jour 0</div><p>Quand tu es prêt, lance ton compteur ${k.name.toLowerCase()}. Tu peux choisir l’heure de ta dernière consommation, puis entrer tes anciennes habitudes.</p><div class="rq-actionrow">${button("Démarrer maintenant","start","rq-primary")}${button("Choisir la date","settings")}</div></section>`}
 function planned(t,now){const k=kinds[state.selected];return `<section class="rq-card rq-hero"><div class="rq-eyebrow">${k.name} · Arrêt programmé</div><div class="rq-big" id="rq-countdown">${countdown(t.start,now)}</div><p>Avant ton départ le <b>${fmtDate(t.start)}</b>.</p><small>Ton compteur, tes économies et tes paliers démarreront automatiquement à cette date.</small><div class="rq-actionrow">${button('Modifier la date','settings','rq-primary')}${button('Démarrer maintenant','start')}</div>${state.selected==='tabac'?`<div class="rq-actionrow">${button('Voir dans mon agenda','agenda-tabac','rq-subtle')}</div>`:''}</section>`}
 function discoveryNextText(p,t,now){
  if(!p.next)return 'Tout débloqué !';
@@ -872,6 +878,7 @@ function tick(){
  }
  if(tab!=='overview')return;
  if(st.active&&!root.querySelector('#rq-clock')||!st.active&&root.querySelector('#rq-clock')){render();return}
+ if(st.preview!=null)set('rq-preview',duration(st.preview));
  if(isPlanned(t,now))set('rq-countdown',countdown(t.start,now));
  const total=getTotal(now),nextIndex=milestones.findIndex(m=>m*DAY>st.streak),next=nextIndex<0?365:milestones[nextIndex];
  set('rq-clock',duration(st.streak));set('rq-best',duration(st.best));set('rq-saved',euro(st.saved));set('rq-avoided',st.avoided==null?'À renseigner':st.avoided);set('rq-total',euro(total));set('rq-nexttitle',nextIndex<0?'Tous les paliers atteints':'Prochain cap : '+titles[nextIndex]);set('rq-nexttime',nextIndex<0?'Bravo !':duration(next*DAY-st.streak));
