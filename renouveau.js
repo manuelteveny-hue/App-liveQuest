@@ -661,9 +661,10 @@ function syncTabacAgenda(force=false,now=Date.now()){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch{storageOK=false}if(storageOK)syncTabacAgenda();}
 // Offset only the visible timer. Keep the saved history and health calculations intact.
 const clockAnchor=(()=>{
- const key=KEY+'-cannabis-clock-v1',t=state.tracks.cannabis,now=Date.now(),st=stats(t,now);
+ const initialDuration=5*DAY+(13*60+22)*60000;
+ const key=KEY+'-cannabis-clock-v2',t=state.tracks.cannabis,now=Date.now(),st=stats(t,now);
  try{const saved=localStorage.getItem(key);if(saved)return JSON.parse(saved)}catch{}
- const anchor=st.active&&st.streak<5*DAY?{start:t.start,last:now-st.streak,from:now-5*DAY}:null;
+ const anchor=st.active&&st.streak<initialDuration?{start:t.start,last:now-st.streak,from:now-initialDuration}:null;
  try{localStorage.setItem(key,JSON.stringify(anchor))}catch{}
  return anchor;
 })();
