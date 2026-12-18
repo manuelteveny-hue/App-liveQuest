@@ -659,6 +659,23 @@ function syncTabacAgenda(force=false,now=Date.now()){
  }catch{return false}
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch{storageOK=false}if(storageOK)syncTabacAgenda();}
+// Offset only the visible timer. Keep the saved history and health calculations intact.
+const clockAnchor=(()=>{
+ const key=KEY+'-cannabis-clock-v1',t=state.tracks.cannabis,now=Date.now(),st=stats(t,now);
+ try{const saved=localStorage.getItem(key);if(saved)return JSON.parse(saved)}catch{}
+ const anchor=st.active&&st.streak<5*DAY?{start:t.start,last:now-st.streak,from:now-5*DAY}:null;
+ try{localStorage.setItem(key,JSON.stringify(anchor))}catch{}
+ return anchor;
+})();
+function clockStats(t,now){
+ const st=stats(t,now);
+ if(t===state.tracks.cannabis&&st.active&&clockAnchor?.start===t.start&&clockAnchor.last===now-st.streak){
+  st.streak=now-clockAnchor.from;
+  st.best=Math.max(st.best,st.streak);
+  st.displayStart=clockAnchor.from;
+ }
+ return st;
+}
 const track=()=>state.tracks[state.selected],today=()=>localDate(Date.now());
 const entry=()=>state.journal[today()]||{mood:null,sleep:null,craving:null,note:'',done:false,checked:false};
 const getTotal=now=>{const vals=Object.values(state.tracks).map(t=>stats(t,now)).filter(x=>x.active);return vals.length?vals.every(x=>x.saved!=null)?vals.reduce((s,x)=>s+x.saved,0):null:Object.values(state.tracks).some(t=>isPlanned(t,now))?0:null};
@@ -712,7 +729,7 @@ const style=document.createElement('style');style.textContent=`
 #renouveau .rq-detection-row b{color:var(--rq-accent);font-size:16px}#renouveau .rq-detection-row p{font-size:12px;color:#d1dff0}
 #renouveau .rq-detection-note{background:#193644;padding:11px;border-radius:11px;margin-top:10px;font-size:12px;line-height:1.5}
 
-#renouveau .rq-health-summary .rq-big{font-size:clamp(40px,10vw,59px)}#renouveau .rq-health-summary .rq-big small{font-size:18px;letter-spacing:0;font-weight:650}#renouveau #rq-five[hidden]{display:none}#renouveau .rq-health-next{margin-top:14px;padding:13px;border:1px solid #ffffff16;border-radius:13px;background:#08152699;display:grid;gap:3px}
+#renouveau .rq-health-summary .rq-big{font-size:clamp(40px,10vw,59px)}#renouveau .rq-health-summary .rq-big small{font-size:18px;letter-spacing:0;font-weight:650}#renouveau .rq-health-next{margin-top:14px;padding:13px;border:1px solid #ffffff16;border-radius:13px;background:#08152699;display:grid;gap:3px}
 #renouveau .rq-health-next b{color:var(--rq-accent);font-size:16px}#renouveau .rq-health-phase{padding:15px 13px}#renouveau .rq-phase-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}#renouveau .rq-phase-head h3{margin:0;font-size:16px}#renouveau .rq-phase-head small{flex:none}
 #renouveau .rq-health-path{display:grid;gap:8px}#renouveau .rq-health-node{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:12px 10px;border:1px solid #33445b;background:#ffffff06;border-radius:13px}
 #renouveau .rq-health-node[data-state="done"]{background:#ffffff08;border-color:#57736d}#renouveau .rq-health-node[data-state="next"]{border-color:var(--rq-accent);background:#193644}#renouveau .rq-health-node .rq-dot{border-radius:11px;font-size:18px;font-weight:700}#renouveau .rq-health-node[data-state="done"] .rq-dot{color:#081526;background:var(--rq-accent);border-color:var(--rq-accent)}#renouveau .rq-health-node[data-state="next"] .rq-dot{color:var(--rq-accent);border-color:var(--rq-accent)}
@@ -729,7 +746,7 @@ function updateHomeWidget(now=Date.now()){
  if(!homeWidget||document.getElementById('homeView')?.hidden)return;
  const setHome=(id,value)=>{const el=document.getElementById(id);if(el&&el.textContent!==value)el.textContent=value};
  for(const [kind,id] of [['cannabis','rqHomeCannabis'],['tabac','rqHomeTabac']]){
-  const t=state.tracks[kind],st=stats(t,now);
+  const t=state.tracks[kind],st=clockStats(t,now);
   setHome(id,st.active?duration(st.streak):isPlanned(t,now)?'Dans '+countdown(t.start,now):'À démarrer');
  }
  const total=getTotal(now);
@@ -777,23 +794,9 @@ function quickMenu(){
  const tools=[['health','♡','Santé'],['journal','✎','Journal'],['sos','!','SOS envie'],['settings','⚙','Réglages']];
  return `<nav class="rq-quick" aria-label="Accès rapides">${tools.map(([id,icon,label])=>`<button type="button" data-rq-act="${id}" data-rq-quick="true"><span class="rq-quick-icon" aria-hidden="true">${icon}</span><span>${label}</span></button>`).join('')}</nav>`;
 }
-let fiveOpen=false;
-function fiveText(streak){
- const seconds=Math.ceil((5*DAY-streak)/1000);
- if(seconds<=0)return '✓ 5 jours atteints !';
- const pad=n=>String(n).padStart(2,'0');
- return Math.floor(seconds/86400)+' j '+pad(Math.floor(seconds/3600)%24)+' h '+pad(Math.floor(seconds/60)%60)+' min '+pad(seconds%60)+' s';
-}
-function fiveGoal(streak){
- return `<button type="button" data-rq-act="five" aria-expanded="${fiveOpen}" aria-controls="rq-five" style="width:100%;margin-top:5px;color:var(--rq-accent)">Objectif 5 jours <span aria-hidden="true">${fiveOpen?'−':'+'}</span></button>
- <div id="rq-five" class="rq-health-next" ${fiveOpen?'':'hidden'}>
- <small>Temps restant pour atteindre 5 jours sans cannabis</small>
- <strong role="timer" style="font-size:clamp(16px,5vw,22px);font-variant-numeric:tabular-nums;color:var(--rq-accent)">${fiveText(streak)}</strong>
- <progress aria-label="Progression vers 5 jours" style="width:100%;accent-color:var(--rq-accent)" max="${5*DAY}" value="${Math.min(streak,5*DAY)}"></progress></div>`;
-}
 function overview(){
- const t=track(), st=stats(t), now=Date.now(), k=kinds[state.selected], nextIndex=milestones.findIndex(m=>m*DAY>st.streak), next=nextIndex<0?365:milestones[nextIndex], j=entry(), total=getTotal(now), target=state.target;
- return (st.active?`<section class="rq-card rq-hero"><div class="rq-eyebrow">${k.name} · Depuis la dernière consommation</div><div class="rq-big" id="rq-clock">${duration(st.streak)}</div><small>Départ : ${fmtDate(t.start)} · Record : <span id="rq-best">${duration(st.best)}</span></small><div class="rq-track" role="progressbar" aria-label="Prochain objectif" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.floor(st.streak/(next*DAY)*100))}"><i id="rq-nextbar" style="width:${Math.min(100,st.streak/(next*DAY)*100)}%"></i></div><div class="rq-row"><small id="rq-nexttitle">${nextIndex<0?'Tous les paliers atteints':'Prochain cap : '+titles[nextIndex]}</small><small id="rq-nexttime">${nextIndex<0?'Bravo !':duration(next*DAY-st.streak)}</small></div>${state.selected==='cannabis'?fiveGoal(st.streak):''}<div class="rq-grid">${metric('Économies estimées',euro(st.saved),'rq-saved')}${metric(k.unit+' évité(e)s',st.avoided==null?'À renseigner':st.avoided,'rq-avoided')}</div><div class="rq-actionrow">${button('SOS envie','sos','rq-primary')}${button('Noter un écart','lapse')}</div></section>`:isPlanned(t,now)?planned(t,now):intro(t))+
+ const t=track(), now=Date.now(), st=clockStats(t,now), k=kinds[state.selected], nextIndex=milestones.findIndex(m=>m*DAY>st.streak), next=nextIndex<0?365:milestones[nextIndex], j=entry(), total=getTotal(now), target=state.target;
+ return (st.active?`<section class="rq-card rq-hero"><div class="rq-eyebrow">${k.name} · Depuis la dernière consommation</div><div class="rq-big" id="rq-clock">${duration(st.streak)}</div><small>Départ : ${fmtDate(st.displayStart??t.start)} · Record : <span id="rq-best">${duration(st.best)}</span></small><div class="rq-track" role="progressbar" aria-label="Prochain objectif" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.floor(st.streak/(next*DAY)*100))}"><i id="rq-nextbar" style="width:${Math.min(100,st.streak/(next*DAY)*100)}%"></i></div><div class="rq-row"><small id="rq-nexttitle">${nextIndex<0?'Tous les paliers atteints':'Prochain cap : '+titles[nextIndex]}</small><small id="rq-nexttime">${nextIndex<0?'Bravo !':duration(next*DAY-st.streak)}</small></div><div class="rq-grid">${metric('Économies estimées',euro(st.saved),'rq-saved')}${metric(k.unit+' évité(e)s',st.avoided==null?'À renseigner':st.avoided,'rq-avoided')}</div><div class="rq-actionrow">${button('SOS envie','sos','rq-primary')}${button('Noter un écart','lapse')}</div></section>`:isPlanned(t,now)?planned(t,now):intro(t))+
  section('Mon budget retrouvé',`<div class="rq-grid">${metric('Par jour',euro(t.budget))}${metric('Par semaine',euro(t.budget==null?null:t.budget*7))}${metric('Sur 30 jours',euro(t.budget==null?null:t.budget*30))}${metric('Sur un an',euro(t.budget==null?null:t.budget*365))}</div><div class="rq-row"><span>Total depuis les départs</span><b id="rq-total">${euro(total)}</b></div>${target>0?`<small>Objectif : ${euro(target)}</small><div class="rq-track"><i id="rq-target" style="width:${total==null?0:Math.min(100,Math.max(0,total/target*100))}%"></i></div>`:''}<p class="rq-caption">Projections à consommation nulle. Cumul estimé au prorata du temps, dépenses des écarts déduites. Évite de compter deux fois le tabac inclus dans les joints. ${button('Modifier mon budget','settings','rq-subtle')}</p>`) +
  quickMenu()+
  discoveryCard(false,now)+
@@ -855,7 +858,7 @@ function tick(){
  if(root.hidden)return;
  const set=(id,v)=>{const e=root.querySelector('#'+id);if(e)e.textContent=v};
  if(tab==='sos')set('rq-timer',timerEnd?timerText():timerFinished?'✓':'3:00');
- const now=Date.now(),t=track(),st=stats(t,now);
+ const now=Date.now(),t=track(),st=clockStats(t,now);
  if(tab==='overview'||tab==='health')updateDiscovery(now);
  for(const k of Object.keys(kinds)){
   const el=root.querySelector('[data-rq-kind="'+k+'"] small'),status=getStatus(state.tracks[k],now);
@@ -870,11 +873,6 @@ function tick(){
  if(st.active&&!root.querySelector('#rq-clock')||!st.active&&root.querySelector('#rq-clock')){render();return}
  if(isPlanned(t,now))set('rq-countdown',countdown(t.start,now));
  const total=getTotal(now),nextIndex=milestones.findIndex(m=>m*DAY>st.streak),next=nextIndex<0?365:milestones[nextIndex];
- const five=root.querySelector('#rq-five');
- if(five&&!five.hidden){
-  five.querySelector('strong').textContent=fiveText(st.streak);
-  five.querySelector('progress').value=Math.min(st.streak,5*DAY);
- }
  set('rq-clock',duration(st.streak));set('rq-best',duration(st.best));set('rq-saved',euro(st.saved));set('rq-avoided',st.avoided==null?'À renseigner':st.avoided);set('rq-total',euro(total));set('rq-nexttitle',nextIndex<0?'Tous les paliers atteints':'Prochain cap : '+titles[nextIndex]);set('rq-nexttime',nextIndex<0?'Bravo !':duration(next*DAY-st.streak));
  const b=root.querySelector('#rq-nextbar');if(b){const pct=Math.min(100,st.streak/(next*DAY)*100);b.style.width=pct+'%';b.parentElement.setAttribute('aria-valuenow',String(Math.floor(pct)))}
  const target=root.querySelector('#rq-target');if(target)target.style.width=(total!=null&&state.target>0?Math.min(100,Math.max(0,total/state.target*100)):0)+'%';
@@ -884,13 +882,6 @@ root.addEventListener('click',e=>{
  const k=e.target.closest('[data-rq-kind]')?.dataset.rqKind;
  if(k&&kinds[k]){state.selected=k;tab='overview';flash='';save();render();return}
  const action=e.target.closest('[data-rq-act]'),a=action?.dataset.rqAct;if(!a)return;
- if(a==='five'){
-  fiveOpen=!fiveOpen;
-  action.setAttribute('aria-expanded',String(fiveOpen));
-  action.querySelector('span').textContent=fiveOpen?'−':'+';
-  root.querySelector('#rq-five').hidden=!fiveOpen;
-  tick();return;
- }
  flash='';
  if(a==='agenda-tabac'){
   if(syncTabacAgenda(true)&&typeof view==='function'&&typeof calendarSelect96==='function'){
