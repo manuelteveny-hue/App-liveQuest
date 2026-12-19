@@ -901,6 +901,22 @@ root.addEventListener('submit',e=>{
 new MutationObserver(()=>{if(!root.hidden){tab='overview';flash='';render();}}).observe(root,{attributes:true,attributeFilter:['hidden']});
 window.addEventListener('storage',e=>{if(e.key===KEY){try{state=normalize(JSON.parse(e.newValue||'null'));syncTabacAgenda();updateHomeWidget();render()}catch{}}});
 syncTabacAgenda();
+function syncJuneReview(){
+ const date='2027-06-19T10:00',t='Bilan des 6 mois · Boulot, appart, sport et vie amoureuse',marker=KEY+'-review-20270619';
+ try{
+  if(Date.now()>=+new Date(date)||localStorage.getItem(marker))return;
+  agendaPersist110();
+  agendaImportItem107({t,date,before:30});
+  syncAgendaReminders104();
+  window.save();
+  const disk=agendaDisk110();
+  if(!disk?.events.some(e=>e.t===t&&e.date===date))return;
+  localStorage.setItem(marker,date);
+  if(typeof extras==='function')extras();
+  if(typeof reminderList==='function')reminderList();
+ }catch(err){console.warn('LiveQuest : bilan non synchronisé',err)}
+}
+syncJuneReview();
 setInterval(tick,1000);
 if(location.hash==='#renouveau'&&typeof view==='function')view('renouveau');
 window.addEventListener('hashchange',()=>{if(location.hash==='#renouveau'&&typeof view==='function')view('renouveau')});
