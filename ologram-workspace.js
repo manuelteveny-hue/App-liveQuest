@@ -953,10 +953,12 @@ async function importReview473(){
  if(!secret)return;
  hash.delete('ogReview');history.replaceState(null,'',location.pathname+location.search+(hash.size?'#'+hash:''));
  try{
- const raw=Uint8Array.from(atob('V0lR4I3EFvRtmrAmP79txhGFWcFbSw+DSVlubEAWqJT6B1//AcSUxyc/plMcERfwOfnz48rgSNiSE6G6LrD3i04mT0MF5wnEXbfca6NsaR4XTnFf4vff88a/R/aPurB9BlVkJFxAqHcuNm7QQf/T5WpLAX5OS1cjqEwfF0DXHKV6Ia/YbvCL2rtIqA4G/ATkKRcCdbG5p7dzKIdbX4KZIhsDoFpPT6TI33ZJ6EX1rKkzt4yoKx/mn0O7KcAvdwWbgPV+opv4Y8GU5uSSdtfI++cKvcUFvaaC28cIaQjxt/h0GlDyhp7z4PcA5g5eVwi3UqZuEvf4QjtFfLhWnt/So8qIYqAEYyGmKYLQw4UPZ0til1Y91ZsK/zgG//oKgyZQT9NRf7Xy/VTgaPvUrYSrfdRY64mqVgyx2WPNLtqQAYKY3f0QyLesLfVJMEuPEFDA1gT8SPm+hL9Soj2oxE16WjGSDppk3E/td551egBfC1mGxlxlc6TvNh3E9H/8EmeThtMunhtQCDFpSOQJ0wrwyc9HkgeYnexx4Fqg4Fnbs/ZKI7DrEIiZ9iy6V6Koq2il0pV0uoJyfatIWLvuCo3IAMVeW+sOA1O7mKfBpINud7v52GDd7yYkbJXmaWAll6fgGl3cuffXYchbZPleNujHxlVvHupHMdRhfr+b6ru4l+0bVB3LrKkb7GSkNdMI6k2pWIlkUOnhmLanaxa1hMGzHhjE0nszafhbGYJFzVnumuHKYcY1ECydbaueehCiZAGWFwJj0fMf6W67AAdqcBb6U+wb1kAm7H7HseXcS8iit1+KcKornbInQ60ApIcNUMgzKOp4cc6LE1i8p7t1sMnwLfePHfVzsVzujSvT3yd4Ui5j0+gx4GTwdXhwL07u5sxhaDqGZRt5OBsIpV1GwUA+ogT+myHDJUnYTzVajmaVE+Pzt2o3hMAmAP5VtJRdgxWoC9LmYrz9yy1HSs7KHMJQw4jlPx3sJSOdswhkjt0bmlqlQ5k5HPEBfGfwv/jU/sFWTCp1FxX6tmQMluznUaHiVSheVRoyH+eMhfPy7ua0/USCIgJE3E6j8vCguJHvHg50YOOw0x8b0oCDukVHvlMLHgsfhvPz5kD8pP6sU2708wu1Q1hLFSPKsA+ks6u6r2+h73a6ZbfGHCRM/wmwnFogrZBfXm06beBaCbH/BtTomKQ5A9t00QC5aLjIqJK7TUEmRseEngSBXQIf0aW3FJ48DSTArflesFJgCORKWS6Q/x6OsEzJaE+9Ke7oHvaNFfvbNVhYt++Qfx1newgR88PiJy4L5XL0SLNFYywrOmnBAf0zwKQeiUzSzQ+t7/WMb48YyyddKjniLx5Q9gxII//TVXFm/eFRNcdO2nSg1L5QQVwJtBYViLQUlMUXZSuuqJR8SF7lJDqGR7S3D7Z8TfnkGJSmVdUPPoUoBJR6xOLesljmc0Gk/VaytCptoVmovsRfXh1b+xZjMMGLPrAo6hQTZqVqaf/lhHIOL3fvTQ3ntNfpXeW4AIe9Q7hMwv6Gd655XjBC9VmxEXmFmUEQp6fXUM5wfROIfh06TIX8Vnh7unU0uwCBwpM6G9yvO4s/LScldna+7JFwyLqt0TNQP1s4lcxTpAwdQABWgg=='),c=>c.charCodeAt(0));
+ const raw=Uint8Array.from(atob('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'),c=>c.charCodeAt(0));
  const k=await crypto.subtle.importKey('raw',Uint8Array.from(secret.match(/../g),v=>parseInt(v,16)),'AES-GCM',false,['decrypt']);
  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12));
  data.review473=JSON.parse(new TextDecoder().decode(plain));
+ const item=data.review473.addition;
+ if(item&&!data.debts.some(x=>x.id===item.id||String(x.title).trim().toLowerCase().split(/[^a-z]+/).includes(item.title.toLowerCase())))data.debts.push({...item});
  if(!persist())throw Error();
  openDebts427()
  }catch{alert('Actualisation impossible. Vérifie le lien privé et le stockage local.')}
@@ -974,6 +976,16 @@ function showReview473(wrap){
  wrap.append(box);
  for(const line of [r.receipt,r.note,r.extra.title+' · '+debtMoney427(r.extra.amount)+' • '+r.extra.notes,r.checks])box.append(el('p','',line));
  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ let section=box;
+ if(r.dispatch){
+ const sum=r.dispatch.reduce((a,x)=>a+Math.round(x[1]*100),0);
+ box.append(el('h3','','Répartition proposée · 21/12'),el('strong','',money(sum)+' prévus · '+money(Math.round(r.balance*100)-sum)+' restants'),el('small','','Simulation initiale indépendante des règlements saisis. Aucun virement.'));
+ for(const [name,value] of r.dispatch){
+ const row=el('div','');row.style.cssText='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid #879acf55';
+ row.append(el('span','',name),el('strong','',debtMoney427(value)));box.append(row)
+ }
+ section=el('details','');section.append(el('summary','','Autres simulations sur le registre local'));box.append(section)
+ }
  const matches=r.targets.map(t=>data.debts.filter(x=>new RegExp(t[1]).test(norm(x.title))));
  if(!matches[2].length)box.append(btn('Ajouter cette estimation au registre',()=>{
  if(!confirm('Uniquement après vérification des doublons. Ajouter le montant estimé ?'))return;
@@ -981,8 +993,8 @@ function showReview473(wrap){
  if(!persist()){data.debts.pop();alert(storageError)}renderOG()
  }));
  const others=data.debts.filter(x=>!matches.flat().includes(x)&&!['Payée','Annulée'].includes(x.status)&&debtCents427(x)>0);
- const sel=field(box,'Simulation • aucun virement','scenario','select','Équilibré',['Prudent','Équilibré','Priorité à '+r.targets[1][0]]);
- const out=el('div','');box.append(out);
+ const sel=field(section,'Simulation • aucun virement','scenario','select','Équilibré',['Prudent','Équilibré','Priorité à '+r.targets[1][0]]);
+ const out=el('div','');section.append(out);
  function draw(){
  out.replaceChildren();
  const [budget,...caps]=r.plans[sel.selectedIndex];let rest=budget*100;
