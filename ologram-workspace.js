@@ -948,9 +948,63 @@ function debtEdit427(parent,old){
  if(old)Object.assign(old,x);else data.debts.push({id:uid(),...x});
  persist();editing=null;renderOG()};parent.append(f)
 }
+async function importReview473(){
+ const hash=new URLSearchParams(location.hash.slice(1)),secret=hash.get('ogReview');
+ if(!secret)return;
+ hash.delete('ogReview');history.replaceState(null,'',location.pathname+location.search+(hash.size?'#'+hash:''));
+ try{
+ const raw=Uint8Array.from(atob('V0lR4I3EFvRtmrAmP79txhGFWcFbSw+DSVlubEAWqJT6B1//AcSUxyc/plMcERfwOfnz48rgSNiSE6G6LrD3i04mT0MF5wnEXbfca6NsaR4XTnFf4vff88a/R/aPurB9BlVkJFxAqHcuNm7QQf/T5WpLAX5OS1cjqEwfF0DXHKV6Ia/YbvCL2rtIqA4G/ATkKRcCdbG5p7dzKIdbX4KZIhsDoFpPT6TI33ZJ6EX1rKkzt4yoKx/mn0O7KcAvdwWbgPV+opv4Y8GU5uSSdtfI++cKvcUFvaaC28cIaQjxt/h0GlDyhp7z4PcA5g5eVwi3UqZuEvf4QjtFfLhWnt/So8qIYqAEYyGmKYLQw4UPZ0til1Y91ZsK/zgG//oKgyZQT9NRf7Xy/VTgaPvUrYSrfdRY64mqVgyx2WPNLtqQAYKY3f0QyLesLfVJMEuPEFDA1gT8SPm+hL9Soj2oxE16WjGSDppk3E/td551egBfC1mGxlxlc6TvNh3E9H/8EmeThtMunhtQCDFpSOQJ0wrwyc9HkgeYnexx4Fqg4Fnbs/ZKI7DrEIiZ9iy6V6Koq2il0pV0uoJyfatIWLvuCo3IAMVeW+sOA1O7mKfBpINud7v52GDd7yYkbJXmaWAll6fgGl3cuffXYchbZPleNujHxlVvHupHMdRhfr+b6ru4l+0bVB3LrKkb7GSkNdMI6k2pWIlkUOnhmLanaxa1hMGzHhjE0nszafhbGYJFzVnumuHKYcY1ECydbaueehCiZAGWFwJj0fMf6W67AAdqcBb6U+wb1kAm7H7HseXcS8iit1+KcKornbInQ60ApIcNUMgzKOp4cc6LE1i8p7t1sMnwLfePHfVzsVzujSvT3yd4Ui5j0+gx4GTwdXhwL07u5sxhaDqGZRt5OBsIpV1GwUA+ogT+myHDJUnYTzVajmaVE+Pzt2o3hMAmAP5VtJRdgxWoC9LmYrz9yy1HSs7KHMJQw4jlPx3sJSOdswhkjt0bmlqlQ5k5HPEBfGfwv/jU/sFWTCp1FxX6tmQMluznUaHiVSheVRoyH+eMhfPy7ua0/USCIgJE3E6j8vCguJHvHg50YOOw0x8b0oCDukVHvlMLHgsfhvPz5kD8pP6sU2708wu1Q1hLFSPKsA+ks6u6r2+h73a6ZbfGHCRM/wmwnFogrZBfXm06beBaCbH/BtTomKQ5A9t00QC5aLjIqJK7TUEmRseEngSBXQIf0aW3FJ48DSTArflesFJgCORKWS6Q/x6OsEzJaE+9Ke7oHvaNFfvbNVhYt++Qfx1newgR88PiJy4L5XL0SLNFYywrOmnBAf0zwKQeiUzSzQ+t7/WMb48YyyddKjniLx5Q9gxII//TVXFm/eFRNcdO2nSg1L5QQVwJtBYViLQUlMUXZSuuqJR8SF7lJDqGR7S3D7Z8TfnkGJSmVdUPPoUoBJR6xOLesljmc0Gk/VaytCptoVmovsRfXh1b+xZjMMGLPrAo6hQTZqVqaf/lhHIOL3fvTQ3ntNfpXeW4AIe9Q7hMwv6Gd655XjBC9VmxEXmFmUEQp6fXUM5wfROIfh06TIX8Vnh7unU0uwCBwpM6G9yvO4s/LScldna+7JFwyLqt0TNQP1s4lcxTpAwdQABWgg=='),c=>c.charCodeAt(0));
+ const k=await crypto.subtle.importKey('raw',Uint8Array.from(secret.match(/../g),v=>parseInt(v,16)),'AES-GCM',false,['decrypt']);
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12));
+ data.review473=JSON.parse(new TextDecoder().decode(plain));
+ if(!persist())throw Error();
+ openDebts427()
+ }catch{alert('Actualisation impossible. Vérifie le lien privé et le stockage local.')}
+}
+function spread473(rows,budget){
+ let left=budget;
+ return rows.slice().sort((a,b)=>a.due-b.due).map((x,i)=>{
+ const give=Math.min(x.due,Math.floor(left/(rows.length-i)));left-=give;
+ return {...x,give}
+ })
+}
+function showReview473(wrap){
+ const r=data.review473;if(!r)return;
+ const box=el('div','og-form'),money=c=>debtMoney427(c/100);
+ wrap.append(box);
+ for(const line of [r.receipt,r.note,r.extra.title+' · '+debtMoney427(r.extra.amount)+' • '+r.extra.notes,r.checks])box.append(el('p','',line));
+ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const matches=r.targets.map(t=>data.debts.filter(x=>new RegExp(t[1]).test(norm(x.title))));
+ if(!matches[2].length)box.append(btn('Ajouter cette estimation au registre',()=>{
+ if(!confirm('Uniquement après vérification des doublons. Ajouter le montant estimé ?'))return;
+ data.debts.push({...r.extra,id:'review473-extra',status:'À payer'});
+ if(!persist()){data.debts.pop();alert(storageError)}renderOG()
+ }));
+ const others=data.debts.filter(x=>!matches.flat().includes(x)&&!['Payée','Annulée'].includes(x.status)&&debtCents427(x)>0);
+ const sel=field(box,'Simulation • aucun virement','scenario','select','Équilibré',['Prudent','Équilibré','Priorité à '+r.targets[1][0]]);
+ const out=el('div','');box.append(out);
+ function draw(){
+ out.replaceChildren();
+ const [budget,...caps]=r.plans[sel.selectedIndex];let rest=budget*100;
+ const fixed=matches.map((m,i)=>{
+ const due=m.length===0?r.targets[i][2]*100:m.length===1&&!['Payée','Annulée'].includes(m[0].status)?debtCents427(m[0]):0;
+ const give=Math.min(due,caps[i]*100);rest-=give;
+ return {title:r.targets[i][0]+(!m.length?' (hors registre)':m.length>1?' (doublon possible, exclu)':due?'':' (clos)'),due,give}
+ });
+ const lines=spread473(others.map(x=>({title:x.title,due:debtCents427(x)})),rest);
+ const all=[...fixed,...lines],sum=all.reduce((a,x)=>a+x.give,0);
+ out.append(el('h3','','Prévu '+money(sum)+' · Conservé '+money(Math.round(r.balance*100)-sum)),el('p','','Autres postes • enveloppe '+money(rest)+' · même acompte plafonné au solde par ligne. Vérifier les cachets et les doublons avant tout règlement.'));
+ if(!data.receivedPackages?.includes(debtMarker427))out.append(el('p','','Registre initial à charger ci-dessous. Simulation partielle sur les lignes disponibles.'));
+ for(const x of all){
+ const row=el('div','');row.style.cssText='padding:10px 0;border-bottom:1px solid #879acf55;overflow-wrap:anywhere';
+ row.append(el('strong','',x.title+' · '+money(x.give)),el('div','',x.due?'Reste estimé '+money(x.due-x.give):'Exclu'));out.append(row)
+ }
+ }
+ sel.onchange=draw;draw()
+}
 function debtRegistry427(parent){
  const wrap=el('section','og-card');wrap.style.margin='12px 0';wrap.append(el('h2','','Dettes à régler'));parent.append(wrap);
- const rows=data.debts,totals=debtTotals427(rows),loaded=data.receivedPackages?.includes(debtMarker427);
+ showReview473(wrap);const rows=data.debts,totals=debtTotals427(rows),loaded=data.receivedPackages?.includes(debtMarker427);
  if(!loaded){
   wrap.append(el('p','','Un registre privé est prêt à être importé. La clé déchiffre les montants uniquement sur cet appareil.'));
   const f=el('form','og-form'),i=field(f,'Clé privée du registre','key','password');i.required=true;i.autocomplete='off';i.autocapitalize='none';i.spellcheck=false;
@@ -989,5 +1043,5 @@ const checkStyle435=el('style');checkStyle435.textContent=`
 @keyframes og-check-pop435{0%{transform:scale(.92)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#ologram button.og-check-confirm435{animation:none}#ologram .og-task-fade435{transform:none;transition:none!important}}
 `;document.head.append(checkStyle435);
-const observer=new MutationObserver(()=>{if(!root.hidden){agendaPersist110();renderOG()}});observer.observe(root,{attributes:true,attributeFilter:['hidden']});window.addEventListener('storage',e=>{if(e.key===key){try{const next=JSON.parse(e.newValue);if(next&&kinds.every(k=>Array.isArray(next[k])))data=next}catch{}if(!root.hidden)renderOG()}});document.getElementById('eventForm').addEventListener('submit',()=>{if(!root.hidden&&tab==='agenda')queueMicrotask(()=>{selected=calendarSelected96;cursor=new Date(selected+'T12:00:00');renderOG()})});window.addEventListener('hashchange',()=>{readPrivateLink(location.href,true);privateBudgetLink273();debtHash427()});if(!data.projects.length||!data.tasks.length)restoreProjects262();seedNovy262();seedChess271();seedChessDeclaration428();pinChessDeclaration429();updateChessFranceTravail457();seedBelly304();updateBellyFeedback457();renderOG();if(location.hash.includes('ogPlan='))setTimeout(automaticProductionBudget464,0);if(location.hash.includes('ogBudget='))setTimeout(privateBudgetLink273,0);if(location.hash.includes('ogImport='))setTimeout(()=>readPrivateLink(location.href,true),0);if(location.hash.includes('ogDebts='))setTimeout(debtHash427,0);
+const observer=new MutationObserver(()=>{if(!root.hidden){agendaPersist110();renderOG()}});observer.observe(root,{attributes:true,attributeFilter:['hidden']});window.addEventListener('storage',e=>{if(e.key===key){try{const next=JSON.parse(e.newValue);if(next&&kinds.every(k=>Array.isArray(next[k])))data=next}catch{}if(!root.hidden)renderOG()}});document.getElementById('eventForm').addEventListener('submit',()=>{if(!root.hidden&&tab==='agenda')queueMicrotask(()=>{selected=calendarSelected96;cursor=new Date(selected+'T12:00:00');renderOG()})});window.addEventListener('hashchange',()=>{readPrivateLink(location.href,true);privateBudgetLink273();debtHash427();importReview473()});if(!data.projects.length||!data.tasks.length)restoreProjects262();seedNovy262();seedChess271();seedChessDeclaration428();pinChessDeclaration429();updateChessFranceTravail457();seedBelly304();updateBellyFeedback457();renderOG();if(location.hash.includes('ogPlan='))setTimeout(automaticProductionBudget464,0);if(location.hash.includes('ogBudget='))setTimeout(privateBudgetLink273,0);if(location.hash.includes('ogImport='))setTimeout(()=>readPrivateLink(location.href,true),0);if(location.hash.includes('ogReview='))importReview473();if(location.hash.includes('ogDebts='))setTimeout(debtHash427,0);
 })();
