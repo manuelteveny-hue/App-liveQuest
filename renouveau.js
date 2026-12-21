@@ -583,9 +583,299 @@ const encouragement={
  }
 };
 Object.assign(healthSources,{"detection":["Drogues Info Service · délais de détection","https://www.drogues-info-service.fr/Tout-savoir-sur-les-drogues/Le-depistage-des-drogues/Tableau-des-durees-de-positivite"],"toxicology":["Collège américain de toxicologie médicale (2020)","https://pmc.ncbi.nlm.nih.gov/articles/PMC7099115/"],"craving":["Tabac Info Service · envies","https://www.tabac-info-service.fr/questions-reponses/04_questions-mises-en-ligne/j-ai-une-envie-de-fumer-que-puis-je-faire"],"disGuide":["Drogues Info Service · conseils","https://www.drogues-info-service.fr/Actualites/Arret-du-cannabis-8-conseils-pour-vous-aider"]});
+const cannabisDays=[
+ [
+  1,
+  "Départ",
+  "Une journée pour toi",
+  "Le manque peut se manifester dès les premières 24 à 48 heures, ou rester discret.",
+  "review"
+ ],
+ [
+  2,
+  "Sommeil",
+  "Les nuits changent",
+  "Des réveils, une difficulté à s’endormir ou des rêves marquants peuvent apparaître.",
+  "disDreams"
+ ],
+ [
+  3,
+  "Appétit",
+  "La faim à son rythme",
+  "Une baisse d’appétit est fréquente au début du sevrage. Garde des repas réguliers, sans pression.",
+  "review"
+ ],
+ [
+  4,
+  "Rêves",
+  "Retour des rêves intenses",
+  "Le sommeil est en transition : les rêves peuvent devenir plus vifs, parfois accompagnés de cauchemars.",
+  "disDreams"
+ ],
+ [
+  5,
+  "Humeur",
+  "Traverser le pic",
+  "Les manifestations précoces culminent souvent entre J2 et J6. Certaines personnes ressentent peu de symptômes.",
+  "review"
+ ],
+ [
+  6,
+  "Envies",
+  "Un pic n’est pas une fatalité",
+  "La période la plus intense approche souvent de sa fin. Les envies peuvent encore revenir par vagues.",
+  "review"
+ ],
+ [
+  7,
+  "Appétit",
+  "Vers des repas plus naturels",
+  "Après la première semaine, certains symptômes initiaux, dont la perte d’appétit, peuvent commencer à diminuer.",
+  "review"
+ ],
+ [
+  8,
+  "Mémoire",
+  "Observer ta clarté",
+  "Une étude chez des 16–25 ans a observé un bénéfice sur l’apprentissage verbal dès la première semaine, sans résultat certain pour chacun.",
+  "memory"
+ ],
+ [
+  9,
+  "Respiration",
+  "Moins de fumée de cannabis",
+  "L’arrêt du cannabis fumé évite cette source de fumée. Si tu continues le tabac, il peut encore irriter les voies respiratoires.",
+  "lungs"
+ ],
+ [
+  10,
+  "Énergie",
+  "Retrouver ton rythme",
+  "Même si la fatigue persiste, repère un moment où tu as eu de l’énergie aujourd’hui.",
+  ""
+ ],
+ [
+  11,
+  "Sommeil",
+  "Prendre soin de tes nuits",
+  "Des troubles du sommeil peuvent rester présents plusieurs semaines. Garde une heure de lever régulière.",
+  "disDreams"
+ ],
+ [
+  12,
+  "Appétit",
+  "Observer les signaux de faim",
+  "Compare ton appétit à celui de la première semaine. Il peut revenir progressivement, sans calendrier fixe.",
+  "review"
+ ],
+ [
+  13,
+  "Habitudes",
+  "Une soirée autrement",
+  "Choisis une activité qui remplace un ancien moment de consommation, même si tu n’as plus d’envie.",
+  "disGuide"
+ ],
+ [
+  14,
+  "Humeur",
+  "Deux semaines, un vrai cap",
+  "Plusieurs symptômes s’atténuent généralement pendant les deux premières semaines ; l’humeur peut encore fluctuer.",
+  "review"
+ ],
+ [
+  15,
+  "Rêves",
+  "Les rêves peuvent encore être intenses",
+  "Le retour à un sommeil habituel peut prendre trois à quatre semaines, parfois plus. Les rêves ne sont pas un test de guérison.",
+  "disDreams"
+ ],
+ [
+  16,
+  "Respiration",
+  "Écouter ton souffle",
+  "Note si la toux ou les sifflements changent. Le tabac peut continuer à entretenir ces symptômes ; aucun gain à date fixe.",
+  "lungs"
+ ],
+ [
+  17,
+  "Concentration",
+  "Une tâche à la fois",
+  "Compare ta capacité à rester sur une tâche avec celle des premiers jours.",
+  ""
+ ],
+ [
+  18,
+  "Envies",
+  "Des déclencheurs différents",
+  "Même si le manque physique diminue, certains lieux, personnes ou rituels peuvent encore déclencher une envie.",
+  "disGuide"
+ ],
+ [
+  19,
+  "Appétit",
+  "Faire le point sur les repas",
+  "As-tu retrouvé l’envie de manger ? Si les difficultés persistent ou t’inquiètent, un professionnel peut t’aider.",
+  "review"
+ ],
+ [
+  20,
+  "Énergie",
+  "Remarquer les petites victoires",
+  "Note un moment agréable sans consommation : une sortie, une discussion ou une tâche terminée.",
+  ""
+ ],
+ [
+  21,
+  "Sommeil",
+  "Trois semaines de transition",
+  "Après un usage intensif, le sevrage peut durer trois semaines ou davantage. Un sommeil encore irrégulier n’est pas un échec.",
+  "review"
+ ],
+ [
+  22,
+  "Rêves",
+  "Comparer les nuits",
+  "Observe si tes rêves se font moins envahissants, restent vifs ou sont redevenus ordinaires. Il n’y a pas de rythme imposé.",
+  "disDreams"
+ ],
+ [
+  23,
+  "Humeur",
+  "Le changement n’est pas linéaire",
+  "Une journée stressante peut coexister avec des progrès. Si l’anxiété ou la tristesse devient difficile à vivre, demande du soutien.",
+  "review"
+ ],
+ [
+  24,
+  "Respiration",
+  "Deux compteurs, deux histoires",
+  "Garde le suivi du souffle séparé de l’arrêt du tabac. L’absence de cannabis ne garantit pas la disparition de la toux.",
+  "lungs"
+ ],
+ [
+  25,
+  "Habitudes",
+  "Réinvestir le temps retrouvé",
+  "Choisis une nouvelle habitude que tu aimerais conserver au-delà du premier mois.",
+  ""
+ ],
+ [
+  26,
+  "Concentration",
+  "Comparer tes journées",
+  "Regarde tes propres notes de concentration et de motivation, plutôt que de présumer une amélioration automatique.",
+  ""
+ ],
+ [
+  27,
+  "Sommeil",
+  "Vers une routine durable",
+  "La période de sommeil perturbé peut s’étendre sur trois à quatre semaines ou davantage. Observe ce qui t’aide réellement.",
+  "disDreams"
+ ],
+ [
+  28,
+  "Bilan",
+  "Quatre semaines !",
+  "Fais le point sur sommeil, rêves, appétit, humeur et envies. Plusieurs symptômes peuvent être plus calmes, mais chacun avance à son rythme.",
+  "review"
+ ],
+ [
+  30,
+  "Dépistage",
+  "Premier repère urinaire de long terme",
+  "Après un usage régulier, des métabolites peuvent encore être détectés au-delà d’un mois. Ce repère ne prédit pas ton test.",
+  "detection"
+ ],
+ [
+  35,
+  "Sommeil",
+  "Cinq semaines de nouvelles nuits",
+  "Si tes nuits restent difficiles, demande de l’aide plutôt que de te fixer un délai obligatoire de récupération.",
+  "disDreams"
+ ],
+ [
+  42,
+  "Habitudes",
+  "Six semaines de routines",
+  "Fais le bilan des activités et des personnes qui te soutiennent.",
+  ""
+ ],
+ [
+  45,
+  "Dépistage",
+  "Un repère intermédiaire",
+  "Le délai de détection urinaire est très variable. Le temps écoulé n’est pas un résultat de laboratoire.",
+  "detection"
+ ],
+ [
+  60,
+  "Respiration",
+  "Observer tes symptômes respiratoires",
+  "Des études relient l’arrêt du cannabis fumé à moins de toux et d’expectorations. Le tabac peut limiter le bénéfice ressenti.",
+  "lungs"
+ ],
+ [
+  70,
+  "Dépistage",
+  "Fin de la fenêtre indicative, pas un certificat",
+  "Les 30 à 70 jours sont des indications pour un usage régulier, pas une limite maximale ni une garantie de test négatif.",
+  "detection"
+ ],
+ [
+  90,
+  "Bilan",
+  "Trois mois à ton rythme",
+  "Compare tes notes de sommeil, de budget, d’énergie et d’envies avec tes premiers jours.",
+  ""
+ ],
+ [
+  180,
+  "Bilan",
+  "Six mois de décisions",
+  "Reconnais tes efforts et les stratégies qui te font du bien.",
+  ""
+ ],
+ [
+  365,
+  "Bilan",
+  "Une année de chemin parcouru",
+  "Célèbre ton parcours sans faire de ce délai une mesure clinique.",
+  ""
+ ]
+];
+healthSources.disDreams=['Drogues Info Service · sommeil et rêves','https://www.drogues-info-service.fr/Tout-savoir-sur-les-drogues/Les-questions-les-plus-frequentes-sur-le-cannabis/Le-cannabis-permet-il-de-mieux-dormir'];
+discoveries.cannabis=[...discoveries.cannabis.filter(x=>x[0]<1),...cannabisDays.map(([d,topic,title,body,source])=>[d,d+' jour'+(d>1?'s':'')+' · '+topic,title,body,source])];
+health.cannabis=[
+ {title:'Première semaine · traverser le manque',steps:[...health.cannabis[0].steps.filter(x=>x[0]===0),...cannabisDays.filter(x=>x[0]<=7).map(([d,topic,title,body,source])=>[d,'J'+d,topic,title,body,source])]},
+ {title:'Deuxième semaine · retrouver tes repères',steps:cannabisDays.filter(x=>x[0]>=8&&x[0]<=14).map(([d,topic,title,body,source])=>[d,'J'+d,topic,title,body,source])},
+ {title:'Semaines 3 et 4 · retrouver ton équilibre',steps:cannabisDays.filter(x=>x[0]>=15&&x[0]<=28).map(([d,topic,title,body,source])=>[d,'J'+d,topic,title,body,source])},
+ {title:'Consolider le changement',steps:cannabisDays.filter(x=>x[0]>28).map(([d,topic,title,body,source])=>[d,'J'+d,topic,title,body,source])}
+];
+const journalFields=[['sleepQuality','Qualité du sommeil'],['dreams','Intensité des rêves'],['appetite','Appétit'],['breath','Confort respiratoire'],['focus','Concentration'],['energy','Énergie']];
+const journalRatings=j=>Object.fromEntries(journalFields.map(([key])=>[key,num(j?.[key],5)>=1?num(j[key],5):null]));
+const urineDays=[7,14,30,45,70];
+function cannabisTimeline(t,now=Date.now()){
+ const st=stats(t,now),days=st.streak/DAY,day=Math.floor(days),current=st.active?cannabisDays.filter(x=>x[0]<=day).at(-1)||null:null;
+ const next=cannabisDays.find(x=>x[0]>day)||null;
+ return {st,days,day,current,next,start:st.active?now-st.streak:t.start,urineDone:st.active?urineDays.filter(x=>x<=days).length:0};
+}
+function cannabisReminderPlan(t,now=Date.now(),enabled=true){
+ if(!enabled||!t.start)return [];
+ const p=cannabisTimeline(t,now),start=p.start,byDate=new Map();
+ for(const [d,topic,title,body] of cannabisDays){
+  const reached=start+d*DAY,at=new Date(reached);
+  at.setHours(9,0,0,0);if(+at<reached)at.setDate(at.getDate()+1);
+  if(+at<=now)continue;
+  const urineHint=d===7||d===14?' Un repère de temps urinaire se débloque également ; aucun résultat de test ne peut être déduit.':'';
+  const item={id:'rq-daily-'+start+'-'+d,at:+at,body:'Renouveau · J'+d+' — '+title+' : '+body+urineHint,sent:false,kind:'renouveauDaily'};
+  byDate.set(+at,item);
+ }
+ return [...byDate.values()].sort((a,b)=>a.at-b.at);
+}
 const messages=['Tu n’as pas à gagner toute l’année aujourd’hui. Seulement cette journée.','Une envie est un signal, pas un ordre. Tu peux choisir ta réponse.','Ton argent, ton temps, ton attention : tu les récupères un jour à la fois.','Un jour difficile ne retire rien aux efforts déjà faits.','Ta prochaine décision compte davantage que la précédente.','Ce que tu construis vaut plus qu’un automatisme.','Sois fier de chaque petit pas, même quand personne ne le voit.'];
 const quests=['Sortir marcher 10 minutes','Boire un verre d’eau et changer d’environnement','Préparer une activité pour le moment où l’envie arrive','Parler à quelqu’un de confiance','Faire une vraie pause sans fumée','Noter une chose positive de ta journée','Prévoir une soirée calme et un horaire de coucher régulier'];
-const fresh=()=>({version:1,selected:'cannabis',tracks:{cannabis:{start:null,qty:null,budget:null,lapses:[]},tabac:{start:null,qty:null,budget:null,lapses:[]}},journal:{},urges:[],reason:'',target:null});
+const fresh=()=>({version:1,selected:'cannabis',tracks:{cannabis:{start:null,qty:null,budget:null,lapses:[]},tabac:{start:null,qty:null,budget:null,lapses:[]}},journal:{},urges:[],reason:'',target:null,dailyReminders:true});
 const num=(v,max)=>v===null||v===''||v===undefined?null:Number.isFinite(Number(v))&&Number(v)>=0?Math.min(max,Number(v)):null;
 const stamp=v=>Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
 function normalize(raw){
@@ -596,10 +886,11 @@ function normalize(raw){
   t.start=stamp(x.start);t.qty=num(x.qty,200);t.budget=num(x.budget,1000);
   t.lapses=Array.isArray(x.lapses)?x.lapses.filter(a=>a&&stamp(a.at)&&num(a.qty,200)>0).map(a=>({at:Number(a.at),qty:num(a.qty,200),cost:num(a.cost,1000)})).sort((a,b)=>a.at-b.at):[];
  }
+ z.dailyReminders=raw.dailyReminders!==false;
  z.reason=typeof raw.reason==='string'?raw.reason.slice(0,350):'';z.target=num(raw.target,1000000);
  if(raw.journal&&typeof raw.journal==='object')for(const [d,j] of Object.entries(raw.journal)){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!j||typeof j!=='object')continue;
-  z.journal[d]={mood:num(j.mood,5),sleep:num(j.sleep,12),craving:num(j.craving,10),note:typeof j.note==='string'?j.note.slice(0,500):'',done:!!j.done,checked:!!j.checked};
+  z.journal[d]={mood:num(j.mood,5),sleep:num(j.sleep,12),craving:num(j.craving,10),note:typeof j.note==='string'?j.note.slice(0,500):'',done:!!j.done,checked:!!j.checked,...journalRatings(j)};
  }
  z.urges=Array.isArray(raw.urges)?raw.urges.filter(a=>a&&stamp(a.at)).slice(-500).map(a=>({at:Number(a.at),kind:kinds[a.kind]?a.kind:'cannabis',intensity:num(a.intensity,10),trigger:String(a.trigger||'').slice(0,120),helped:!!a.helped})):[];
  return z;
@@ -624,7 +915,7 @@ function discoveryProgress(kind,t,now=Date.now()){
  const d=new Date(now),day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY),choices=encouragement[kind][phase],message=choices[((day%choices.length)+choices.length)%choices.length];
  return {done,items,latest:items[done-1]||null,next:items[done]||null,phase,message,st,planned:isPlanned(t,now),signature:[kind,done,phase,st.active,isPlanned(t,now),day].join(':')};
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={fresh,normalize,stats,isPlanned,getStatus,healthProgress,discoveryProgress,health,discoveries,DAY};return}
+if(typeof module!=='undefined'&&module.exports){module.exports={fresh,normalize,stats,isPlanned,getStatus,healthProgress,discoveryProgress,health,discoveries,DAY,cannabisDays,cannabisTimeline,cannabisReminderPlan,journalRatings};return}
 const root=document.getElementById('renouveau'); if(!root)return;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const euro=v=>v==null?'À renseigner':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(v);
@@ -658,9 +949,22 @@ function syncTabacAgenda(force=false,now=Date.now()){
   return true;
  }catch{return false}
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch{storageOK=false}if(storageOK)syncTabacAgenda();}
+function syncCannabisReminders(now=Date.now()){
+ if(!storageOK||typeof s==='undefined'||!Array.isArray(s.reminders)||typeof agendaPersist110!=='function'||typeof window.save!=='function')return false;
+ try{
+  agendaPersist110();
+  const plan=cannabisReminderPlan(state.tracks.cannabis,now,state.dailyReminders),wanted=new Map(plan.map(r=>[r.id,r]));
+  const before=JSON.stringify(s.reminders),kept=new Set(),currentStart=cannabisTimeline(state.tracks.cannabis,now).start;
+  if(!state.tracks.cannabis.start)s.reminders=s.reminders.filter(r=>r.kind!=='renouveauDaily');
+  s.reminders=s.reminders.filter(r=>{if(r.kind!=='renouveauDaily')return true;if(r.sent){kept.add(r.id);return true}if(!wanted.has(r.id))return r.at<=now&&(now-r.at>=120000||state.dailyReminders&&r.id.startsWith('rq-daily-'+currentStart+'-'));if(kept.has(r.id))return false;kept.add(r.id);Object.assign(r,wanted.get(r.id));return true});
+  for(const item of plan)if(!kept.has(item.id))s.reminders.push(item);
+  if(before!==JSON.stringify(s.reminders)){window.save();if(typeof extras==='function')extras();if(typeof reminderList==='function')reminderList();}
+  return true;
+ }catch{return false}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true}catch{storageOK=false}if(storageOK){syncTabacAgenda();syncCannabisReminders();}}
 const track=()=>state.tracks[state.selected],today=()=>localDate(Date.now());
-const entry=()=>state.journal[today()]||{mood:null,sleep:null,craving:null,note:'',done:false,checked:false};
+const entry=()=>state.journal[today()]||{mood:null,sleep:null,craving:null,note:'',done:false,checked:false,...journalRatings(null)};
 const getTotal=now=>{const vals=Object.values(state.tracks).map(t=>stats(t,now)).filter(x=>x.active);return vals.length?vals.every(x=>x.saved!=null)?vals.reduce((s,x)=>s+x.saved,0):null:Object.values(state.tracks).some(t=>isPlanned(t,now))?0:null};
 const button=(txt,act,cls='')=>`<button type="button" class="${cls}" data-rq-act="${act}">${txt}</button>`;
 const metric=(name,value,id='')=>`<div class="rq-metric"><small>${name}</small><b ${id?'id="'+id+'"':''}>${value}</b></div>`;
@@ -719,6 +1023,11 @@ const style=document.createElement('style');style.textContent=`
 #renouveau .rq-health-info{min-width:0}#renouveau .rq-health-info strong{display:block;font-size:15px;margin:4px 0 5px;line-height:1.25}#renouveau .rq-health-info p{font-size:12px;line-height:1.5;color:#d1dff0}#renouveau .rq-health-info a{font-size:11px;display:inline-block;margin-top:6px}
 #renouveau .rq-health-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 6px;align-items:center}#renouveau .rq-health-meta small{font-size:10px;font-weight:650;color:#aabbd2}#renouveau .rq-health-status{font-size:10px;font-weight:700;line-height:1.3;color:#b1bfce}#renouveau .rq-health-node[data-state="done"] .rq-health-status,#renouveau .rq-health-node[data-state="next"] .rq-health-status{color:var(--rq-accent)}
 #renouveau .rq-health-observe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:11px 0}#renouveau .rq-health-observe div{background:#ffffff08;border:1px solid #ffffff13;border-radius:11px;padding:10px}#renouveau .rq-health-observe b{display:block;margin-bottom:3px;font-size:13px}#renouveau .rq-health-observe small{font-size:11px}
+#renouveau .rq-daily{border-color:#57736d;background:linear-gradient(145deg,#193441,#0d192d 78%)}
+#renouveau .rq-detection-row[data-state=done]{border-color:#608459;background:#9fee660a}
+#renouveau .rq-detection-row[data-state=locked] b{color:#c6d6e8}
+#renouveau #rq-daily-next{color:var(--rq-accent);font-weight:700;text-align:right}
+#renouveau .rq-health-observe small{display:block}
 @media(min-width:650px){#renouveau .rq-quick button{aspect-ratio:auto;min-height:84px}}
 
 @media(max-width:350px){#renouveau .rq-tabs button{font-size:10px}#renouveau .rq-card{padding:13px}#renouveau .rq-metric{padding:9px}#renouveau .rq-metric b{font-size:17px}}
@@ -770,9 +1079,44 @@ function updateDiscovery(now){
   if(wasOpen){const h=root.querySelector('#rq-discovery-history');if(h)h.open=true}
  }else{const next=root.querySelector('#rq-discovery-next');if(next&&p.next)next.textContent=discoveryNextText(p,t,now)}
 }
-function detectionCard(){
- return section('Cannabis : sevrage et traces dans le corps',`<p>Ne confonds pas les symptômes du sevrage, les effets du cannabis et sa détection. Ce sont des phénomènes différents.</p><div class="rq-detection-grid"><div class="rq-detection-row"><small>Sevrage physique · délai variable</small><b>Souvent 1 à 4 semaines</b><p>Le manque peut culminer entre les jours 2 et 6, puis s’atténuer progressivement. Certaines difficultés, notamment de sommeil, peuvent durer plus longtemps, surtout après un usage intensif. ${healthSource('review')}.</p></div><div class="rq-detection-row"><small>Urines · usage occasionnel</small><b>3 à 5 jours</b><p>Ordre de grandeur indicatif après la dernière consommation.</p></div><div class="rq-detection-row"><small>Urines · usage régulier</small><b>30 à 70 jours</b><p>Des métabolites du THC peuvent rester détectables plusieurs semaines. La durée varie selon la consommation, le corps et le seuil du test.</p></div><div class="rq-detection-row"><small>Sang et salive</small><b>Fenêtres différentes</b><p>La salive a généralement une fenêtre plus courte, parfois de plusieurs jours en usage intensif. Dans le sang, des traces peuvent persister plusieurs semaines après un usage quotidien intensif.</p></div></div><div class="rq-detection-note"><b>Important :</b> même si le manque physique s’atténue, un dépistage peut rester positif. Le compteur ne mesure pas un taux de THC, ne prédit pas la date d’un test négatif et ne permet pas de connaître ton aptitude à conduire. Aucun palier ne signifie « 100 % éliminé ».</div><p class="rq-caption">${healthSource('detection')} · ${healthSource('toxicology')}</p>`);
+function timelineBar(value,max,label){
+ const v=Math.floor(Math.max(0,Math.min(value,max)));
+ return `<div class="rq-track" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${v}"><i style="width:${v/max*100}%"></i></div>`;
 }
+function dailyCard(now=Date.now()){
+ const t=state.tracks.cannabis,p=cannabisTimeline(t,now),curr=p.current,next=p.next;
+ const nextDate=p.start&&next?fmtDate(p.start+next[0]*DAY):'Après le départ';
+ const reached=p.st.active?Math.min(p.day,28):0;
+ const plan=cannabisReminderPlan(t,now,state.dailyReminders);
+ return `<section class="rq-card rq-daily" id="rq-daily" data-sig="${p.st.active}:${p.day}:${localDate(now)}"><div class="rq-discovery-head"><h3>Ton point santé du jour</h3><span class="rq-discovery-count">${p.st.active?'J'+p.day:'À venir'}</span></div>
+ ${p.st.active?`<small>Premières 4 semaines · ${reached}/28 jours franchis</small>${timelineBar(reached,28,'Jours sans nouvelle consommation')}<div class="rq-discovery-fact"><small>${curr?curr[1]:'Départ'}</small><b>${curr?curr[2]:'Aujourd’hui, tu commences'}</b><p>${curr?curr[3]:'Chaque heure compte. Observe ton propre rythme.'}</p>${healthSource(curr?.[4])}</div>`:'<p>Les repères se débloquent depuis ta dernière consommation enregistrée.</p>'}
+ ${next?`<div class="rq-discovery-next"><div><small>Prochain repère · J${next[0]}</small><b>${next[2]}</b><small>${nextDate}</small></div><small id="rq-daily-next">${p.start?countdown(p.start+next[0]*DAY,now):'—'}</small></div>`:''}
+ <p class="rq-caption">Repères de temps, et non mesures de santé. ${state.dailyReminders?(plan.length?'Rappel suivant : '+fmtDate(plan[0].at)+'. ':'Les rappels suivent les prochains paliers. '):'Rappels désactivés. '}Les notifications locales nécessitent LiveQuest actif et les autorisations iPhone ; la carte reste accessible à tout moment.</p>
+ <div class="rq-actionrow">${button('Mes sensations','journal','rq-primary')}${button('Rappels','settings')}</div></section>`;
+}
+const themeRanges=[
+ ['Sommeil','🌙',2,28,'Nuits parfois perturbées au début ; les cycles se réajustent progressivement.'],
+ ['Rêves','✦',2,28,'Des rêves marquants peuvent apparaître puis s’apaiser, sans délai garanti.'],
+ ['Appétit','🍽',1,14,'La faim peut être diminuée puis revenir dans les premières semaines.'],
+ ['Humeur et envies','♡',2,21,'Le manque culmine souvent en début de parcours ; certains symptômes durent davantage.'],
+ ['Souffle','↗',0,null,'Moins de fumée de cannabis, mais le tabac continue d’irriter les voies respiratoires. Aucun délai respiratoire fiable.'],
+ ['Clarté et énergie','☀',7,null,'Compare tes sensations réelles ; aucun pourcentage médical ne peut être calculé.']
+];
+function themeCard(now=Date.now()){
+ const p=cannabisTimeline(state.tracks.cannabis,now);
+ return section('Mes étapes par thème',`<div class="rq-health-observe">${themeRanges.map(([name,icon,from,to,desc])=>`<div><b>${icon} ${name}</b><small>${desc}</small>${to?`<small>Fenêtre indicative · J${from}–J${to}</small>${timelineBar(p.st.active?Math.min(p.days,to):0,to,'Temps écoulé vers J'+to)}<small>${p.st.active&&p.days>=to?'Repère franchi':p.st.active&&p.days>=from?'Période en cours':'À venir'}</small>`:'<small>À observer dans le journal</small>'}</div>`).join('')}</div><p class="rq-caption">Les barres mesurent les jours écoulés vers la fin d’une période indicative, pas un pourcentage de récupération. ${healthSource('review')} · ${healthSource('disDreams')} · ${healthSource('lungs')}</p>`);
+}
+function detectionCard(now=Date.now()){
+ const p=cannabisTimeline(state.tracks.cannabis,now);
+ const next=urineDays.find(d=>!p.st.active||d>p.days);
+ const notes=['Une semaine écoulée : des traces peuvent encore être détectées.','Deux semaines : la diminution des métabolites varie fortement selon les personnes.','Début de la plage de 30 à 70 jours indiquée pour un usage régulier.','Repère intermédiaire : un résultat positif reste possible.','Fin de la plage indicative, pas une preuve d’élimination.'];
+ return `<section class="rq-card" id="rq-urine" data-sig="${p.st.active}:${p.urineDone}"><h3>Traces urinaires · mon parcours</h3><p>Le dépistage urinaire recherche surtout le métabolite THC-COOH. Après un usage régulier, la présence peut durer environ 30 à 70 jours, parfois en dehors de cette plage.</p>
+ <div class="rq-row"><small>Repères de temps franchis</small><b>${p.urineDone}/${urineDays.length}</b></div>${timelineBar(p.urineDone,urineDays.length,'Repères urinaires franchis')}
+ ${next?`<p><b>Prochain repère : J${next}</b> · <small>${p.start?fmtDate(p.start+next*DAY):'Après le départ'}<span id="rq-urine-next">${p.start?' · '+countdown(p.start+next*DAY,now):''}</span></small></p>`:'<p>Fenêtre de référence parcourue. Aucun résultat de test ne peut être déduit.</p>'}
+ <div class="rq-detection-grid">${urineDays.map((d,i)=>`<div class="rq-detection-row" data-state="${p.st.active&&p.days>=d?'done':'locked'}"><small>${p.st.active&&p.days>=d?'✓ Franchi':'◇ À venir'} · J${d}${p.start?' · '+fmtDate(p.start+d*DAY):''}</small><b>Jour ${d}</b><p>${p.st.active&&p.days>=d?notes[i]:'Ce repère se débloque après '+d+' jours sans nouvelle consommation enregistrée.'}</p></div>`).join('')}</div>
+ <div class="rq-detection-note"><b>Important :</b> ni le compteur, ni ces dates ne mesurent un taux de THC, ne prédisent un test négatif ou ne permettent de conclure à l’aptitude à conduire. Sevrage et dépistage sont deux choses distinctes.</div><p class="rq-caption">${healthSource('detection')} · ${healthSource('toxicology')}</p></section>`;
+}
+
 function quickMenu(){
  const tools=[['health','♡','Santé'],['journal','✎','Journal'],['sos','!','SOS envie'],['settings','⚙','Réglages']];
  return `<nav class="rq-quick" aria-label="Accès rapides">${tools.map(([id,icon,label])=>`<button type="button" data-rq-act="${id}" data-rq-quick="true"><span class="rq-quick-icon" aria-hidden="true">${icon}</span><span>${label}</span></button>`).join('')}</nav>`;
@@ -782,6 +1126,7 @@ function overview(){
  return (st.active?`<section class="rq-card rq-hero"><div class="rq-eyebrow">${k.name} · Depuis la dernière consommation</div><div class="rq-big" id="rq-clock">${duration(st.streak)}</div><small>Départ : ${fmtDate(t.start)} · Record : <span id="rq-best">${duration(st.best)}</span></small><div class="rq-track" role="progressbar" aria-label="Prochain objectif" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.floor(st.streak/(next*DAY)*100))}"><i id="rq-nextbar" style="width:${Math.min(100,st.streak/(next*DAY)*100)}%"></i></div><div class="rq-row"><small id="rq-nexttitle">${nextIndex<0?'Tous les paliers atteints':'Prochain cap : '+titles[nextIndex]}</small><small id="rq-nexttime">${nextIndex<0?'Bravo !':duration(next*DAY-st.streak)}</small></div><div class="rq-grid">${metric('Économies estimées',euro(st.saved),'rq-saved')}${metric(k.unit+' évité(e)s',st.avoided==null?'À renseigner':st.avoided,'rq-avoided')}</div><div class="rq-actionrow">${button('SOS envie','sos','rq-primary')}${button('Noter un écart','lapse')}</div></section>`:isPlanned(t,now)?planned(t,now):intro(t))+
  section('Mon budget retrouvé',`<div class="rq-grid">${metric('Par jour',euro(t.budget))}${metric('Par semaine',euro(t.budget==null?null:t.budget*7))}${metric('Sur 30 jours',euro(t.budget==null?null:t.budget*30))}${metric('Sur un an',euro(t.budget==null?null:t.budget*365))}</div><div class="rq-row"><span>Total depuis les départs</span><b id="rq-total">${euro(total)}</b></div>${target>0?`<small>Objectif : ${euro(target)}</small><div class="rq-track"><i id="rq-target" style="width:${total==null?0:Math.min(100,Math.max(0,total/target*100))}%"></i></div>`:''}<p class="rq-caption">Projections à consommation nulle. Cumul estimé au prorata du temps, dépenses des écarts déduites. Évite de compter deux fois le tabac inclus dans les joints. ${button('Modifier mon budget','settings','rq-subtle')}</p>`) +
  quickMenu()+
+ (state.selected==='cannabis'?dailyCard(now):'')+
  discoveryCard(false,now)+
  section('Ta mission du jour',`<p class="rq-quote">« ${esc(messages[dayIndex()%messages.length])} »</p>${state.reason?`<p><small>Mon pourquoi</small><br>${esc(state.reason)}</p>`:''}<label class="rq-check"><input type="checkbox" id="rq-quest" ${j.done?'checked':''}> ${quests[dayIndex()%quests.length]}</label><div class="rq-actionrow">${button(j.checked?'Modifier mon bilan':'Faire mon bilan','journal','rq-primary')}${button('Mon pourquoi','settings')}</div>`) +
  section('Les caps de ton aventure',`<div class="rq-grid">${milestones.map((m,i)=>`<div class="rq-medal" data-done="${st.active&&st.best>=m*DAY}"><span>${st.active&&st.best>=m*DAY?'★':'◇'}</span><b>${titles[i]}</b><small>${st.active&&st.best>=m*DAY?'Acquis':'À atteindre'}</small></div>`).join('')}</div><p class="rq-caption">Les caps déjà franchis restent acquis même après un écart, tant que ta date de départ ne change pas.</p>`);
@@ -810,20 +1155,25 @@ function healthView(){
  }).join('');
  const observe=k==='tabac'?[['Souffle','Essoufflement, toux'],['Sens','Goût, odorat'],['Humeur','Irritabilité, stress'],['Envies','Moments déclencheurs']]:[['Sommeil','Réveils, durée, rêves'],['Humeur','Stress, motivation'],['Mémoire','Concentration, attention'],['Respiration','Toux, gêne respiratoire']];
  const journalCard=section('Ce que tu ressens vraiment',`<p>Observe tes propres changements sans les comparer à un délai idéal.</p><div class="rq-health-observe">${observe.map(([label,desc])=>`<div><b>${label}</b><small>${desc}</small></div>`).join('')}</div>${k==='cannabis'?`<p class="rq-caption">Si tu fumais du cannabis, arrêter peut aussi atténuer la toux et les expectorations. Aucun délai précis n’est garanti. ${healthSource('lungs')}. Si les joints étaient mélangés au tabac, le manque de nicotine peut se superposer.</p>`:''}<div class="rq-actionrow">${button('Faire mon bilan','journal','rq-primary')}${button('SOS envie','sos')}</div>`);
- return hero+discoveryCard(true,now)+(k==='cannabis'?detectionCard():'')+journalCard+route+support();
+ return hero+(k==='cannabis'?dailyCard(now)+themeCard(now)+detectionCard(now):'')+discoveryCard(true,now)+journalCard+route+support();
 }
 function support(){return `<section class="rq-card rq-help"><h3>Tu n’as pas à faire ça seul</h3><p>Pour le tabac, un médecin ou un pharmacien peut t’aider à choisir un accompagnement et des substituts nicotiniques adaptés, y compris si tes joints contenaient du tabac.</p><p><a href="tel:3989">39 89 · Tabac Info Service</a></p><p>Pour le cannabis, un médecin ou un CSAPA peut t’accompagner. Si ton sommeil, ton humeur ou ton anxiété deviennent difficiles à gérer, consulte.</p><p><a href="tel:0800231313">0 800 23 13 13 · Drogues Info Service</a></p><small>En cas de détresse médicale immédiate, appelle le 15 ou le 112.</small></section>`}
+function journalStats(days){
+ const current=days.map(x=>x.j).filter(j=>j?.checked);
+ const fields=[['sleep','Sommeil (h)'],...journalFields,['mood','Humeur'],['craving','Envies (0–10)']];
+ return section('Mes statistiques · 7 jours',`<p class="rq-caption">Moyennes de tes notes réelles : aucune valeur inventée. Rêves = intensité, pas qualité. Les scores ne sont pas des taux de guérison.</p><div class="rq-grid">${fields.map(([key,label])=>{const values=current.map(j=>j[key]).filter(v=>v!=null);const mean=values.length?(values.reduce((a,b)=>a+b,0)/values.length).toLocaleString('fr-FR',{maximumFractionDigits:1}):'—';return metric(label,mean+(values.length?(key==='sleep'?' h':key==='craving'?'/10':'/5'):'')+' <small>'+values.length+' relevé(s)</small>')}).join('')}</div>`);
+}
 function journal(){
  const j=entry(), days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const ds=localDate(d);return {label:d.toLocaleDateString('fr-FR',{weekday:'short'}),j:state.journal[ds],date:ds}});
  const recent=Object.entries(state.journal).filter(([,v])=>v.checked).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,14);
- return section('Mon bilan quotidien',`<small>${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</small><div class="rq-week">${days.map(d=>`<div data-checked="${!!d.j?.checked}"><span>${d.label}</span><b aria-label="${d.date} ${d.j?.checked?'bilan fait':'non renseigné'}">${d.j?.checked?'✓':'–'}</b></div>`).join('')}</div><form class="rq-form" data-rq-form="journal"><label>Humeur<select name="mood" required><option value="">Choisir</option>${['Très difficile','Difficile','Moyenne','Bonne','Excellente'].map((m,i)=>`<option value="${i+1}" ${j.mood===i+1?'selected':''}>${m}</option>`).join('')}</select></label><div class="rq-grid"><label>Sommeil (heures)<input name="sleep" type="number" min="0" max="12" step=".5" value="${esc(j.sleep)}" placeholder="Facultatif"></label><label>Envie de fumer (0–10)<input name="craving" type="number" min="0" max="10" value="${esc(j.craving)}" placeholder="Facultatif"></label></div><label>Qu’est-ce qui t’a aidé aujourd’hui ?<textarea name="note" maxlength="500" placeholder="Écris librement…">${esc(j.note)}</textarea></label><button class="rq-primary" type="submit">Enregistrer mon bilan</button></form>`)+section('Historique',recent.length?recent.map(([d,v])=>`<div class="rq-step"><span class="rq-dot">✓</span><div><b>${d.split('-').reverse().join('/')}</b><small>Humeur ${v.mood??'—'}/5 · Sommeil ${v.sleep??'—'} h · Envie ${v.craving??'—'}/10</small>${v.note?`<p>${esc(v.note)}</p>`:''}</div></div>`).join(''):'<small>Ton premier bilan apparaîtra ici.</small>')+section('Envies enregistrées',state.urges.length?state.urges.slice(-12).reverse().map(v=>`<div class="rq-step"><span class="rq-dot">${v.helped?'✓':'·'}</span><div><b>${kinds[v.kind].name} · ${fmtDate(v.at)}</b><small>Intensité ${v.intensity??'—'}/10 · ${esc(v.trigger||'Sans déclencheur noté')}${v.helped?' · Exercice terminé':''}</small></div></div>`).join(''):'<small>Tu peux en noter depuis SOS envie.</small>');
+ return section('Mon bilan quotidien',`<small>${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</small><div class="rq-week">${days.map(d=>`<div data-checked="${!!d.j?.checked}"><span>${d.label}</span><b aria-label="${d.date} ${d.j?.checked?'bilan fait':'non renseigné'}">${d.j?.checked?'✓':'–'}</b></div>`).join('')}</div><form class="rq-form" data-rq-form="journal"><label>Humeur<select name="mood" required><option value="">Choisir</option>${['Très difficile','Difficile','Moyenne','Bonne','Excellente'].map((m,i)=>`<option value="${i+1}" ${j.mood===i+1?'selected':''}>${m}</option>`).join('')}</select></label><div class="rq-grid"><label>Sommeil (heures)<input name="sleep" type="number" min="0" max="12" step=".5" value="${esc(j.sleep)}" placeholder="Facultatif"></label><label>Envie de fumer (0–10)<input name="craving" type="number" min="0" max="10" value="${esc(j.craving)}" placeholder="Facultatif"></label></div><div class="rq-grid">${journalFields.map(([key,label])=>`<label>${label} (1–5)<input type="number" min="1" max="5" name="${key}" value="${esc(j[key])}" placeholder="Facultatif"></label>`).join('')}</div><small>1 = très faible ; 5 = très élevé. Pour les rêves : 1 = peu marquants, 5 = très intenses. Pour le souffle : 5 = très confortable.</small><label>Qu’est-ce qui t’a aidé aujourd’hui ?<textarea name="note" maxlength="500" placeholder="Écris librement…">${esc(j.note)}</textarea></label><button class="rq-primary" type="submit">Enregistrer mon bilan</button></form>`)+journalStats(days)+section('Historique',recent.length?recent.map(([d,v])=>`<div class="rq-step"><span class="rq-dot">✓</span><div><b>${d.split('-').reverse().join('/')}</b><small>Humeur ${v.mood??'—'}/5 · Sommeil ${v.sleep??'—'} h · Envie ${v.craving??'—'}/10</small><small>${journalFields.filter(([key])=>v[key]!=null).map(([key,label])=>label+' '+v[key]+'/5').join(' · ')}</small>${v.note?`<p>${esc(v.note)}</p>`:''}</div></div>`).join(''):'<small>Ton premier bilan apparaîtra ici.</small>')+section('Envies enregistrées',state.urges.length?state.urges.slice(-12).reverse().map(v=>`<div class="rq-step"><span class="rq-dot">${v.helped?'✓':'·'}</span><div><b>${kinds[v.kind].name} · ${fmtDate(v.at)}</b><small>Intensité ${v.intensity??'—'}/10 · ${esc(v.trigger||'Sans déclencheur noté')}${v.helped?' · Exercice terminé':''}</small></div></div>`).join(''):'<small>Tu peux en noter depuis SOS envie.</small>');
 }
 function sos(){
  return section('Une envie ? Fais une pause.',`<p>Tu n’as pas besoin de lutter contre l’envie de front. Prends quelques minutes : éloigne-toi de ce qui déclenche l’envie, bois un verre d’eau, respire tranquillement sans te forcer ou contacte un proche.</p><div class="rq-sos" id="rq-timer">${timerEnd?timerText():timerFinished?'✓':'3:00'}</div><div class="rq-actionrow">${button(timerEnd?'Étendre de 3 min':'Lancer 3 minutes','timer','rq-primary')}${button('Arrêter le minuteur','timer-stop')}</div><p class="rq-caption" id="rq-timerstatus">${timerFinished?'Pause terminée. Comment te sens-tu ?':'Le but est de créer un peu de distance, pas de faire disparaître l’envie à tout prix.'}</p><form class="rq-form" data-rq-form="urge"><label>Intensité (0–10)<input type="number" name="intensity" min="0" max="10" required value="5"></label><label>Déclencheur<select name="trigger"><option value="">Non renseigné</option><option>Stress</option><option>Ennui</option><option>Après un repas</option><option>Soirée / entourage</option><option>Habitude</option><option>Autre</option></select></label><label class="rq-check"><input type="checkbox" name="helped" ${timerFinished?'checked':''}> J’ai fait une pause ou choisi une alternative</label><button type="submit" class="rq-primary">Noter cette envie</button></form>`)+support();
 }
 function settings(){
  const t=track(), k=kinds[state.selected];
- return section('Paramètres · '+k.name,`<form class="rq-form" data-rq-form="settings"><label>Date et heure d’arrêt (passée ou à venir)<input type="datetime-local" name="start" value="${t.start?dateValue(t.start):dateValue(Date.now())}" required></label><small>Choisis ta dernière consommation ou programme ton arrêt dans le futur. Le suivi commencera à la date et à l’heure choisies.</small><div class="rq-grid"><label>${k.unit} par jour avant l’arrêt<input type="number" name="qty" value="${esc(t.qty)}" placeholder="Ex. 10" min="0" max="200" step=".1"></label><label>Ancien budget journalier (€)<input type="number" name="budget" value="${esc(t.budget)}" placeholder="Ex. 8,50" min="0" max="1000" step=".01"></label></div><small>Le budget cannabis ne doit pas inclure les dépenses tabac déjà comptées dans l’autre suivi. Les estimations ne sont pas un relevé bancaire.</small><button type="submit" class="rq-primary">Enregistrer la date et les paramètres</button></form><details><summary>Historique des écarts (${t.lapses.length})</summary>${t.lapses.length?t.lapses.slice().reverse().map(e=>`<div class="rq-row"><small>${fmtDate(e.at)} · ${e.qty} ${k.unit} · ${euro(e.cost)}</small></div>`).join(''):'<small>Aucun écart enregistré.</small>'}${t.start?button('Annuler le dernier écart','undo','rq-subtle'):''}</details>`) +section('Ma motivation',`<form class="rq-form" data-rq-form="motivation"><label>Pourquoi j’arrête<textarea name="reason" maxlength="350" placeholder="Ce qui compte pour moi…">${esc(state.reason)}</textarea></label><label>Objectif d’économies (€)<input type="number" name="target" min="0" max="1000000" step="1" value="${esc(state.target)}" placeholder="Un projet qui te motive"></label><button type="submit" class="rq-primary">Enregistrer</button></form>`)+section('Confidentialité',`<p>Le suivi est conservé sur cet appareil dans le navigateur, sans compte ni synchronisation. Il n’est pas publié sur GitHub. Effacer les données du navigateur peut le supprimer.</p><div class="rq-actionrow">${button('Effacer ce suivi','reset','rq-danger')}</div>`);
+ return section('Paramètres · '+k.name,`<form class="rq-form" data-rq-form="settings"><label>Date et heure d’arrêt (passée ou à venir)<input type="datetime-local" name="start" value="${t.start?dateValue(t.start):dateValue(Date.now())}" required></label><small>Choisis ta dernière consommation ou programme ton arrêt dans le futur. Le suivi commencera à la date et à l’heure choisies.</small><div class="rq-grid"><label>${k.unit} par jour avant l’arrêt<input type="number" name="qty" value="${esc(t.qty)}" placeholder="Ex. 10" min="0" max="200" step=".1"></label><label>Ancien budget journalier (€)<input type="number" name="budget" value="${esc(t.budget)}" placeholder="Ex. 8,50" min="0" max="1000" step=".01"></label></div><small>Le budget cannabis ne doit pas inclure les dépenses tabac déjà comptées dans l’autre suivi. Les estimations ne sont pas un relevé bancaire.</small><button type="submit" class="rq-primary">Enregistrer la date et les paramètres</button></form><details><summary>Historique des écarts (${t.lapses.length})</summary>${t.lapses.length?t.lapses.slice().reverse().map(e=>`<div class="rq-row"><small>${fmtDate(e.at)} · ${e.qty} ${k.unit} · ${euro(e.cost)}</small></div>`).join(''):'<small>Aucun écart enregistré.</small>'}${t.start?button('Annuler le dernier écart','undo','rq-subtle'):''}</details>`) +section('Ma motivation',`<form class="rq-form" data-rq-form="motivation"><label>Pourquoi j’arrête<textarea name="reason" maxlength="350" placeholder="Ce qui compte pour moi…">${esc(state.reason)}</textarea></label><label>Objectif d’économies (€)<input type="number" name="target" min="0" max="1000000" step="1" value="${esc(state.target)}" placeholder="Un projet qui te motive"></label><button type="submit" class="rq-primary">Enregistrer</button></form>`)+(state.selected==='cannabis'?section('Notifications du parcours',`<label class="rq-check"><input type="checkbox" id="rq-daily-reminders" ${state.dailyReminders?'checked':''}> Rappels quotidiens à 9 h après chaque palier, puis aux étapes suivantes</label><p class="rq-caption">Les rappels apparaissent dans la liste de LiveQuest ; l'envoi iPhone nécessite les notifications autorisées et l’application active. Leur texte peut apparaître sur l’écran verrouillé. Les anciens rappels restent dans l’historique.</p>`):'')+section('Confidentialité',`<p>Le suivi est conservé sur cet appareil dans le navigateur, sans compte ni synchronisation. Il n’est pas publié sur GitHub. Effacer les données du navigateur peut le supprimer.</p><div class="rq-actionrow">${button('Effacer ce suivi','reset','rq-danger')}</div>`);
 }
 function lapse(){
  const t=track(), k=kinds[state.selected]; if(!stats(t).active)return settings();
@@ -842,7 +1192,17 @@ function tick(){
  const set=(id,v)=>{const e=root.querySelector('#'+id);if(e)e.textContent=v};
  if(tab==='sos')set('rq-timer',timerEnd?timerText():timerFinished?'✓':'3:00');
  const now=Date.now(),t=track(),st=stats(t,now);
- if(tab==='overview'||tab==='health')updateDiscovery(now);
+ if(tab==='overview'||tab==='health'){
+  updateDiscovery(now);
+  if(state.selected==='cannabis'){
+   const p=cannabisTimeline(t,now),el=root.querySelector('#rq-daily'),sig=p.st.active+':'+p.day+':'+localDate(now);
+   if(el&&el.dataset.sig!==sig){el.outerHTML=dailyCard(now);}
+   else if(p.start&&p.next)set('rq-daily-next',countdown(p.start+p.next[0]*DAY,now));
+   const u=root.querySelector('#rq-urine'),next=urineDays.find(d=>!p.st.active||d>p.days);
+   if(u&&u.dataset.sig!==p.st.active+':'+p.urineDone)u.outerHTML=detectionCard(now);
+   else if(p.start&&next)set('rq-urine-next',' · '+countdown(p.start+next*DAY,now));
+  }
+ }
  for(const k of Object.keys(kinds)){
   const el=root.querySelector('[data-rq-kind="'+k+'"] small'),status=getStatus(state.tracks[k],now);
   if(el&&el.textContent!==status)el.textContent=status;
@@ -881,7 +1241,7 @@ root.addEventListener('click',e=>{
  render();
  if(action.dataset.rqQuick==='true')root.scrollIntoView?.({behavior:'auto',block:'start'});
 });
-root.addEventListener('change',e=>{if(e.target.id==='rq-quest'){state.journal[today()]={...entry(),done:e.target.checked};save();if(!storageOK){flash='Impossible d’enregistrer la mission.';render()}}});
+root.addEventListener('change',e=>{if(e.target.id==='rq-daily-reminders'){state.dailyReminders=e.target.checked;save();flash=state.dailyReminders?'Rappels du parcours activés.':'Rappels à venir désactivés.';render();return}if(e.target.id==='rq-quest'){state.journal[today()]={...entry(),done:e.target.checked};save();if(!storageOK){flash='Impossible d’enregistrer la mission.';render()}}});
 root.addEventListener('submit',e=>{
  const form=e.target;if(!form.dataset.rqForm)return;e.preventDefault();const f=new FormData(form),t=track(),now=Date.now();
  switch(form.dataset.rqForm){
@@ -891,7 +1251,7 @@ root.addEventListener('submit',e=>{
   else t.start=start;
   t.qty=num(f.get('qty'),200);t.budget=num(f.get('budget'),1000);tab='overview';flash=isPlanned(t,now)?'Arrêt programmé le '+fmtDate(t.start)+'.':'Paramètres enregistrés.';break}
  case 'motivation':state.reason=String(f.get('reason')||'').trim().slice(0,350);state.target=num(f.get('target'),1000000);flash='Motivation enregistrée.';break;
- case 'journal':state.journal[today()]={...entry(),mood:num(f.get('mood'),5),sleep:num(f.get('sleep'),12),craving:num(f.get('craving'),10),note:String(f.get('note')||'').trim().slice(0,500),checked:true};flash='Bilan enregistré. Un pas de plus.';break;
+ case 'journal':state.journal[today()]={...entry(),mood:num(f.get('mood'),5),sleep:num(f.get('sleep'),12),craving:num(f.get('craving'),10),...journalRatings(Object.fromEntries(journalFields.map(([key])=>[key,f.get(key)]))),note:String(f.get('note')||'').trim().slice(0,500),checked:true};flash='Bilan enregistré. Un pas de plus.';break;
  case 'urge':state.urges.push({at:now,kind:state.selected,intensity:num(f.get('intensity'),10),trigger:String(f.get('trigger')||''),helped:f.get('helped')==='on'});state.urges=state.urges.slice(-500);timerEnd=0;timerFinished=false;flash='Envie enregistrée. Merci de prendre soin de toi.';break;
  case 'lapse':{const q=num(f.get('qty'),200);if(!stats(t,now).active||!q)return;let cost=num(f.get('cost'),1000);if(cost==null&&t.qty>0&&t.budget!=null)cost=Math.round(t.budget/t.qty*q*100)/100;t.lapses.push({at:now,qty:q,cost});tab='overview';flash='Écart enregistré. Tu peux reprendre dès maintenant.';break}
  default:return;
@@ -899,8 +1259,8 @@ root.addEventListener('submit',e=>{
  save();render();
 });
 new MutationObserver(()=>{if(!root.hidden){tab='overview';flash='';render();}}).observe(root,{attributes:true,attributeFilter:['hidden']});
-window.addEventListener('storage',e=>{if(e.key===KEY){try{state=normalize(JSON.parse(e.newValue||'null'));syncTabacAgenda();updateHomeWidget();render()}catch{}}});
-syncTabacAgenda();
+window.addEventListener('storage',e=>{if(e.key===KEY){try{state=normalize(JSON.parse(e.newValue||'null'));syncTabacAgenda();syncCannabisReminders();updateHomeWidget();render()}catch{}}});
+syncTabacAgenda();syncCannabisReminders();
 function syncJuneReview(){
  const date='2027-06-19T10:00',t='Bilan des 6 mois · Boulot, appart, sport et vie amoureuse',marker=KEY+'-review-20270619';
  try{

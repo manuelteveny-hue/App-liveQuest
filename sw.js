@@ -1,5 +1,5 @@
 // LiveQuest V464 — resilient cache and audio range requests.
-const CACHE='livequest-mobile-472-tranquillite';
+const CACHE='livequest-mobile-473-renouveau';
 const CORE=['./tranquillite.js?v=472','./','./index.html','./manifest.webmanifest','./icon.svg','./renouveau.js?v=471','./weather-detail.js?v=469','./weather-detail.css?v=469','./radar-widget.js?v=468','./fishing-save-470.js?v=470'];
 const ASSETS=[
  './fishing-art.js',
