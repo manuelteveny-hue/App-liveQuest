@@ -2,8 +2,8 @@
 'use strict';
 const KEY='livequest-renouveau-v1', DAY=86400000;
 const kinds={cannabis:{name:'Cannabis',unit:'joints',color:'#9FEE66'},tabac:{name:'Tabac',unit:'cigarettes',color:'#54D9FF'}};
-const milestones=[1/24, .5,1,2,3,7,14,30,60,90,180,365];
-const titles=['Première heure','Une demi-journée','Premier jour','Deux jours','Trois jours','Première semaine','Deux semaines','Premier mois','Deux mois','Trois mois','Six mois','Un an'];
+const milestones=[1/24,.25,.5,1,2,3,5,7,10,14,17,21,25,30,45,60,75,90,100,180,365];
+const titles=['Le déclic','Premier refuge','Une demi-journée','Premier jour de liberté','La résistance','Le cap difficile','La détermination','Première semaine','Les deux chiffres','Deux semaines','Une nouvelle dynamique','Trois semaines','En route vers le mois','Renaissance','L’ancrage','La métamorphose','La constance','Nouveau chapitre','Centurion','Six mois de liberté','Une nouvelle vie'];
 const health={
  "tabac": [
   {
@@ -852,7 +852,7 @@ health.cannabis=[
  {title:'Semaines 3 et 4 · retrouver ton équilibre',steps:cannabisDays.filter(x=>x[0]>=15&&x[0]<=28).map(([d,topic,title,body,source])=>[d,'J'+d,topic,title,body,source])},
  {title:'Consolider le changement',steps:cannabisDays.filter(x=>x[0]>28).map(([d,topic,title,body,source])=>[d,'J'+d,topic,title,body,source])}
 ];
-const journalFields=[['sleepQuality','Qualité du sommeil'],['dreams','Intensité des rêves'],['appetite','Appétit'],['breath','Confort respiratoire'],['focus','Concentration'],['energy','Énergie']];
+const journalFields=[['sleepQuality','Qualité du sommeil'],['dreams','Intensité des rêves'],['appetite','Appétit'],['breath','Confort respiratoire'],['focus','Concentration'],['clarity','Lucidité'],['memory','Mémoire'],['calm','Sérénité'],['motivation','Motivation'],['energy','Énergie']];
 const journalRatings=j=>Object.fromEntries(journalFields.map(([key])=>[key,num(j?.[key],5)>=1?num(j[key],5):null]));
 const urineDays=[7,14,30,45,70];
 function cannabisTimeline(t,now=Date.now()){
@@ -875,7 +875,7 @@ function cannabisReminderPlan(t,now=Date.now(),enabled=true){
 }
 const messages=['Tu n’as pas à gagner toute l’année aujourd’hui. Seulement cette journée.','Une envie est un signal, pas un ordre. Tu peux choisir ta réponse.','Ton argent, ton temps, ton attention : tu les récupères un jour à la fois.','Un jour difficile ne retire rien aux efforts déjà faits.','Ta prochaine décision compte davantage que la précédente.','Ce que tu construis vaut plus qu’un automatisme.','Sois fier de chaque petit pas, même quand personne ne le voit.'];
 const quests=['Sortir marcher 10 minutes','Boire un verre d’eau et changer d’environnement','Préparer une activité pour le moment où l’envie arrive','Parler à quelqu’un de confiance','Faire une vraie pause sans fumée','Noter une chose positive de ta journée','Prévoir une soirée calme et un horaire de coucher régulier'];
-const fresh=()=>({version:1,selected:'cannabis',tracks:{cannabis:{start:null,qty:null,budget:null,lapses:[]},tabac:{start:null,qty:null,budget:null,lapses:[]}},journal:{},urges:[],reason:'',target:null,dailyReminders:true});
+const fresh=()=>({quest:{cannabis:0,tabac:0,badges:[],dream:false,art:false,wins:0},version:1,selected:'cannabis',tracks:{cannabis:{start:null,qty:null,budget:null,lapses:[]},tabac:{start:null,qty:null,budget:null,lapses:[]}},journal:{},urges:[],reason:'',target:null,dailyReminders:true});
 const num=(v,max)=>v===null||v===''||v===undefined?null:Number.isFinite(Number(v))&&Number(v)>=0?Math.min(max,Number(v)):null;
 const stamp=v=>Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
 function normalize(raw){
@@ -883,14 +883,18 @@ function normalize(raw){
  z.selected=kinds[raw.selected]?raw.selected:'cannabis';
  for(const k of Object.keys(kinds)){
   const x=raw.tracks?.[k]||{}, t=z.tracks[k];
-  t.start=stamp(x.start);t.qty=num(x.qty,200);t.budget=num(x.budget,1000);
+  t.minutes=num(x.minutes,1440);t.start=stamp(x.start);t.qty=num(x.qty,200);t.budget=num(x.budget,1000);
   t.lapses=Array.isArray(x.lapses)?x.lapses.filter(a=>a&&stamp(a.at)&&num(a.qty,200)>0).map(a=>({at:Number(a.at),qty:num(a.qty,200),cost:num(a.cost,1000)})).sort((a,b)=>a.at-b.at):[];
  }
- z.dailyReminders=raw.dailyReminders!==false;
+ const q=raw.quest||{};
+ for(const k of ['cannabis','tabac','wins'])z.quest[k]=Math.floor(num(q[k],k==='wins'?50000:milestones.length)||0);
+ z.quest.dream=!!q.dream;z.quest.art=!!q.art;
+ if(Array.isArray(q.badges))z.quest.badges=[...new Set(q.badges.filter(i=>Number.isInteger(i)&&i>=0&&i<8))];
+ z.project=String(raw.project||'').slice(0,80);z.dailyReminders=raw.dailyReminders!==false;
  z.reason=typeof raw.reason==='string'?raw.reason.slice(0,350):'';z.target=num(raw.target,1000000);
  if(raw.journal&&typeof raw.journal==='object')for(const [d,j] of Object.entries(raw.journal)){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!j||typeof j!=='object')continue;
-  z.journal[d]={mood:num(j.mood,5),sleep:num(j.sleep,12),craving:num(j.craving,10),note:typeof j.note==='string'?j.note.slice(0,500):'',done:!!j.done,checked:!!j.checked,...journalRatings(j)};
+  z.journal[d]={dream:!!j.dream,art:!!j.art,mood:num(j.mood,5),sleep:num(j.sleep,12),craving:num(j.craving,10),note:typeof j.note==='string'?j.note.slice(0,500):'',done:!!j.done,checked:!!j.checked,...journalRatings(j)};
  }
  z.urges=Array.isArray(raw.urges)?raw.urges.filter(a=>a&&stamp(a.at)).slice(-500).map(a=>({at:Number(a.at),kind:kinds[a.kind]?a.kind:'cannabis',intensity:num(a.intensity,10),trigger:String(a.trigger||'').slice(0,120),helped:!!a.helped})):[];
  return z;
@@ -991,6 +995,11 @@ const style=document.createElement('style');style.textContent=`
 #renouveau .rq-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:6px 0 16px}#renouveau .rq-title small{display:block;color:var(--rq-accent);font-weight:750;margin-bottom:4px}#renouveau .rq-brand{font-weight:800;font-size:13px;color:var(--rq-accent);border:1px solid #466143;border-radius:30px;padding:7px 10px}
 #renouveau .rq-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}#renouveau .rq-switch button{display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:62px}#renouveau .rq-switch button[aria-pressed=true]{border-color:var(--rq-accent);background:#193644;color:var(--rq-accent)}#renouveau .rq-switch small{display:block;margin-top:3px;font-size:10px}
 #renouveau .rq-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0 0 13px}#renouveau .rq-tabs button{font-size:11px;padding:8px 3px;border:0;background:#ffffff09;min-height:40px}#renouveau .rq-tabs button[aria-selected=true]{background:#e8f1fa;color:#081526}
+#renouveau .rq-unlock{background:#203c42;color:#daffab;border-radius:12px;padding:12px;margin-bottom:12px;font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+.rq-unlock{animation:rqReveal .65s ease-out}.rq-wings{animation:rqFlight 5s ease-in-out infinite alternate}
+@keyframes rqReveal{from{opacity:0;transform:translateY(7px) scale(.96)}}
+@keyframes rqFlight{to{transform:translate(12px,-3px)}}}
 #renouveau .rq-card{background:var(--rq-bg);border:1px solid var(--rq-line);border-radius:19px;padding:17px;margin:10px 0;min-width:0}#renouveau .rq-card>h3{margin-bottom:13px}#renouveau .rq-hero{position:relative;overflow:hidden;padding:22px 18px;background:radial-gradient(ellipse at 92% 10%,#2b6b6740,transparent 58%),linear-gradient(145deg,#172e43,#0c192c);border-color:#3e565c}#renouveau .rq-eyebrow{font-size:10px;letter-spacing:1.3px;color:var(--rq-accent);font-weight:750;text-transform:uppercase}#renouveau .rq-big{font-size:clamp(34px,8.5vw,47px);font-weight:800;letter-spacing:-2px;color:var(--rq-accent);font-variant-numeric:tabular-nums;line-height:1.1;margin:7px 0}#renouveau .rq-track{height:8px;background:#ffffff16;border-radius:8px;overflow:hidden;margin:11px 0 5px}#renouveau .rq-track i{display:block;height:100%;border-radius:8px;background:var(--rq-accent);transition:width .25s ease}
 #renouveau .rq-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0}#renouveau .rq-row>div{min-width:0}#renouveau .rq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}#renouveau .rq-metric{min-width:0;background:#ffffff08;border:1px solid #ffffff0f;border-radius:13px;padding:13px;overflow-wrap:anywhere}#renouveau .rq-metric small{display:block}#renouveau .rq-metric b{font-size:19px;display:block;margin-top:5px;font-variant-numeric:tabular-nums}#renouveau .rq-metric b.rq-accent{color:var(--rq-accent)}
 #renouveau .rq-actionrow{display:flex;gap:8px;margin-top:12px}#renouveau .rq-actionrow>*{flex:1;min-width:0}#renouveau .rq-list{display:grid;gap:0}#renouveau .rq-step{display:grid;grid-template-columns:33px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid #ffffff0b;align-items:start}#renouveau .rq-step:last-child{border-bottom:0}#renouveau .rq-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid #3c526a;color:#9eb0ca;font-size:15px}#renouveau .rq-step[data-done=true] .rq-dot{background:var(--rq-accent);border:0;color:#061a18}#renouveau .rq-step b{display:block;line-height:1.3}#renouveau .rq-step small{display:block;margin-top:4px}#renouveau .rq-step[data-done=true] b{color:var(--rq-accent)}
@@ -1095,6 +1104,8 @@ function dailyCard(now=Date.now()){
  <div class="rq-actionrow">${button('Mes sensations','journal','rq-primary')}${button('Rappels','settings')}</div></section>`;
 }
 const themeRanges=[
+ ['Mémoire','✧',0,null,'Note ce que tu retiens d’une lecture ou d’une conversation. Compare tes bilans sans imposer de date de retour à la normale.'],
+ ['Motivation','★',0,null,'Quel projet as-tu eu envie de reprendre cette semaine ?'],
  ['Sommeil','🌙',2,28,'Nuits parfois perturbées au début ; les cycles se réajustent progressivement.'],
  ['Rêves','✦',2,28,'Des rêves marquants peuvent apparaître puis s’apaiser, sans délai garanti.'],
  ['Appétit','🍽',1,14,'La faim peut être diminuée puis revenir dans les premières semaines.'],
@@ -1110,7 +1121,7 @@ function detectionCard(now=Date.now()){
  const p=cannabisTimeline(state.tracks.cannabis,now);
  const next=urineDays.find(d=>!p.st.active||d>p.days);
  const notes=['Une semaine écoulée : des traces peuvent encore être détectées.','Deux semaines : la diminution des métabolites varie fortement selon les personnes.','Début de la plage de 30 à 70 jours indiquée pour un usage régulier.','Repère intermédiaire : un résultat positif reste possible.','Fin de la plage indicative, pas une preuve d’élimination.'];
- return `<section class="rq-card" id="rq-urine" data-sig="${p.st.active}:${p.urineDone}"><h3>Traces urinaires · mon parcours</h3><p>Le dépistage urinaire recherche surtout le métabolite THC-COOH. Après un usage régulier, la présence peut durer environ 30 à 70 jours, parfois en dehors de cette plage.</p>
+ return `<section class="rq-card" id="rq-urine" data-sig="${p.st.active}:${p.urineDone}"><h3>THC · traces urinaires</h3><p>Le dépistage urinaire recherche surtout le métabolite THC-COOH. Après un usage régulier, la présence peut durer environ 30 à 70 jours, parfois en dehors de cette plage.</p>
  <div class="rq-row"><small>Repères de temps franchis</small><b>${p.urineDone}/${urineDays.length}</b></div>${timelineBar(p.urineDone,urineDays.length,'Repères urinaires franchis')}
  ${next?`<p><b>Prochain repère : J${next}</b> · <small>${p.start?fmtDate(p.start+next*DAY):'Après le départ'}<span id="rq-urine-next">${p.start?' · '+countdown(p.start+next*DAY,now):''}</span></small></p>`:'<p>Fenêtre de référence parcourue. Aucun résultat de test ne peut être déduit.</p>'}
  <div class="rq-detection-grid">${urineDays.map((d,i)=>`<div class="rq-detection-row" data-state="${p.st.active&&p.days>=d?'done':'locked'}"><small>${p.st.active&&p.days>=d?'✓ Franchi':'◇ À venir'} · J${d}${p.start?' · '+fmtDate(p.start+d*DAY):''}</small><b>Jour ${d}</b><p>${p.st.active&&p.days>=d?notes[i]:'Ce repère se débloque après '+d+' jours sans nouvelle consommation enregistrée.'}</p></div>`).join('')}</div>
@@ -1121,15 +1132,120 @@ function quickMenu(){
  const tools=[['health','♡','Santé'],['journal','✎','Journal'],['sos','!','SOS envie'],['settings','⚙','Réglages']];
  return `<nav class="rq-quick" aria-label="Accès rapides">${tools.map(([id,icon,label])=>`<button type="button" data-rq-act="${id}" data-rq-quick="true"><span class="rq-quick-icon" aria-hidden="true">${icon}</span><span>${label}</span></button>`).join('')}</nav>`;
 }
+const stages=[[0,'Île de brume'],[3,'Première éclaircie'],[7,'Jeunes pousses'],[10,'Le vol des oiseaux'],[14,'La source'],[21,'Prairie fleurie'],[30,'Le grand arbre'],[60,'La forêt'],[90,'Île sauvage'],[365,'Le sanctuaire']];
+function landscape(level){
+ const svg=['<svg viewBox="0 0 160 66" width="100%" shape-rendering="crispEdges" aria-hidden="true" style="border-radius:12px;display:block;margin:10px 0">'];
+ function box(x,y,w,h,c){svg.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#${c}"/>`)}
+ function sprite(x,y,rows,palette,size=1){
+  rows.forEach((row,i)=>[...row].forEach((v,j)=>{if(v!=='.')box(x+j*size,y+i*size,size,size,palette[v])}))
+ }
+ const sky=level?['394884','7866a7','ea8c91','ffce98']:['36415f','506080','7c90a7','9faebd'];
+ sky.forEach((c,i)=>box(0,i*10,160,11,c));
+ if(level)for(let y=-7;y<=7;y++){const r=Math.round(Math.sqrt(56-y*y));box(117-r,23+y,r*2,1,'fff1ae')}
+ for(let i=0;i<24;i++)box(i*47%160,i*7%16,1,1,'ffe8c7');
+ for(const [x,y] of [[11,18],[95,12],[126,24],[41,27]]){box(x,y,24,1,'ffd8c6');box(x+6,y-2,11,2,'ffd8c6')}
+ for(let x=0;x<160;x+=3)box(x,29+Math.floor(Math.sin(x*.11)*4+Math.sin(x*.31)*2),3,14,'535581');
+ box(0,39,160,27,'205479');box(0,40,160,5,'327c94');
+ for(let i=0;i<82;i++)box(i*43%160,40+i*11%26,2+i%8,1,i%4?'3c95ab':'77cbc3');
+ for(let i=0;i<9;i++)box(112+i*7%9,40+i*3,11-i,1,'ffc798');
+ box(21,51,117,3,'163552');box(35,54,89,3,'163552');
+ for(let i=0;i<6;i++)box(17+i*8,49-i*2,126-16*i,3,i===0?'ecac70':i===1?'ffda89':level>=2?'81c66e':'808676');
+ function tree(x,y,s,leaf){
+ sprite(x,y,['....b....','....b..b.','.b..b.b..','..b.bb...','...bb....','....b....','...bb....','...bb....','..bbbb...'],{b:'693c48'},s);
+ if(leaf)sprite(x-2*s,y-4*s,['.....aaa.....','...aaaaaa....','..aabbbbbbb..','..abbbccbbb..','.aaabbcccccb.','aaabbccccccbb','aabbbcccccbbb','..bbbb.bbbb..'],{a:'e1ee89',b:'72c875',c:'258477'},s)
+ }
+ if(level>=7)for(let x of [38,49,85,96])tree(x,33,1,true);
+ tree(60,level>=6?24:33,level>=6?2:1,level>=2);
+ if(level>=2)for(let i=0;i<17;i++)sprite(33+i*29%91,41+i%4,['.g.','ggg'],{g:'488f59'});
+ if(level>=4)for(let i=0;i<14;i++)box(78+Math.round(Math.sin(i*.52)*6),39+i,4+Math.floor(i/4),1,i%3?'53cae5':'d1ffff');
+ if(level>=5)for(let i=0;i<28;i++)box(32+i*31%94,44+i%4,2,1,i%2?'fff5a8':'fa868b');
+ if(level>=3){svg.push('<g class="rq-wings">');for(const [x,y] of [[29,14],[39,10],[45,16]])sprite(x,y,['bb...bb','..b.b..','...b...'],{b:'272e56'});svg.push('</g>')}
+ if(level>=8)sprite(19,54,['.....ww.','....wwww','b..wwbww','.bbbbbb.','..bbbb..'],{b:'102f55',w:'92dbed'});
+ if(level>=9)sprite(100,25,['...g...','..ggg..','.ggggg.','ggggggg','.gwwwg.','.gwbwg.','.gwbwg.','ggggggg'],{g:'ffcb67',w:'fffbd0',b:'482d59'},2);
+ if(!level)for(let i=0;i<8;i++)box(i*27%133,27+i*3,36,2,'a4b2c4');
+ return svg.join('')+'</svg>'
+}
+const capLabel=m=>m<1?Math.round(m*24)+' h':m+' j';
+let celebration=null;
+function awards(now){
+ const t=state.tracks.cannabis,c=stats(t,now),b=stats(state.tracks.tabac,now);
+ function holiday(month,day){
+  if(!c.active)return false;
+  for(let y=new Date(t.start).getFullYear();y<=new Date(now).getFullYear();y++){
+   const a=+new Date(y,month,day),end=+new Date(y,month,day+1);
+   if(t.start<=a&&now>=end&&!t.lapses.some(l=>l.at>=a&&l.at<end))return true;
+  }
+  return false
+ }
+ const secrets=[
+ ['🎄 Noël autrement',holiday(11,25)],['✨ Nouvelle année',holiday(0,1)],
+ ['🌙 Voyageur nocturne',state.quest.dream],['🛡 Mental d’acier',state.quest.wins>=5],
+ ['💰 Investisseur',getTotal(now)>=500],['🎬 Créateur',state.quest.art],
+ ['🦋 Double liberté',c.streak>=DAY&&b.streak>=DAY],['💎 Centurion',c.best>=100*DAY]];
+ const q=state.quest,unlocks=[];
+ for(const k of Object.keys(kinds)){
+  const record=stats(state.tracks[k],now).best;
+  const n=milestones.filter(m=>record>=m*DAY).length;
+  if(n>q[k]){unlocks.push(kinds[k].name+' · '+titles[n-1]+' +'+(n-q[k])*25+' XP');q[k]=n}
+ }
+ secrets.forEach(([name,ok],i)=>{if(ok&&!q.badges.includes(i)){q.badges.push(i);unlocks.push(name+' +50 XP')}});
+ if(unlocks.length){
+  celebration={kind:state.selected,until:now+8000,unlocks};
+  save();
+ }else if(celebration?.kind===state.selected&&now<celebration.until)unlocks.push(...celebration.unlocks);
+ return {secrets,unlocks,xp:(q.cannabis+q.tabac)*25+q.badges.length*50}
+}
+function signature(now){
+ return [localDate(now),...Object.values(state.tracks).map(t=>{const s=stats(t,now);return Math.floor(s.streak/DAY)+'-'+milestones.filter(m=>s.streak>=m*DAY).length}),getTotal(now)>=500].join('/')
+}
+function island(now,st){
+ const {secrets,unlocks,xp}=awards(now),q=state.quest,n=q[state.selected],best=milestones[n-1]||0;
+ const level=stages.filter(([d])=>best>=d).length-1,next=stages[level+1],day=Math.floor(st.streak/DAY);
+ return `<section class="rq-card" id="rq-island" data-sig="${signature(now)}">
+ ${unlocks.length?`<div class="rq-unlock" role="status">✦ ${unlocks.join('<br>✦ ')}</div>`:''}
+ <div class="rq-row"><b>${stages[level][1]}</b><strong style="color:var(--rq-accent)">${xp} XP</strong></div>
+ ${landscape(level)}
+ <small>Île ${kinds[state.selected].name} · ${level+1}/10 · ${next?'J'+next[0]+' — '+next[1]:'Sanctuaire atteint'}</small>
+ ${st.active?`<p><b>J${day} · ${day===10?'Les deux chiffres !':day===1?'Une journée entière !':'Ton rendez-vous du jour'}</b><br>${day===10?'Dix jours entiers. Qu’est-ce qui te semble plus facile qu’au premier jour ?':['Au réveil, comment te sens-tu ?','As-tu gardé un souvenir de tes rêves ?','À quel moment as-tu eu les idées les plus claires ?','Qu’est-ce qui t’a aidé à traverser une envie ?'][day%4]}</p>${button('Mon bilan','journal','rq-primary')} ${button('Ma santé','health')}`:''}
+ <details style="margin-top:14px"><summary>★ ${n}/${milestones.length} caps · ${q.badges.length}/8 secrets</summary>
+ <p>25 XP par cap et par parcours. 50 XP par secret partagé. Ton île reste acquise après un écart.</p>
+ ${secrets.map(([name],i)=>`<p>${q.badges.includes(i)?name:'◇ Secret '+(i+1)}</p>`).join('')}
+ <div class="rq-grid">${milestones.map((m,i)=>`<div class="rq-medal" data-done="${i<n}"><span>${i<n?'★':'◇'}</span><b>${titles[i]}</b><small>${capLabel(m)} · ${i<n?'Acquis':'À atteindre'}</small></div>`).join('')}</div></details></section>`
+}
+function comparison(){
+ const dates=Object.keys(state.journal).filter(d=>state.journal[d].checked&&d<=today()).sort();
+ if(!dates.length)return section('Mon évolution','<p>Ton premier bilan ouvrira ta semaine de référence.</p>');
+ const offset=(d,n)=>{const a=new Date(d+'T12:00');a.setDate(a.getDate()+n);return localDate(a)};
+ const end=offset(dates[0],6),start=[offset(today(),-6),offset(end,1)].sort().pop();
+ const groups=[dates.filter(d=>d<=end),dates.filter(d=>d>=start)];
+ const fields=[...journalFields,['mood','Humeur'],['craving','Envies',10],['sleep','Sommeil (h)',12]];
+ const trends=[];
+ const rows=fields.map(([key,label,max=5])=>{
+  const means=groups.map(g=>g.map(d=>state.journal[d][key]).filter(Number.isFinite)).map(a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null);
+  if(means.every(x=>x==null))return '';
+  const [a,b]=means,diff=a!=null&&b!=null?Math.round((b-a)*10)/10:null;
+  if(diff&&['clarity','focus','craving','sleepQuality','energy'].includes(key)&&groups.every(g=>g.filter(d=>Number.isFinite(state.journal[d][key])).length>=2)){
+   trends.push(label+' · ta moyenne passe de '+a.toFixed(1).replace('.',',')+' à '+b.toFixed(1).replace('.',',')+'/'+max+'.')
+  }
+  return `<div style="margin:15px 0"><div class="rq-row"><b>${label}</b><small>${diff==null?'':(diff>0?'+':'')+diff.toLocaleString('fr-FR')+(key==='sleep'?' h':' pt')}</small></div>
+  ${means.map((v,i)=>`<div style="display:grid;grid-template-columns:1fr 54px;gap:10px;align-items:center"><div class="rq-track"><i style="background:${i?'var(--rq-accent)':'#98aacc'};width:${100*v/max}%"></i></div><small>${v==null?'—':v.toFixed(1).replace('.',',')+'/'+max}</small></div>`).join('')}</div>`
+ }).join('');
+ return section('Mon évolution',`<small>Journal commun · moyennes des notes renseignées</small>${trends.length?'<p class="rq-quote">'+trends[0]+'</p>':''}<p style="color:#98aacc">● Début · ${dates[0]} → ${end}</p><p style="color:var(--rq-accent)">● Récent · ${start>today()?'à partir du '+start:start+' → '+today()}</p>${rows}<small>Les périodes ne se chevauchent pas. Tiret = aucune note. Pour les rêves, la note décrit l’intensité.</small>`)
+}
+function rating(key,label,value){
+ return `<label>${label} <output>${value??'—'}</output><input type="range" min="0" max="5" name="${key}" value="${value??0}" style="accent-color:var(--rq-accent);padding:0;width:100%"></label>`
+}
+root.addEventListener('input',e=>{if(e.target.type==='range')e.target.parentElement.querySelector('output').value=+e.target.value||'—'});
 function overview(){
  const t=track(), st=stats(t), now=Date.now(), k=kinds[state.selected], nextIndex=milestones.findIndex(m=>m*DAY>st.streak), next=nextIndex<0?365:milestones[nextIndex], j=entry(), total=getTotal(now), target=state.target;
- return (st.active?`<section class="rq-card rq-hero"><div class="rq-eyebrow">${k.name} · Depuis la dernière consommation</div><div class="rq-big" id="rq-clock">${duration(st.streak)}</div><small>Départ : ${fmtDate(t.start)} · Record : <span id="rq-best">${duration(st.best)}</span></small><div class="rq-track" role="progressbar" aria-label="Prochain objectif" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.floor(st.streak/(next*DAY)*100))}"><i id="rq-nextbar" style="width:${Math.min(100,st.streak/(next*DAY)*100)}%"></i></div><div class="rq-row"><small id="rq-nexttitle">${nextIndex<0?'Tous les paliers atteints':'Prochain cap : '+titles[nextIndex]}</small><small id="rq-nexttime">${nextIndex<0?'Bravo !':duration(next*DAY-st.streak)}</small></div><div class="rq-grid">${metric('Économies estimées',euro(st.saved),'rq-saved')}${metric(k.unit+' évité(e)s',st.avoided==null?'À renseigner':st.avoided,'rq-avoided')}</div><div class="rq-actionrow">${button('SOS envie','sos','rq-primary')}${button('Noter un écart','lapse')}</div></section>`:isPlanned(t,now)?planned(t,now):intro(t))+
- section('Mon budget retrouvé',`<div class="rq-grid">${metric('Par jour',euro(t.budget))}${metric('Par semaine',euro(t.budget==null?null:t.budget*7))}${metric('Sur 30 jours',euro(t.budget==null?null:t.budget*30))}${metric('Sur un an',euro(t.budget==null?null:t.budget*365))}</div><div class="rq-row"><span>Total depuis les départs</span><b id="rq-total">${euro(total)}</b></div>${target>0?`<small>Objectif : ${euro(target)}</small><div class="rq-track"><i id="rq-target" style="width:${total==null?0:Math.min(100,Math.max(0,total/target*100))}%"></i></div>`:''}<p class="rq-caption">Projections à consommation nulle. Cumul estimé au prorata du temps, dépenses des écarts déduites. Évite de compter deux fois le tabac inclus dans les joints. ${button('Modifier mon budget','settings','rq-subtle')}</p>`) +
+ return (st.active?`<section class="rq-card rq-hero"><div class="rq-eyebrow">${k.name} · Depuis la dernière consommation</div><div class="rq-big" id="rq-clock">${duration(st.streak)}</div><small>Départ : ${fmtDate(t.start)} · Record : <span id="rq-best">${duration(st.best)}</span></small><div class="rq-track" role="progressbar" aria-label="Prochain objectif" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100,Math.floor(st.streak/(next*DAY)*100))}"><i id="rq-nextbar" style="width:${Math.min(100,st.streak/(next*DAY)*100)}%"></i></div><div class="rq-row"><small id="rq-nexttitle">${nextIndex<0?'Tous les paliers atteints':capLabel(next)+' · '+titles[nextIndex]}</small><small id="rq-nexttime">${nextIndex<0?'Bravo !':duration(next*DAY-st.streak)}</small></div><div class="rq-grid">${metric('Économies estimées',euro(st.saved),'rq-saved')}${metric(k.unit+' évité(e)s',st.avoided==null?'À renseigner':st.avoided,'rq-avoided')}</div><div class="rq-actionrow">${button('SOS envie','sos','rq-primary')}${button('Noter un écart','lapse')}</div></section>`:isPlanned(t,now)?planned(t,now):intro(t))+
+ island(now,st)+
+ section('Mon budget retrouvé',`${t.minutes>0&&st.avoided!=null?'<p>Temps retrouvé estimé · '+Math.round(st.avoided*t.minutes/6)/10+' h</p>':''}${state.project?'<p>Projet · '+esc(state.project)+'</p>':''}<div class="rq-grid">${metric('Par jour',euro(t.budget))}${metric('Par semaine',euro(t.budget==null?null:t.budget*7))}${metric('Sur 30 jours',euro(t.budget==null?null:t.budget*30))}${metric('Sur un an',euro(t.budget==null?null:t.budget*365))}</div><div class="rq-row"><span>Total depuis les départs</span><b id="rq-total">${euro(total)}</b></div>${target>0?`<small>Objectif : ${euro(target)}</small><div class="rq-track"><i id="rq-target" style="width:${total==null?0:Math.min(100,Math.max(0,total/target*100))}%"></i></div>`:''}<p class="rq-caption">Projections à consommation nulle. Cumul estimé au prorata du temps, dépenses des écarts déduites. Évite de compter deux fois le tabac inclus dans les joints. ${button('Modifier mon budget','settings','rq-subtle')}</p>`) +
  quickMenu()+
  (state.selected==='cannabis'?dailyCard(now):'')+
  discoveryCard(false,now)+
- section('Ta mission du jour',`<p class="rq-quote">« ${esc(messages[dayIndex()%messages.length])} »</p>${state.reason?`<p><small>Mon pourquoi</small><br>${esc(state.reason)}</p>`:''}<label class="rq-check"><input type="checkbox" id="rq-quest" ${j.done?'checked':''}> ${quests[dayIndex()%quests.length]}</label><div class="rq-actionrow">${button(j.checked?'Modifier mon bilan':'Faire mon bilan','journal','rq-primary')}${button('Mon pourquoi','settings')}</div>`) +
- section('Les caps de ton aventure',`<div class="rq-grid">${milestones.map((m,i)=>`<div class="rq-medal" data-done="${st.active&&st.best>=m*DAY}"><span>${st.active&&st.best>=m*DAY?'★':'◇'}</span><b>${titles[i]}</b><small>${st.active&&st.best>=m*DAY?'Acquis':'À atteindre'}</small></div>`).join('')}</div><p class="rq-caption">Les caps déjà franchis restent acquis même après un écart, tant que ta date de départ ne change pas.</p>`);
+ section('Ta mission du jour',`<p class="rq-quote">« ${esc(messages[dayIndex()%messages.length])} »</p>${state.reason?`<p><small>Mon pourquoi</small><br>${esc(state.reason)}</p>`:''}<label class="rq-check"><input type="checkbox" id="rq-quest" ${j.done?'checked':''}> ${st.active&&Math.floor(st.streak/DAY)===10?'Consacrer 30 minutes à un projet créatif':quests[dayIndex()%quests.length]}</label><div class="rq-actionrow">${button(j.checked?'Modifier mon bilan':'Faire mon bilan','journal','rq-primary')}${button('Mon pourquoi','settings')}</div>`) +
+ comparison();
 }
 function healthSource(id){
  const source=healthSources[id];
@@ -1155,7 +1271,7 @@ function healthView(){
  }).join('');
  const observe=k==='tabac'?[['Souffle','Essoufflement, toux'],['Sens','Goût, odorat'],['Humeur','Irritabilité, stress'],['Envies','Moments déclencheurs']]:[['Sommeil','Réveils, durée, rêves'],['Humeur','Stress, motivation'],['Mémoire','Concentration, attention'],['Respiration','Toux, gêne respiratoire']];
  const journalCard=section('Ce que tu ressens vraiment',`<p>Observe tes propres changements sans les comparer à un délai idéal.</p><div class="rq-health-observe">${observe.map(([label,desc])=>`<div><b>${label}</b><small>${desc}</small></div>`).join('')}</div>${k==='cannabis'?`<p class="rq-caption">Si tu fumais du cannabis, arrêter peut aussi atténuer la toux et les expectorations. Aucun délai précis n’est garanti. ${healthSource('lungs')}. Si les joints étaient mélangés au tabac, le manque de nicotine peut se superposer.</p>`:''}<div class="rq-actionrow">${button('Faire mon bilan','journal','rq-primary')}${button('SOS envie','sos')}</div>`);
- return hero+(k==='cannabis'?dailyCard(now)+themeCard(now)+detectionCard(now):'')+discoveryCard(true,now)+journalCard+route+support();
+ return hero+comparison()+(k==='cannabis'?dailyCard(now)+themeCard(now)+detectionCard(now):'')+discoveryCard(true,now)+journalCard+route+support();
 }
 function support(){return `<section class="rq-card rq-help"><h3>Tu n’as pas à faire ça seul</h3><p>Pour le tabac, un médecin ou un pharmacien peut t’aider à choisir un accompagnement et des substituts nicotiniques adaptés, y compris si tes joints contenaient du tabac.</p><p><a href="tel:3989">39 89 · Tabac Info Service</a></p><p>Pour le cannabis, un médecin ou un CSAPA peut t’accompagner. Si ton sommeil, ton humeur ou ton anxiété deviennent difficiles à gérer, consulte.</p><p><a href="tel:0800231313">0 800 23 13 13 · Drogues Info Service</a></p><small>En cas de détresse médicale immédiate, appelle le 15 ou le 112.</small></section>`}
 function journalStats(days){
@@ -1166,14 +1282,14 @@ function journalStats(days){
 function journal(){
  const j=entry(), days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);const ds=localDate(d);return {label:d.toLocaleDateString('fr-FR',{weekday:'short'}),j:state.journal[ds],date:ds}});
  const recent=Object.entries(state.journal).filter(([,v])=>v.checked).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,14);
- return section('Mon bilan quotidien',`<small>${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</small><div class="rq-week">${days.map(d=>`<div data-checked="${!!d.j?.checked}"><span>${d.label}</span><b aria-label="${d.date} ${d.j?.checked?'bilan fait':'non renseigné'}">${d.j?.checked?'✓':'–'}</b></div>`).join('')}</div><form class="rq-form" data-rq-form="journal"><label>Humeur<select name="mood" required><option value="">Choisir</option>${['Très difficile','Difficile','Moyenne','Bonne','Excellente'].map((m,i)=>`<option value="${i+1}" ${j.mood===i+1?'selected':''}>${m}</option>`).join('')}</select></label><div class="rq-grid"><label>Sommeil (heures)<input name="sleep" type="number" min="0" max="12" step=".5" value="${esc(j.sleep)}" placeholder="Facultatif"></label><label>Envie de fumer (0–10)<input name="craving" type="number" min="0" max="10" value="${esc(j.craving)}" placeholder="Facultatif"></label></div><div class="rq-grid">${journalFields.map(([key,label])=>`<label>${label} (1–5)<input type="number" min="1" max="5" name="${key}" value="${esc(j[key])}" placeholder="Facultatif"></label>`).join('')}</div><small>1 = très faible ; 5 = très élevé. Pour les rêves : 1 = peu marquants, 5 = très intenses. Pour le souffle : 5 = très confortable.</small><label>Qu’est-ce qui t’a aidé aujourd’hui ?<textarea name="note" maxlength="500" placeholder="Écris librement…">${esc(j.note)}</textarea></label><button class="rq-primary" type="submit">Enregistrer mon bilan</button></form>`)+journalStats(days)+section('Historique',recent.length?recent.map(([d,v])=>`<div class="rq-step"><span class="rq-dot">✓</span><div><b>${d.split('-').reverse().join('/')}</b><small>Humeur ${v.mood??'—'}/5 · Sommeil ${v.sleep??'—'} h · Envie ${v.craving??'—'}/10</small><small>${journalFields.filter(([key])=>v[key]!=null).map(([key,label])=>label+' '+v[key]+'/5').join(' · ')}</small>${v.note?`<p>${esc(v.note)}</p>`:''}</div></div>`).join(''):'<small>Ton premier bilan apparaîtra ici.</small>')+section('Envies enregistrées',state.urges.length?state.urges.slice(-12).reverse().map(v=>`<div class="rq-step"><span class="rq-dot">${v.helped?'✓':'·'}</span><div><b>${kinds[v.kind].name} · ${fmtDate(v.at)}</b><small>Intensité ${v.intensity??'—'}/10 · ${esc(v.trigger||'Sans déclencheur noté')}${v.helped?' · Exercice terminé':''}</small></div></div>`).join(''):'<small>Tu peux en noter depuis SOS envie.</small>');
+ return section('Mon bilan quotidien',`<small>${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</small><div class="rq-week">${days.map(d=>`<div data-checked="${!!d.j?.checked}"><span>${d.label}</span><b aria-label="${d.date} ${d.j?.checked?'bilan fait':'non renseigné'}">${d.j?.checked?'✓':'–'}</b></div>`).join('')}</div><form class="rq-form" data-rq-form="journal"><label>Humeur<select name="mood" required><option value="">Choisir</option>${['Très difficile','Difficile','Moyenne','Bonne','Excellente'].map((m,i)=>`<option value="${i+1}" ${j.mood===i+1?'selected':''}>${m}</option>`).join('')}</select></label><div class="rq-grid"><label>Sommeil (heures)<input name="sleep" type="number" min="0" max="12" step=".5" value="${esc(j.sleep)}" placeholder="Facultatif"></label><label>Envie de fumer (0–10)<input name="craving" type="number" min="0" max="10" value="${esc(j.craving)}" placeholder="Facultatif"></label></div><div class="rq-grid">${journalFields.map(([key,label])=>rating(key,label,j[key])).join('')}</div><small>À gauche = sans note. 1 = très faible ; 5 = très élevé. Pour les rêves : 1 = peu marquants, 5 = très intenses. Pour le souffle : 5 = très confortable.</small><label class="rq-check"><input type="checkbox" name="dream" ${j.dream?'checked':''}> Je me souviens d’un rêve</label><label class="rq-check"><input type="checkbox" name="art" ${j.art?'checked':''}> J’ai terminé un projet créatif sans cannabis</label><label>Qu’est-ce qui t’a aidé aujourd’hui ?<textarea name="note" maxlength="500" placeholder="Écris librement…">${esc(j.note)}</textarea></label><button class="rq-primary" type="submit">Enregistrer mon bilan</button></form>`)+comparison()+journalStats(days)+section('Historique',recent.length?recent.map(([d,v])=>`<div class="rq-step"><span class="rq-dot">✓</span><div><b>${d.split('-').reverse().join('/')}</b><small>Humeur ${v.mood??'—'}/5 · Sommeil ${v.sleep??'—'} h · Envie ${v.craving??'—'}/10</small><small>${journalFields.filter(([key])=>v[key]!=null).map(([key,label])=>label+' '+v[key]+'/5').join(' · ')}</small>${v.note?`<p>${esc(v.note)}</p>`:''}</div></div>`).join(''):'<small>Ton premier bilan apparaîtra ici.</small>')+section('Envies enregistrées',state.urges.length?state.urges.slice(-12).reverse().map(v=>`<div class="rq-step"><span class="rq-dot">${v.helped?'✓':'·'}</span><div><b>${kinds[v.kind].name} · ${fmtDate(v.at)}</b><small>Intensité ${v.intensity??'—'}/10 · ${esc(v.trigger||'Sans déclencheur noté')}${v.helped?' · Exercice terminé':''}</small></div></div>`).join(''):'<small>Tu peux en noter depuis SOS envie.</small>');
 }
 function sos(){
- return section('Une envie ? Fais une pause.',`<p>Tu n’as pas besoin de lutter contre l’envie de front. Prends quelques minutes : éloigne-toi de ce qui déclenche l’envie, bois un verre d’eau, respire tranquillement sans te forcer ou contacte un proche.</p><div class="rq-sos" id="rq-timer">${timerEnd?timerText():timerFinished?'✓':'3:00'}</div><div class="rq-actionrow">${button(timerEnd?'Étendre de 3 min':'Lancer 3 minutes','timer','rq-primary')}${button('Arrêter le minuteur','timer-stop')}</div><p class="rq-caption" id="rq-timerstatus">${timerFinished?'Pause terminée. Comment te sens-tu ?':'Le but est de créer un peu de distance, pas de faire disparaître l’envie à tout prix.'}</p><form class="rq-form" data-rq-form="urge"><label>Intensité (0–10)<input type="number" name="intensity" min="0" max="10" required value="5"></label><label>Déclencheur<select name="trigger"><option value="">Non renseigné</option><option>Stress</option><option>Ennui</option><option>Après un repas</option><option>Soirée / entourage</option><option>Habitude</option><option>Autre</option></select></label><label class="rq-check"><input type="checkbox" name="helped" ${timerFinished?'checked':''}> J’ai fait une pause ou choisi une alternative</label><button type="submit" class="rq-primary">Noter cette envie</button></form>`)+support();
+ return section('Une envie ? Fais une pause.',`<p>Tu n’as pas besoin de lutter contre l’envie de front. Prends quelques minutes : éloigne-toi de ce qui déclenche l’envie, bois un verre d’eau, respire tranquillement sans te forcer ou contacte un proche.</p><div class="rq-sos" id="rq-timer">${timerEnd?timerText():timerFinished?'✓':'3:00'}</div><div class="rq-actionrow">${button(timerEnd?'Étendre de 3 min':'Lancer 3 minutes','timer','rq-primary')}${button('Arrêter le minuteur','timer-stop')}</div><p class="rq-caption" id="rq-timerstatus">${timerFinished?'Pause terminée. Comment te sens-tu ?':'Le but est de créer un peu de distance, pas de faire disparaître l’envie à tout prix.'}</p><form class="rq-form" data-rq-form="urge"><label>Intensité (0–10)<input type="number" name="intensity" min="0" max="10" required value="5"></label><label>Déclencheur<select name="trigger"><option value="">Non renseigné</option><option>Stress</option><option>Ennui</option><option>Après un repas</option><option>Soirée / entourage</option><option>Habitude</option><option>Autre</option></select></label><label class="rq-check"><input type="checkbox" name="helped" ${timerFinished?'checked':''}> J’ai fait une pause ou choisi une alternative</label><label class="rq-check"><input type="checkbox" name="resisted"> J’ai traversé cette envie sans consommer</label><button type="submit" class="rq-primary">Noter cette envie</button></form>`)+support();
 }
 function settings(){
  const t=track(), k=kinds[state.selected];
- return section('Paramètres · '+k.name,`<form class="rq-form" data-rq-form="settings"><label>Date et heure d’arrêt (passée ou à venir)<input type="datetime-local" name="start" value="${t.start?dateValue(t.start):dateValue(Date.now())}" required></label><small>Choisis ta dernière consommation ou programme ton arrêt dans le futur. Le suivi commencera à la date et à l’heure choisies.</small><div class="rq-grid"><label>${k.unit} par jour avant l’arrêt<input type="number" name="qty" value="${esc(t.qty)}" placeholder="Ex. 10" min="0" max="200" step=".1"></label><label>Ancien budget journalier (€)<input type="number" name="budget" value="${esc(t.budget)}" placeholder="Ex. 8,50" min="0" max="1000" step=".01"></label></div><small>Le budget cannabis ne doit pas inclure les dépenses tabac déjà comptées dans l’autre suivi. Les estimations ne sont pas un relevé bancaire.</small><button type="submit" class="rq-primary">Enregistrer la date et les paramètres</button></form><details><summary>Historique des écarts (${t.lapses.length})</summary>${t.lapses.length?t.lapses.slice().reverse().map(e=>`<div class="rq-row"><small>${fmtDate(e.at)} · ${e.qty} ${k.unit} · ${euro(e.cost)}</small></div>`).join(''):'<small>Aucun écart enregistré.</small>'}${t.start?button('Annuler le dernier écart','undo','rq-subtle'):''}</details>`) +section('Ma motivation',`<form class="rq-form" data-rq-form="motivation"><label>Pourquoi j’arrête<textarea name="reason" maxlength="350" placeholder="Ce qui compte pour moi…">${esc(state.reason)}</textarea></label><label>Objectif d’économies (€)<input type="number" name="target" min="0" max="1000000" step="1" value="${esc(state.target)}" placeholder="Un projet qui te motive"></label><button type="submit" class="rq-primary">Enregistrer</button></form>`)+(state.selected==='cannabis'?section('Notifications du parcours',`<label class="rq-check"><input type="checkbox" id="rq-daily-reminders" ${state.dailyReminders?'checked':''}> Rappels quotidiens à 9 h après chaque palier, puis aux étapes suivantes</label><p class="rq-caption">Les rappels apparaissent dans la liste de LiveQuest ; l'envoi iPhone nécessite les notifications autorisées et l’application active. Leur texte peut apparaître sur l’écran verrouillé. Les anciens rappels restent dans l’historique.</p>`):'')+section('Confidentialité',`<p>Le suivi est conservé sur cet appareil dans le navigateur, sans compte ni synchronisation. Il n’est pas publié sur GitHub. Effacer les données du navigateur peut le supprimer.</p><div class="rq-actionrow">${button('Effacer ce suivi','reset','rq-danger')}</div>`);
+ return section('Paramètres · '+k.name,`<form class="rq-form" data-rq-form="settings"><label>Date et heure d’arrêt (passée ou à venir)<input type="datetime-local" name="start" value="${t.start?dateValue(t.start):dateValue(Date.now())}" required></label><small>Choisis ta dernière consommation ou programme ton arrêt dans le futur. Le suivi commencera à la date et à l’heure choisies.</small><div class="rq-grid"><label>${k.unit} par jour avant l’arrêt<input type="number" name="qty" value="${esc(t.qty)}" placeholder="Ex. 10" min="0" max="200" step=".1"></label><label>Minutes par unité (facultatif)<input type="number" min="0" max="1440" name="minutes" value="${esc(t.minutes)}"></label><label>Ancien budget journalier (€)<input type="number" name="budget" value="${esc(t.budget)}" placeholder="Ex. 8,50" min="0" max="1000" step=".01"></label></div><small>Le budget cannabis ne doit pas inclure les dépenses tabac déjà comptées dans l’autre suivi. Les estimations ne sont pas un relevé bancaire.</small><button type="submit" class="rq-primary">Enregistrer la date et les paramètres</button></form><details><summary>Historique des écarts (${t.lapses.length})</summary>${t.lapses.length?t.lapses.slice().reverse().map(e=>`<div class="rq-row"><small>${fmtDate(e.at)} · ${e.qty} ${k.unit} · ${euro(e.cost)}</small></div>`).join(''):'<small>Aucun écart enregistré.</small>'}${t.start?button('Annuler le dernier écart','undo','rq-subtle'):''}</details>`) +section('Ma motivation',`<form class="rq-form" data-rq-form="motivation"><label>Pourquoi j’arrête<textarea name="reason" maxlength="350" placeholder="Ce qui compte pour moi…">${esc(state.reason)}</textarea></label><label>Projet à financer<input name="project" maxlength="80" value="${esc(state.project)}"></label><label>Objectif d’économies (€)<input type="number" name="target" min="0" max="1000000" step="1" value="${esc(state.target)}" placeholder="Un projet qui te motive"></label><button type="submit" class="rq-primary">Enregistrer</button></form>`)+(state.selected==='cannabis'?section('Notifications du parcours',`<label class="rq-check"><input type="checkbox" id="rq-daily-reminders" ${state.dailyReminders?'checked':''}> Rappels quotidiens à 9 h après chaque palier, puis aux étapes suivantes</label><p class="rq-caption">Les rappels apparaissent dans la liste de LiveQuest ; l'envoi iPhone nécessite les notifications autorisées et l’application active. Leur texte peut apparaître sur l’écran verrouillé. Les anciens rappels restent dans l’historique.</p>`):'')+section('Confidentialité',`<p>Le suivi est conservé sur cet appareil dans le navigateur, sans compte ni synchronisation. Il n’est pas publié sur GitHub. Effacer les données du navigateur peut le supprimer.</p><div class="rq-actionrow">${button('Effacer ce suivi','reset','rq-danger')}</div>`);
 }
 function lapse(){
  const t=track(), k=kinds[state.selected]; if(!stats(t).active)return settings();
@@ -1213,13 +1329,14 @@ function tick(){
   set('rq-health-time',nextHealthText(p,t,now));return;
  }
  if(tab!=='overview')return;
+ if(celebration&&now>=celebration.until){celebration=null;root.querySelector('.rq-unlock')?.remove()}
  if(st.active&&!root.querySelector('#rq-clock')||!st.active&&root.querySelector('#rq-clock')){render();return}
  if(isPlanned(t,now))set('rq-countdown',countdown(t.start,now));
  const total=getTotal(now),nextIndex=milestones.findIndex(m=>m*DAY>st.streak),next=nextIndex<0?365:milestones[nextIndex];
- set('rq-clock',duration(st.streak));set('rq-best',duration(st.best));set('rq-saved',euro(st.saved));set('rq-avoided',st.avoided==null?'À renseigner':st.avoided);set('rq-total',euro(total));set('rq-nexttitle',nextIndex<0?'Tous les paliers atteints':'Prochain cap : '+titles[nextIndex]);set('rq-nexttime',nextIndex<0?'Bravo !':duration(next*DAY-st.streak));
+ set('rq-clock',duration(st.streak));set('rq-best',duration(st.best));set('rq-saved',euro(st.saved));set('rq-avoided',st.avoided==null?'À renseigner':st.avoided);set('rq-total',euro(total));set('rq-nexttitle',nextIndex<0?'Tous les paliers atteints':capLabel(next)+' · '+titles[nextIndex]);set('rq-nexttime',nextIndex<0?'Bravo !':duration(next*DAY-st.streak));
  const b=root.querySelector('#rq-nextbar');if(b){const pct=Math.min(100,st.streak/(next*DAY)*100);b.style.width=pct+'%';b.parentElement.setAttribute('aria-valuenow',String(Math.floor(pct)))}
  const target=root.querySelector('#rq-target');if(target)target.style.width=(total!=null&&state.target>0?Math.min(100,Math.max(0,total/state.target*100)):0)+'%';
- root.querySelectorAll('.rq-medal').forEach((el,i)=>{const unlocked=st.active&&st.best>=milestones[i]*DAY;el.dataset.done=String(unlocked);el.querySelector('span').textContent=unlocked?'★':'◇';el.querySelector('small').textContent=unlocked?'Acquis':'À atteindre'});
+ if(root.querySelector('#rq-island')?.dataset.sig!==signature(now))render();
 }
 root.addEventListener('click',e=>{
  const k=e.target.closest('[data-rq-kind]')?.dataset.rqKind;
@@ -1236,7 +1353,7 @@ root.addEventListener('click',e=>{
  else if(a==='timer'){timerEnd=Date.now()+180000;timerFinished=false;tick();return}
  else if(a==='timer-stop'){timerEnd=0;timerFinished=false;tick();return}
  else if(a==='undo'){const t=track();if(t.lapses.length&&confirm('Annuler uniquement le dernier écart enregistré ?')){t.lapses.pop();save();flash='Dernier écart annulé.'}}
- else if(a==='reset'){if(confirm('Effacer définitivement les dates, budgets, écarts, bilans et motivations de Renouveau sur cet appareil ?')){state=fresh();save();tab='overview';flash='Les données Renouveau ont été effacées.'}}
+ else if(a==='reset'){if(confirm('Effacer définitivement les dates, budgets, écarts, bilans et motivations de Renouveau sur cet appareil ?')){state=fresh();celebration=null;save();tab='overview';flash='Les données Renouveau ont été effacées.'}}
  else if(['overview','health','journal','sos','settings','lapse'].includes(a)){tab=a}
  render();
  if(action.dataset.rqQuick==='true')root.scrollIntoView?.({behavior:'auto',block:'start'});
@@ -1249,11 +1366,12 @@ root.addEventListener('submit',e=>{
   if(t.start&&Math.abs(start-t.start)<60000){/* preserve exact seconds from original start */}
   else if(t.start&&t.lapses.length&&!confirm('Changer le début du suivi modifie les calculs historiques. Continuer ?'))return;
   else t.start=start;
-  t.qty=num(f.get('qty'),200);t.budget=num(f.get('budget'),1000);tab='overview';flash=isPlanned(t,now)?'Arrêt programmé le '+fmtDate(t.start)+'.':'Paramètres enregistrés.';break}
- case 'motivation':state.reason=String(f.get('reason')||'').trim().slice(0,350);state.target=num(f.get('target'),1000000);flash='Motivation enregistrée.';break;
- case 'journal':state.journal[today()]={...entry(),mood:num(f.get('mood'),5),sleep:num(f.get('sleep'),12),craving:num(f.get('craving'),10),...journalRatings(Object.fromEntries(journalFields.map(([key])=>[key,f.get(key)]))),note:String(f.get('note')||'').trim().slice(0,500),checked:true};flash='Bilan enregistré. Un pas de plus.';break;
- case 'urge':state.urges.push({at:now,kind:state.selected,intensity:num(f.get('intensity'),10),trigger:String(f.get('trigger')||''),helped:f.get('helped')==='on'});state.urges=state.urges.slice(-500);timerEnd=0;timerFinished=false;flash='Envie enregistrée. Merci de prendre soin de toi.';break;
- case 'lapse':{const q=num(f.get('qty'),200);if(!stats(t,now).active||!q)return;let cost=num(f.get('cost'),1000);if(cost==null&&t.qty>0&&t.budget!=null)cost=Math.round(t.budget/t.qty*q*100)/100;t.lapses.push({at:now,qty:q,cost});tab='overview';flash='Écart enregistré. Tu peux reprendre dès maintenant.';break}
+  t.minutes=num(f.get('minutes'),1440);t.qty=num(f.get('qty'),200);t.budget=num(f.get('budget'),1000);tab='overview';flash=isPlanned(t,now)?'Arrêt programmé le '+fmtDate(t.start)+'.':'Paramètres enregistrés.';break}
+ case 'motivation':state.project=String(f.get('project')||'').trim().slice(0,80);state.reason=String(f.get('reason')||'').trim().slice(0,350);state.target=num(f.get('target'),1000000);flash='Motivation enregistrée.';break;
+ case 'journal':state.quest.dream ||= f.has('dream');state.quest.art ||= f.has('art');
+ state.journal[today()]={...entry(),dream:f.has('dream'),art:f.has('art'),mood:num(f.get('mood'),5),sleep:num(f.get('sleep'),12),craving:num(f.get('craving'),10),...journalRatings(Object.fromEntries(journalFields.map(([key])=>[key,f.get(key)]))),note:String(f.get('note')||'').trim().slice(0,500),checked:true};flash='Bilan enregistré. Un pas de plus.';break;
+ case 'urge':if(f.has('resisted')&&Number(f.get('intensity'))>=7)state.quest.wins++;state.urges.push({at:now,kind:state.selected,intensity:num(f.get('intensity'),10),trigger:String(f.get('trigger')||''),helped:f.get('helped')==='on'});state.urges=state.urges.slice(-500);timerEnd=0;timerFinished=false;flash='Envie enregistrée. Merci de prendre soin de toi.';break;
+ case 'lapse':{awards(now);const q=num(f.get('qty'),200);if(!stats(t,now).active||!q)return;let cost=num(f.get('cost'),1000);if(cost==null&&t.qty>0&&t.budget!=null)cost=Math.round(t.budget/t.qty*q*100)/100;t.lapses.push({at:now,qty:q,cost});tab='overview';flash='Écart enregistré. Tu peux reprendre dès maintenant.';break}
  default:return;
  }
  save();render();
