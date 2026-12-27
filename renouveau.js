@@ -1004,6 +1004,10 @@ const style=document.createElement('style');style.textContent=`
 #renouveau .rq-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0}#renouveau .rq-row>div{min-width:0}#renouveau .rq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}#renouveau .rq-metric{min-width:0;background:#ffffff08;border:1px solid #ffffff0f;border-radius:13px;padding:13px;overflow-wrap:anywhere}#renouveau .rq-metric small{display:block}#renouveau .rq-metric b{font-size:19px;display:block;margin-top:5px;font-variant-numeric:tabular-nums}#renouveau .rq-metric b.rq-accent{color:var(--rq-accent)}
 #renouveau .rq-actionrow{display:flex;gap:8px;margin-top:12px}#renouveau .rq-actionrow>*{flex:1;min-width:0}#renouveau .rq-list{display:grid;gap:0}#renouveau .rq-step{display:grid;grid-template-columns:33px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid #ffffff0b;align-items:start}#renouveau .rq-step:last-child{border-bottom:0}#renouveau .rq-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid #3c526a;color:#9eb0ca;font-size:15px}#renouveau .rq-step[data-done=true] .rq-dot{background:var(--rq-accent);border:0;color:#061a18}#renouveau .rq-step b{display:block;line-height:1.3}#renouveau .rq-step small{display:block;margin-top:4px}#renouveau .rq-step[data-done=true] b{color:var(--rq-accent)}
 #renouveau .rq-medal{border:1px solid #354760;border-radius:12px;padding:12px 8px;text-align:center;min-height:82px;display:grid;place-content:center;gap:5px}#renouveau .rq-medal[data-done=true]{border-color:var(--rq-accent);color:var(--rq-accent);background:#b3ff7310}#renouveau .rq-medal span{font-size:24px}#renouveau .rq-medal small{font-size:11px}
+#renouveau .rq-cap-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:16px 0 0;padding:0;list-style:none}
+#renouveau .rq-cap-days li{display:grid;justify-items:center;gap:3px;padding:6px 0;border:1px solid #354760;border-radius:9px;color:var(--rq-muted);font-size:11px;font-weight:650;font-variant-numeric:tabular-nums}
+#renouveau .rq-cap-days span{font-size:14px;line-height:1}
+#renouveau .rq-cap-days [data-done=true]{border-color:var(--rq-accent);color:var(--rq-accent);background:#b3ff7310}
 #renouveau .rq-form{display:grid;gap:12px;margin-top:10px}#renouveau label{display:grid;gap:6px;color:#e3edf9;font-size:13px;font-weight:600;min-width:0}#renouveau input:not([type=checkbox]),#renouveau textarea,#renouveau select{display:block;width:100%;min-width:0;max-width:100%;border:1px solid #354760;color:#fff;background:#071528;border-radius:10px;padding:11px;font-size:16px;box-sizing:border-box;color-scheme:dark}#renouveau textarea{min-height:78px;resize:vertical}#renouveau input[type=checkbox]{accent-color:var(--rq-accent);width:20px;height:20px;flex-shrink:0}#renouveau .rq-check{display:flex;align-items:center;gap:10px;font-weight:500;line-height:1.45}#renouveau .rq-flash{background:#193447;color:#c6f7ec;border:1px solid #427e77;padding:12px;border-radius:10px;margin-bottom:10px}#renouveau .rq-caption{font-size:11px;color:var(--rq-muted);line-height:1.5;margin-top:10px}#renouveau .rq-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0}#renouveau .rq-week>div{text-align:center;background:#ffffff08;border-radius:9px;padding:7px 2px;font-size:11px;color:#aabbd2}#renouveau .rq-week b{display:grid;place-items:center;height:26px;margin-top:5px;color:#89a2c2}#renouveau .rq-week [data-checked=true] b{color:var(--rq-accent)}#renouveau .rq-sos{width:120px;height:120px;margin:16px auto;display:grid;place-items:center;border:2px solid var(--rq-accent);border-radius:50%;color:var(--rq-accent);background:#9fee6609;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}#renouveau details{border-top:1px solid #ffffff16;margin-top:12px;padding-top:12px}#renouveau summary{cursor:pointer;font-weight:650;color:#d4e4f8;min-height:30px}#renouveau .rq-help p{margin:8px 0}
 #renouveau .rq-quote{font-size:19px;font-weight:650;line-height:1.35;letter-spacing:-.4px;margin:8px 0 15px}
 
@@ -1198,6 +1202,12 @@ function awards(now){
 function signature(now){
  return [localDate(now),...Object.values(state.tracks).map(t=>{const s=stats(t,now);return Math.floor(s.streak/DAY)+'-'+milestones.filter(m=>s.streak>=m*DAY).length}),getTotal(now)>=500].join('/')
 }
+function capDays(n){
+ return `<ol class="rq-cap-days" role="list" aria-label="Les caps de ton aventure">${milestones.map((m,i)=>{
+  const done=i<n;
+  return `<li data-done="${done}"><span role="img" aria-label="${done?'Acquis':'À atteindre'}">${done?'★':'◇'}</span>${m<1?capLabel(m):'J'+m}</li>`
+ }).join('')}</ol>`
+}
 function island(now,st){
  const {secrets,unlocks,xp}=awards(now),q=state.quest,n=q[state.selected],best=milestones[n-1]||0;
  const level=stages.filter(([d])=>best>=d).length-1,next=stages[level+1],day=Math.floor(st.streak/DAY);
@@ -1207,6 +1217,7 @@ function island(now,st){
  ${landscape(level)}
  <small>Île ${kinds[state.selected].name} · ${level+1}/10 · ${next?'J'+next[0]+' — '+next[1]:'Sanctuaire atteint'}</small>
  ${st.active?`<p><b>J${day} · ${day===10?'Les deux chiffres !':day===1?'Une journée entière !':'Ton rendez-vous du jour'}</b><br>${day===10?'Dix jours entiers. Qu’est-ce qui te semble plus facile qu’au premier jour ?':['Au réveil, comment te sens-tu ?','As-tu gardé un souvenir de tes rêves ?','À quel moment as-tu eu les idées les plus claires ?','Qu’est-ce qui t’a aidé à traverser une envie ?'][day%4]}</p>${button('Mon bilan','journal','rq-primary')} ${button('Ma santé','health')}`:''}
+ ${state.selected==='cannabis'?capDays(n):''}
  <details style="margin-top:14px"><summary>★ ${n}/${milestones.length} caps · ${q.badges.length}/8 secrets</summary>
  <p>25 XP par cap et par parcours. 50 XP par secret partagé. Ton île reste acquise après un écart.</p>
  ${secrets.map(([name],i)=>`<p>${q.badges.includes(i)?name:'◇ Secret '+(i+1)}</p>`).join('')}
