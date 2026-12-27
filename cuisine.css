@@ -1,0 +1,149 @@
+/* LiveQuest · Cuisine */
+#cuisineHome, #cuisine {
+  --ck-bright:#ffca8b;
+  --ck-mint:#8bebc1;
+  --ck-faint:#afc0db;
+  --ck-line:#2b405d;
+  --ck-bg:#13233b;
+  color:var(--lq-text);
+  text-align:left;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+#cuisineHome {
+  display:flex;
+  width:100%;
+  gap:14px;
+  align-items:center;
+  border:1px solid #5b4b42;
+  border-radius:20px;
+  margin:12px 0;
+  padding:12px;
+  background:linear-gradient(112deg,#30272b,#121f34 86%);
+}
+#cuisineHome b { display:block; font-size:18px; letter-spacing:-.6px }
+#cuisineHome small { display:block; color:#e4cbb6; margin-top:4px; font-size:12px; font-weight:500 }
+#cuisineHome svg { flex:none; margin-left:auto; color:var(--ck-bright) }
+#cuisineHome .ck-photo { width:56px; height:56px; flex:none; border-radius:13px }
+#cuisine { margin-top:20px; font-size:15px; line-height:1.42; outline:none }
+#cuisine h2, #cuisine h3, #cuisine p { margin:0 }
+#cuisine h2 { font-size:25px; letter-spacing:-.9px; line-height:1.1 }
+#cuisine h3 { font-size:18px; letter-spacing:-.5px; line-height:1.22 }
+#cuisine > h3, #cuisine .ck-detail>h3 { margin:22px 0 12px }
+#cuisine small { display:block; font-size:12px; color:var(--ck-faint) }
+#cuisine button {
+  display:inline-flex; justify-content:center; align-items:center; gap:5px;
+  padding:9px 12px; font-size:13px; font-weight:650; color:#dce7fa;
+  background:#1b3050; min-height:42px; max-width:100%;
+}
+#cuisine button:disabled { opacity:.45; cursor:default }
+#cuisine button:active { opacity:.75 }
+#cuisine :is(button,input,textarea):focus-visible, #cuisineHome:focus-visible { outline:2px solid var(--ck-bright); outline-offset:2px }
+#cuisine input:not([type=checkbox]), #cuisine textarea { width:100%; min-width:0; font-size:16px; padding:11px; color:#f8fafc }
+#cuisine textarea { min-height:92px }
+#cuisine .ck-line, #cuisine .ck-actions, #cuisine .ck-counter, #cuisine .ck-log, #cuisine .ck-goal {
+  display:flex; gap:8px; align-items:center; justify-content:space-between;
+}
+#cuisine .ck-line { flex-wrap:wrap }
+#cuisine .ck-title h2 { font-size:30px; letter-spacing:-1.35px }
+#cuisine .ck-title h2 span { color:var(--ck-bright) }
+#cuisine [data-new] { background:#ffbe7b18; color:var(--ck-bright) }
+#cuisine .ck-pages, #cuisine .ck-filters { display:flex; align-items:center; gap:4px }
+#cuisine .ck-pages { margin:16px 0; padding:4px; border-radius:15px; background:var(--ck-bg) }
+#cuisine :is(.ck-pages,.ck-filters) button { flex:1; padding:7px 3px; white-space:nowrap; background:none; color:var(--ck-faint) }
+#cuisine .ck-pages button[aria-pressed=true] { color:#172036; background:var(--ck-bright); font-weight:750 }
+#cuisine .ck-search { display:flex; align-items:center; padding:0 12px; border:1px solid var(--ck-line); border-radius:14px; color:var(--ck-faint); background:#101f36 }
+#cuisine .ck-search:focus-within { border-color:var(--ck-bright) }
+#cuisine .ck-search input[type=search] { border:none; background:none; outline:none; padding:11px 8px; appearance:none }
+#cuisine .ck-filters { margin:8px 0 12px; gap:5px }
+#cuisine .ck-filters button { border-radius:24px; font-size:clamp(11px,3.2vw,13px); min-height:38px; border:1px solid var(--ck-line) }
+#cuisine :is(.ck-filters,.ck-chips) [aria-pressed=true] { color:var(--ck-bright); background:#ffbe7b12; border-color:#d29e6f }
+#cuisine #ck-results, #cuisine .ck-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+#cuisine .ck-recipe, #cuisine .ck-hero { position:relative; border-radius:18px; min-width:0 }
+#cuisine .ck-recipe [data-open] { width:100%; height:100%; display:flex; flex-direction:column; gap:0; justify-content:flex-start; align-items:stretch; padding:0; text-align:left; border-radius:inherit; overflow:hidden; background:var(--ck-bg); color:var(--lq-text); border:1px solid var(--ck-line) }
+#cuisine .ck-photo, #cuisineHome .ck-photo { position:relative; display:block; overflow:hidden; background:#263754; isolation:isolate }
+#cuisine .ck-photo { aspect-ratio:1.42; width:100% }
+#cuisine .ck-photo>span, #cuisineHome .ck-photo>span {
+  display:block; position:absolute; width:104%; aspect-ratio:1; top:50%; left:50%; transform:translate(-50%,-50%);
+  background-image:url('./cuisine.webp?v=475'); background-size:300% 300%; background-repeat:no-repeat;
+}
+#cuisine .ck-custom { display:grid; place-items:center; font-size:42px; background:linear-gradient(135deg,#3b4759,#283653) }
+#cuisine .ck-caption { display:flex; flex-direction:column; flex:1; justify-content:space-between; padding:12px; gap:10px }
+#cuisine .ck-caption b { font-size:15px; line-height:1.22; font-weight:680; letter-spacing:-.34px }
+#cuisine .ck-meta { display:flex; align-items:center; flex-wrap:wrap; gap:5px; font-size:12px; color:var(--ck-faint); font-weight:540; font-variant-numeric:tabular-nums }
+#cuisine .ck-meta>span { opacity:.7 }
+#cuisine .ck-heart { position:absolute; top:6px; right:6px; padding:0; width:42px; height:42px; border-radius:50%; color:white; background:#071121bd; border:1px solid #ffffff3b }
+#cuisine .ck-heart[aria-pressed=true] { color:#ff858a }
+#cuisine .ck-heart[aria-pressed=true] svg { fill:currentColor }
+#cuisine .ck-lead { grid-column:1/-1 }
+#cuisine .ck-lead [data-open] { display:grid; min-height:200px; align-items:end; background:#131e30 }
+#cuisine .ck-lead .ck-photo { position:absolute; inset:0; border-radius:inherit; aspect-ratio:auto; height:100% }
+#cuisine .ck-lead .ck-caption { position:relative; z-index:0; padding:54px 18px 17px; gap:7px; background:linear-gradient(transparent,#051024cf 40%,#061125f7); border-radius:0 0 18px 18px }
+#cuisine .ck-lead b { max-width:320px; font-size:23px; line-height:1.1; letter-spacing:-.7px }
+#cuisine .ck-lead small { text-transform:uppercase; font-weight:750; font-size:10px; letter-spacing:1.5px; color:var(--ck-bright) }
+#cuisine .ck-lead .ck-meta { color:#f2f6fc; font-size:13px }
+#cuisine .ck-empty { grid-column:1/-1; display:grid; gap:15px; text-align:center; padding:30px 12px }
+#cuisine .ck-muted, #cuisine .ck-local { color:var(--ck-faint); font-size:13px; margin:9px 0 13px }
+#cuisine .ck-local { color:var(--lq-muted); font-size:12px; margin-top:20px; text-align:center }
+#cuisine .ck-chips { display:flex; gap:7px; flex-wrap:wrap }
+#cuisine .ck-chips button { background:var(--ck-bg); border:1px solid var(--ck-line); font-weight:500; min-height:38px; border-radius:22px; white-space:normal; overflow-wrap:anywhere }
+#cuisine .ck-suggestions { display:grid; gap:12px }
+#cuisine .ck-suggestions [data-open] { flex-direction:row; min-height:118px }
+#cuisine .ck-suggestions .ck-photo { width:28%; flex:none; aspect-ratio:auto }
+#cuisine .ck-suggestions .ck-photo>span { width:auto; height:132%; min-width:105%; min-height:105% }
+#cuisine .ck-suggestions .ck-caption { padding-right:8px; gap:8px; min-width:0 }
+#cuisine .ck-suggestions .ck-caption b { margin-right:40px; min-height:39px }
+#cuisine .ck-match { font-weight:500; line-height:1.4 }
+#cuisine .ck-match[data-ready=true] { color:var(--ck-mint) }
+#cuisine .ck-hero { margin:14px 0 16px; overflow:hidden }
+#cuisine .ck-hero .ck-photo { aspect-ratio:1.8 }
+#cuisine .ck-detail>.ck-meta { margin:10px 0 16px; font-size:14px }
+#cuisine .ck-panel { background:var(--ck-bg); border-radius:18px; border:1px solid var(--ck-line); padding:15px }
+#cuisine .ck-counter { gap:5px }
+#cuisine .ck-counter button { font-size:18px; width:40px; padding:0; background:#233e61 }
+#cuisine .ck-counter output { font-size:13px; min-width:48px; text-align:center; font-weight:700 }
+#cuisine .ck-item, #cuisine .ck-step { position:relative; cursor:pointer; display:flex; gap:10px; align-items:center; padding:10px 0; min-height:46px; border-bottom:1px solid var(--ck-line); font-size:14px }
+#cuisine .ck-item input, #cuisine .ck-step input { margin:0; width:19px; height:19px; flex:none; accent-color:var(--ck-mint) }
+#cuisine .ck-item b { font-weight:600; margin-left:auto; color:var(--ck-bright); text-align:right; flex:0 0 auto; max-width:40% }
+#cuisine .ck-item input:checked+span { color:var(--ck-faint); text-decoration:line-through }
+#cuisine .ck-info { color:var(--ck-mint); font-size:14px; font-weight:650; margin-top:12px }
+#cuisine .ck-info:empty { display:none }
+#cuisine .ck-step { align-items:flex-start; gap:13px; font-size:15px; line-height:1.54; padding:13px 0 }
+#cuisine .ck-step b { flex:none; display:grid; place-items:center; border-radius:50%; width:30px; height:30px; color:var(--ck-bright); background:#ffbe7b18 }
+#cuisine .ck-step input { position:absolute; opacity:0 }
+#cuisine .ck-step input:focus-visible+b { outline:2px solid var(--ck-bright) }
+#cuisine .ck-step input:checked+b { background:var(--ck-mint); color:#0a2335; font-size:0 }
+#cuisine .ck-step input:checked+b:after { content:'✓'; font-size:17px }
+#cuisine .ck-step input:checked~span { color:var(--lq-muted) }
+#cuisine .ck-tip { background:#ffbe7b0f; margin:16px 0; color:#ffdfbd; border-left:3px solid var(--ck-bright); border-radius:0 12px 12px 0; padding:14px; font-size:14px }
+#cuisine .ck-field { display:grid; gap:8px; margin:16px 0 12px; font-size:14px; font-weight:650; min-width:0 }
+#cuisine .ck-field>* { font-weight:400 }
+#cuisine .ck-main, #cuisine .ck-wide, #cuisine #ck-meal>button { width:100%; min-height:48px; font-size:15px; margin-top:10px }
+#cuisine .ck-main { background:var(--ck-bright); color:#142039 }
+#cuisine .ck-wide { background:transparent; color:var(--ck-faint) }
+#cuisine #ck-meal .ck-line { color:var(--ck-mint) }
+#cuisine .ck-kpis { margin:16px 0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; text-align:center }
+#cuisine .ck-kpis b { color:var(--ck-bright); font-size:clamp(16px,4.7vw,21px); letter-spacing:-.45px }
+#cuisine .ck-kpis small { margin-top:4px }
+#cuisine label.ck-line { flex-wrap:nowrap; font-size:14px }
+#cuisine input#ck-compare { flex:0 0 108px; text-align:center }
+#cuisine .ck-goal, #cuisine .ck-log { border-bottom:1px solid var(--ck-line); padding:12px 0; font-size:14px; gap:12px }
+#cuisine .ck-goal>div, #cuisine .ck-log>div { flex:1 }
+#cuisine .ck-goal>span { border-radius:50%; width:38px; height:38px; display:grid; place-items:center; background:#1c314f; font-size:22px }
+#cuisine .ck-goal[data-done=true] { color:var(--ck-mint) }
+#cuisine .ck-goal[data-done=true]>span { background:#143a3c }
+#cuisine #ck-form { display:block }
+#cuisine .ck-row { display:grid; grid-template-columns:20% 20% minmax(0,1fr) 38px; gap:5px; margin-bottom:8px }
+#cuisine .ck-row input:not([type=checkbox]) { padding:8px }
+#cuisine [data-drop] { font-size:20px; padding:0 }
+#cuisine [data-delete], #cuisine #ck-error, #cuisine #ck-warning { color:#ffb6b6; background:transparent; margin-top:8px }
+@media (max-width:365px) {
+  #cuisine #ck-results { gap:8px }
+  #cuisine .ck-caption { padding:9px }
+  #cuisine .ck-meta { font-size:11px; gap:3px }
+  #cuisine .ck-panel { padding:11px }
+  #cuisine .ck-title h2 { font-size:26px }
+  #cuisine .ck-counter button { width:34px }
+  #cuisine .ck-line h3 { font-size:16px }
+  #cuisine .ck-suggestions .ck-photo { width:22% }
+}
