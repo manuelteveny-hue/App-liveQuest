@@ -35,6 +35,7 @@ test('pantry ignores staples, lists missing ingredients and ranks ready dishes f
   assert.deepEqual(suggestions(recipes,[]),[]);
   assert.deepEqual(suggestions(recipes,['sel','eau','huile d’olive']),[]);
   const pantry=['lentilles corail','riz basmati','courgette','oignon','ail','curry'];
+  assert.equal(suggestions(recipes,pantry.slice(0,3))[0].r.id,dahl.id);
   const top=suggestions(recipes,pantry)[0];
   assert.equal(top.r.id,dahl.id);
   assert.deepEqual(top.missing,['citron']);
@@ -138,7 +139,7 @@ test('mobile navigation, portions, meal undo, notes and favorites stay in the cu
   click({back:''});click({filter:'favs'});
   assert.equal(nodes['#ck-results'].innerHTML.match(/data-open=/g).length,1);
   click({page:'pantry'});click({ingredient:'courgette'});
-  assert.match(root.innerHTML,/Il manque/);assert.deepEqual(state().pantry,['courgette']);
+  assert.match(root.innerHTML,/À prévoir/);assert.deepEqual(state().pantry,['courgette']);
   click({page:'stats'});assert.match(root.innerHTML,/Mon budget du mois/);
   click({new:''});assert.match(root.innerHTML,/Ingrédients pour une personne/);
   click({cancel:''});click({home:''});assert.equal(root.hidden,true);

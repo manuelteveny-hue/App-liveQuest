@@ -1,6 +1,6 @@
 // LiveQuest V464 — resilient cache and audio range requests.
-const CACHE='livequest-mobile-475-cuisine';
-const CORE=['./cuisine.js?v=475','./cuisine.css?v=475','./noel-2026.js?v=474','./tranquillite.js?v=472','./','./index.html','./manifest.webmanifest','./icon.svg','./renouveau.js?v=471','./weather-detail.js?v=469','./weather-detail.css?v=469','./radar-widget.js?v=468','./fishing-save-470.js?v=470'];
+const CACHE='livequest-mobile-476-cuisine';
+const CORE=['./cuisine.js?v=476','./cuisine.css?v=476','./noel-2026.js?v=474','./tranquillite.js?v=472','./','./index.html','./manifest.webmanifest','./icon.svg','./renouveau.js?v=471','./weather-detail.js?v=469','./weather-detail.css?v=469','./radar-widget.js?v=468','./fishing-save-470.js?v=470'];
 const ASSETS=[
  './cuisine.webp?v=475',
  './fishing-art.js',

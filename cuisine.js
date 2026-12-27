@@ -216,7 +216,9 @@ function suggestions(book,pantry) {
   return book.map(r=>{
     const names=needed(r), missing=names.filter(name=>!pantry.includes(name));
     return {r,missing,count:names.length-missing.length};
-  }).filter(x=>x.count).sort((a,b)=>a.missing.length-b.missing.length || b.count-a.count || a.r.minutes-b.r.minutes);
+  }).filter(x=>x.count).sort((a,b)=>
+    // Prioritize complete dishes, then the largest share of ingredients on hand.
+    b.count*a.missing.length-a.count*b.missing.length || b.count-a.count || a.r.minutes-b.r.minutes);
 }
 function quantity([qty,unit],n) {
   const q=+(qty*n).toFixed(2), whole=Math.floor(q);
@@ -316,7 +318,7 @@ function favButton(r) {
 }
 const meta=r=>'<span class="ck-meta">'+icon('clock',14)+r.minutes+' min <span>·</span> ≈ '+money(cost(r))+'</span>';
 function card(r,first=false,match=null) {
-  const text=match?(match.missing.length?'Il manque '+match.missing.map(esc).join(', '):'Tout est là'):'';
+  const text=match?(match.missing.length?'À prévoir · '+match.missing.map(esc).join(', '):'Tout est là'):'';
   return '<article class="ck-recipe'+(first?' ck-lead':'')+'">'+
     '<button data-open="'+r.id+'">'+photo(r)+'<span class="ck-caption">'+
     (first?'<small>À la une</small>':'')+'<b>'+esc(r.title)+'</b>'+meta(r)+
@@ -341,7 +343,7 @@ function fridge() {
   return '<div class="ck-line"><h3>Qu’est-ce qu’il te reste ?</h3><button data-reset '+(!state.pantry.length?'disabled':'')+'>Effacer</button></div>'+
     '<p class="ck-muted">Coche tes ingrédients. On suppose que tu as de l’eau, du sel et de l’huile d’olive.</p>'+
     '<div class="ck-chips">'+allIngredients().map(name=>'<button data-ingredient="'+esc(name)+'" aria-pressed="'+state.pantry.includes(name)+'">'+
-    (state.pantry.includes(name)?'✓ ':'')+esc(name)+'</button>').join('')+'</div>'+
+    esc(name)+'</button>').join('')+'</div>'+
     (matches.length?'<h3>Avec ce que tu as</h3><div class="ck-suggestions">'+matches.map(m=>card(m.r,false,m)).join('')+'</div>':'');
 }
 function comparison(stats) {

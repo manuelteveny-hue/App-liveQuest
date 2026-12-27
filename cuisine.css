@@ -76,9 +76,9 @@
 #cuisine .ck-heart[aria-pressed=true] { color:#ff858a }
 #cuisine .ck-heart[aria-pressed=true] svg { fill:currentColor }
 #cuisine .ck-lead { grid-column:1/-1 }
-#cuisine .ck-lead [data-open] { display:grid; min-height:200px; align-items:end; background:#131e30 }
+#cuisine .ck-lead [data-open] { display:grid; grid-template-columns:minmax(0,1fr); min-height:200px; align-items:end; background:#131e30 }
 #cuisine .ck-lead .ck-photo { position:absolute; inset:0; border-radius:inherit; aspect-ratio:auto; height:100% }
-#cuisine .ck-lead .ck-caption { position:relative; z-index:0; padding:54px 18px 17px; gap:7px; background:linear-gradient(transparent,#051024cf 40%,#061125f7); border-radius:0 0 18px 18px }
+#cuisine .ck-lead .ck-caption { position:relative; z-index:0; padding:54px 18px 17px; gap:7px; background:linear-gradient(transparent,rgba(5,16,36,.72) 40%,rgba(6,17,37,.96)); border-radius:0 0 18px 18px }
 #cuisine .ck-lead b { max-width:320px; font-size:23px; line-height:1.1; letter-spacing:-.7px }
 #cuisine .ck-lead small { text-transform:uppercase; font-weight:750; font-size:10px; letter-spacing:1.5px; color:var(--ck-bright) }
 #cuisine .ck-lead .ck-meta { color:#f2f6fc; font-size:13px }
@@ -86,7 +86,8 @@
 #cuisine .ck-muted, #cuisine .ck-local { color:var(--ck-faint); font-size:13px; margin:9px 0 13px }
 #cuisine .ck-local { color:var(--lq-muted); font-size:12px; margin-top:20px; text-align:center }
 #cuisine .ck-chips { display:flex; gap:7px; flex-wrap:wrap }
-#cuisine .ck-chips button { background:var(--ck-bg); border:1px solid var(--ck-line); font-weight:500; min-height:38px; border-radius:22px; white-space:normal; overflow-wrap:anywhere }
+#cuisine .ck-chips button { gap:0; background:var(--ck-bg); border:1px solid var(--ck-line); font-weight:500; min-height:38px; border-radius:22px; white-space:normal; overflow-wrap:anywhere }
+#cuisine .ck-chips button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--ck-bright); font-weight:650 }
 #cuisine .ck-suggestions { display:grid; gap:12px }
 #cuisine .ck-suggestions [data-open] { flex-direction:row; min-height:118px }
 #cuisine .ck-suggestions .ck-photo { width:28%; flex:none; aspect-ratio:auto }
